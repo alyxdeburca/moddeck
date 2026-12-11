@@ -1,79 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" fill="none">
   <defs>
-    <linearGradient id="canvasBg" x1="0" y1="0" x2="1280" y2="340" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#090a12"/>
-      <stop offset="55%" stop-color="#111022"/>
-      <stop offset="100%" stop-color="#09131c"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d0e0f"/>
+      <stop offset="100%" stop-color="#141618"/>
     </linearGradient>
-    <radialGradient id="glowL" cx="18%" cy="50%" r="42%">
-      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glowR" cx="84%" cy="46%" r="38%">
-      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="148" y2="148" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#a78bfa"/>
-      <stop offset="50%" stop-color="#7c3aed"/>
-      <stop offset="100%" stop-color="#2dd4bf"/>
+    <linearGradient id="tileBg" x1="0" y1="0" x2="0" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222428"/>
+      <stop offset="100%" stop-color="#121315"/>
     </linearGradient>
-    <linearGradient id="leftBar" x1="28" y1="30" x2="76" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#c4b5fd"/>
-      <stop offset="100%" stop-color="#6d28d9"/>
-    </linearGradient>
-    <linearGradient id="rightBar" x1="74" y1="30" x2="120" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#5eead4"/>
-      <stop offset="100%" stop-color="#0891b2"/>
-    </linearGradient>
-    <linearGradient id="wordGrad" x1="0" y1="0" x2="280" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#c4b5fd"/>
-      <stop offset="100%" stop-color="#2dd4bf"/>
-    </linearGradient>
+    <clipPath id="cardClip">
+      <rect width="1280" height="340" rx="20"/>
+    </clipPath>
   </defs>
 
-  <!-- Card background -->
-  <rect width="1280" height="340" rx="24" fill="url(#canvasBg)"/>
-  <rect width="1280" height="340" rx="24" fill="url(#glowL)"/>
-  <rect width="1280" height="340" rx="24" fill="url(#glowR)"/>
-  <rect x="1" y="1" width="1278" height="338" rx="23" stroke="#ffffff" stroke-opacity="0.10" stroke-width="2"/>
+  <g clip-path="url(#cardClip)">
+    <!-- Matte charcoal industrial canvas -->
+    <rect width="1280" height="340" fill="url(#bg)"/>
+    <!-- Bold vertical Signal Vermilion architectural bar on right edge -->
+    <rect x="1256" y="0" width="24" height="340" fill="#ff5a26"/>
+    <!-- Fine machined divider line -->
+    <line x1="0" y1="274" x2="1256" y2="274" stroke="#232529" stroke-width="1"/>
+  </g>
+  <rect x="1" y="1" width="1278" height="338" rx="19" stroke="#2a2c30" stroke-width="2"/>
 
-  <!-- Subtle retro horizon grid accent on right -->
-  <g opacity="0.10" stroke="#a78bfa" stroke-width="1">
-    <line x1="880" y1="220" x2="1240" y2="220"/>
-    <line x1="850" y1="250" x2="1250" y2="250"/>
-    <line x1="810" y1="285" x2="1260" y2="285"/>
-    <line x1="940" y1="190" x2="860" y2="338"/>
-    <line x1="1030" y1="190" x2="1000" y2="338"/>
-    <line x1="1120" y1="190" x2="1140" y2="338"/>
-    <line x1="1200" y1="190" x2="1260" y2="338"/>
+  <!-- ModDeck Hardware Mark -->
+  <g transform="translate(80, 66)">
+    <rect x="0" y="0" width="144" height="144" rx="32" fill="url(#tileBg)" stroke="#35383e" stroke-width="2.5"/>
+    <path d="M31 107 V38 C31 34 34 31 38 31 H50 L72 64 L94 31 H106 C110 31 113 34 113 38 V107 C113 110 111 112 108 112 H98 C95 112 93 110 93 107 V60 L77 85 C74 89 70 89 67 85 L51 60 V107 C51 110 49 112 46 112 H36 C33 112 31 110 31 107 Z" fill="#f3f2ee"/>
+    <rect x="61" y="99" width="22" height="13" rx="3.5" fill="#ff5a26"/>
   </g>
 
-  <!-- ModDeck Icon Mark -->
-  <g transform="translate(88, 96)">
-    <rect x="0" y="0" width="148" height="148" rx="36" fill="#131325" stroke="url(#rim)" stroke-width="4.5"/>
-    <rect x="30" y="112" width="88" height="7" rx="3.5" fill="url(#rim)" opacity="0.35"/>
-    <path d="M30 101 V39 C30 34 34 31 39 31 H46 C49 31 52 33 54 36 L74 65 L74 90 L49 56 V101 C49 105 46 107 42 107 H36 C32 107 30 105 30 101 Z" fill="url(#leftBar)"/>
-    <path d="M118 101 V39 C118 34 114 31 109 31 H102 C99 31 96 33 94 36 L74 65 L74 90 L99 56 V101 C99 105 102 107 106 107 H112 C116 107 118 105 118 101 Z" fill="url(#rightBar)"/>
-    <path d="M74 62 L81 73 L74 84 L67 73 Z" fill="#f8fafc"/>
-  </g>
+  <!-- Whole Display Wordmark & Direct Copy -->
+  <text x="262" y="138" fill="#f3f2ee" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="76" font-weight="700" letter-spacing="-2.6">ModDeck</text>
+  <text x="264" y="188" fill="#a8aaa6" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="400">Console mod manager for PlayStation 3 and Xbox 360 on Linux and Mono.</text>
 
-  <!-- Wordmark & Copy -->
-  <text x="276" y="148" fill="#f8fafc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="72" font-weight="750" letter-spacing="-2.5">Mod<tspan fill="url(#wordGrad)">Deck</tspan></text>
-  <text x="278" y="196" fill="#b8c0d4" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="24" font-weight="400">Independent Linux / Mono mod manager for PlayStation 3 &amp; Xbox 360.</text>
-
-  <!-- Badges -->
-  <g transform="translate(278, 224)" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" letter-spacing="0.8">
-    <rect x="0" y="0" width="144" height="32" rx="16" fill="#8b5cf6" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.5"/>
-    <text x="72" y="21" text-anchor="middle" fill="#ddd6fe">PLAYSTATION 3</text>
-
-    <rect x="156" y="0" width="110" height="32" rx="16" fill="#2dd4bf" fill-opacity="0.14" stroke="#2dd4bf" stroke-opacity="0.5"/>
-    <text x="211" y="21" text-anchor="middle" fill="#99f6e4">XBOX 360</text>
-
-    <rect x="278" y="0" width="132" height="32" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.22"/>
-    <text x="344" y="21" text-anchor="middle" fill="#cbd5e1">LINUX / MONO</text>
-
-    <rect x="422" y="0" width="268" height="32" rx="16" fill="#f59e0b" fill-opacity="0.12" stroke="#fbbf24" stroke-opacity="0.45"/>
-    <text x="556" y="21" text-anchor="middle" fill="#fde68a">INDEPENDENT COMMUNITY FORK</text>
-  </g>
+  <!-- Clean plain-typographic footer metadata (zero decorative pills or chips) -->
+  <text x="80" y="313" fill="#ff6b35" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="600">github.com/alyxdeburca/moddeck</text>
+  <text x="1220" y="313" text-anchor="end" fill="#8b8d89" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">Independent Linux/Mono port. Not affiliated with Arisen Studio.</text>
 </svg>

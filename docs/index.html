@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ModDeck: Linux and Mono Console Mod Manager</title>
+  <meta name="description" content="Independent Linux and Mono desktop mod manager for PlayStation 3 and Xbox 360. Not affiliated with Arisen Studio.">
+  <meta property="og:title" content="ModDeck">
+  <meta property="og:description" content="Console mods, ready on Linux. Independent Linux and Mono mod manager for PlayStation 3 and Xbox 360.">
+  <meta property="og:image" content="assets/video-poster.png">
+  <link rel="icon" type="image/svg+xml" href="assets/moddeck-mark.svg">
+  <link rel="icon" type="image/png" href="assets/moddeck-mark.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="#top" aria-label="ModDeck home">
+        <img src="assets/moddeck-mark.svg" alt="" width="34" height="34">
+        <span>ModDeck</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#screens">Screens</a>
+        <a class="nav-hide-sm" href="#capabilities">Capabilities</a>
+        <a href="#build">Build</a>
+        <a href="https://github.com/alyxdeburca/moddeck" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Console mods, ready on Linux.</h1>
+        <p class="hero-sub">Browse, filter, and install PlayStation 3 and Xbox 360 mods in a native Linux and Mono desktop app.</p>
+        <div class="hero-action">
+          <a class="btn-primary" href="https://github.com/alyxdeburca/moddeck" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="video-stage">
+          <video
+            id="launch-video"
+            controls
+            playsinline
+            preload="metadata"
+            poster="assets/video-poster.png"
+            aria-label="ModDeck launch video showing Game Mods, Mod Details, PlayStation 3 libraries, and Xbox 360 tools">
+            <source src="assets/moddeck-launch.mp4" type="video/mp4">
+          </video>
+        </div>
+        <p class="stage-caption">34 second walkthrough captured directly from the Linux Mono build. Independent community port, not affiliated with Arisen Studio.</p>
+      </div>
+    </section>
+
+    <section class="section" id="screens">
+      <div class="container">
+        <div class="section-head">
+          <h2>Inspect every library screen</h2>
+          <p>Switch between live Linux Mono captures across PlayStation 3 and Xbox 360 workflows.</p>
+        </div>
+
+        <div class="explorer">
+          <div class="segmented" role="tablist" aria-label="ModDeck screens">
+            <button type="button" role="tab" id="tab-mods" aria-selected="true" aria-controls="panel-stage" data-screen="mods">Game Mods</button>
+            <button type="button" role="tab" id="tab-details" aria-selected="false" aria-controls="panel-stage" data-screen="details" tabindex="-1">Mod Details</button>
+            <button type="button" role="tab" id="tab-pkg" aria-selected="false" aria-controls="panel-stage" data-screen="pkg" tabindex="-1">PKG Store</button>
+            <button type="button" role="tab" id="tab-homebrew" aria-selected="false" aria-controls="panel-stage" data-screen="homebrew" tabindex="-1">Homebrew</button>
+            <button type="button" role="tab" id="tab-trainers" aria-selected="false" aria-controls="panel-stage" data-screen="trainers" tabindex="-1">Trainers</button>
+            <button type="button" role="tab" id="tab-xbox" aria-selected="false" aria-controls="panel-stage" data-screen="xbox" tabindex="-1">Xbox Tools</button>
+          </div>
+
+          <div class="screen-stage" id="panel-stage" role="tabpanel" aria-labelledby="tab-mods">
+            <div class="screen-viewport" id="screen-viewport">
+              <img id="screen-img" src="assets/screens/game-mods.png" alt="ModDeck Game Mods list with category, system type, region, version, and status filters">
+              <div class="dual-dialogs" id="dual-dialogs" hidden>
+                <figure>
+                  <img src="assets/screens/XboxGameSaveResigner.png" alt="Xbox 360 Game Save Resigner dialog">
+                  <figcaption>Xbox Game Save Resigner</figcaption>
+                </figure>
+                <figure>
+                  <img src="assets/screens/XboxXuidGameSpoofer.png" alt="Xbox 360 XUID Game Spoofer dialog">
+                  <figcaption>Xbox XUID Game Spoofer</figcaption>
+                </figure>
+              </div>
+            </div>
+            <div class="screen-meta">
+              <h3 id="screen-title">Filter mods across every column</h3>
+              <p id="screen-desc">Narrow the library by category, game name, CEX or DEX system type, mod type, region, version, and install status.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-ruled" id="capabilities">
+      <div class="container editorial-split">
+        <div class="editorial-lead">
+          <h2>Built for native Linux workflows</h2>
+          <p>ModDeck replaces Windows-only DevExpress and WebView2 controls with stock WinForms components and a custom dark skin tested under Mono 6.12 on every commit.</p>
+        </div>
+
+        <div class="ledger">
+          <article class="ledger-row">
+            <h3>PlayStation 3 libraries and transfer tools</h3>
+            <p>Browse Game Mods, PKG Store packages, Homebrew, community Resources, Games, Game Saves, and Game Cheats, then install via FTP, webMAN, or local USB paths.</p>
+          </article>
+
+          <article class="ledger-row">
+            <h3>Xbox 360 trainers and utility dialogs</h3>
+            <p>Search Aurora game trainers by title and Title ID, resign game saves, manage XUIDs, and work with DashLaunch and console profile settings from one workspace.</p>
+          </article>
+
+          <article class="ledger-row">
+            <h3>Automated SelfCheck and headless smoke CI</h3>
+            <p>Every push runs an offline SelfCheck suite with TLS fixtures under xvfb, a full Release build, headless smoke checks, and automated UI capture verification in Docker.</p>
+          </article>
+
+          <article class="ledger-row">
+            <h3>Independent community project</h3>
+            <p>ModDeck is completely separate from the official Arisen Studio project. Upstream files linked in the repository remain the work of their original authors under GNU AGPL-3.0.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-ruled" id="build">
+      <div class="container build-grid">
+        <div class="build-intro">
+          <h2>Build and verify with Mono</h2>
+          <p>Reproduce the exact GitHub Actions pipeline locally using the official <code>mono:6.12</code> container image.</p>
+        </div>
+
+        <div class="workbench">
+          <div class="workbench-bar">
+            <div class="segmented segmented-compact" role="tablist" aria-label="Build commands">
+              <button type="button" role="tab" id="cmd-tab-selfcheck" aria-selected="true" aria-controls="cmd-panel" data-cmd="selfcheck">SelfCheck</button>
+              <button type="button" role="tab" id="cmd-tab-release" aria-selected="false" aria-controls="cmd-panel" data-cmd="release" tabindex="-1">Release &amp; Smoke</button>
+            </div>
+            <button type="button" class="copy-btn" id="copy-cmd">Copy</button>
+          </div>
+          <pre class="code-block" id="cmd-panel" role="tabpanel" aria-labelledby="cmd-tab-selfcheck"><code id="cmd-code">git clone https://github.com/alyxdeburca/moddeck.git
+cd moddeck
+
+docker run --rm -e ArisenToolsetVersion=4.14.0 -e ARISEN_CONFIG=SelfCheck \
+  -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" \
+  -w /work mono:6.12 bash /scripts/inner-mono-selfcheck.sh</code></pre>
+        </div>
+
+        <div class="origin-note">
+          <h3>Origin and licence</h3>
+          <p><code>src/Arisen Studio Mono/</code> contains the independent Linux and Mono port, while <code>src/Arisen Studio/</code> retains 41 upstream files from <a href="https://github.com/ohhsodead/arisen-studio" target="_blank" rel="noopener noreferrer">ohhsodead/arisen-studio</a> redistributed under the GNU Affero General Public License v3.0. Read <a href="https://github.com/alyxdeburca/moddeck/blob/main/LICENSE-UPSTREAM.md" target="_blank" rel="noopener noreferrer">LICENSE-UPSTREAM.md</a> for full terms.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-band">
+      <div class="container closing-inner">
+        <div class="closing-copy">
+          <h2>Open source, built in the open.</h2>
+          <p>File Linux or Mono bug reports, inspect the CI workflow logs, and follow progress directly on GitHub.</p>
+        </div>
+        <a class="btn-dark" href="https://github.com/alyxdeburca/moddeck" target="_blank" rel="noopener noreferrer">Open repository</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/moddeck-mark.svg" alt="" width="24" height="24">
+        <span>ModDeck</span>
+      </div>
+      <p class="footer-disclaimer">Independent Linux and Mono port. Not affiliated with or endorsed by Arisen Studio. Upstream code under GNU AGPL-3.0.</p>
+      <div class="footer-links">
+        <a href="https://github.com/alyxdeburca/moddeck" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/alyxdeburca/moddeck/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="https://github.com/alyxdeburca/moddeck/actions" target="_blank" rel="noopener noreferrer">Actions</a>
+        <a href="https://github.com/alyxdeburca/moddeck/blob/main/LICENSE-UPSTREAM.md" target="_blank" rel="noopener noreferrer">Licence</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -19,7 +19,8 @@ namespace ArisenStudio.Shell
     /// </summary>
     internal sealed class AboutPage : UserControl, IShellPage
     {
-        internal const string LicenseUrl = "https://github.com/OhhSoWzrd/arisen-studio/blob/main/LICENSE.md/";
+        internal const string LicenseUrl = "https://github.com/alyxdeburca/moddeck/blob/main/LICENSE-UPSTREAM.md";
+        internal const string ModDeckRepoUrl = "https://github.com/alyxdeburca/moddeck";
 
         // Old designer positions (MainWindow.Designer.cs:10599, :10609-10611, :10624-10679, :10587, :10718-10720).
         private const int LeftMargin = 22;
@@ -104,7 +105,7 @@ namespace ArisenStudio.Shell
             _title = new Label
             {
                 Name = "LabelAboutTitle",
-                Text = "Arisen Studio",
+                Text = "ModDeck",
                 AutoSize = true,
                 Location = new Point(LeftMargin, 99),
                 // Old: Segoe UI Semibold 19pt bold (MainWindow.Designer.cs:10684-10710).
@@ -126,18 +127,18 @@ namespace ArisenStudio.Shell
             Label subtitle = new Label
             {
                 Name = "LabelAboutSubTitle",
-                Text = "©2024 OhhSoWzrd",
+                Text = "Independent Linux/Mono port (not affiliated with Arisen Studio)",
                 AutoSize = true,
                 Location = new Point(LeftMargin, 177),
                 // Old: Segoe UI Semibold 10.25pt bold (Designer :10685, :10696).
                 Font = AppFonts.Create(10.25F, FontStyle.Bold)
             };
 
-            LinkLabel license = new LinkLabel { Name = "LabelAboutLicense", Text = "Released under MIT License", AutoSize = true, Location = new Point(LeftMargin, 199) };
-            license.LinkArea = new LinkArea("Released under ".Length, "MIT".Length);
+            LinkLabel license = new LinkLabel { Name = "LabelAboutLicense", Text = "Upstream code under GNU AGPL-3.0 (LICENSE-UPSTREAM.md)", AutoSize = true, Location = new Point(LeftMargin, 199) };
+            license.LinkArea = new LinkArea("Upstream code under ".Length, "GNU AGPL-3.0".Length);
             license.LinkClicked += (s, e) => Open(LicenseUrl);
 
-            // Old order left to right: Website, GitHub, Discord, Twitter (Designer :10624, :10672, :10640, :10656).
+            // Social links in one row at the top right.
             _social = new FlowLayoutPanel
             {
                 Name = "PanelSocial",
@@ -147,10 +148,8 @@ namespace ArisenStudio.Shell
                 FlowDirection = FlowDirection.LeftToRight,
                 Margin = Padding.Empty
             };
-            AddSocial(_social, "ImageSocialWebsite", "Website", Urls.ProjectWebsite);
-            AddSocial(_social, "ImageSocialGitHub", "GitHub", Urls.GitHubRepo);
-            AddSocial(_social, "ImageSocialDiscord", "Discord", Urls.DiscordServer);
-            AddSocial(_social, "ImageSocialTwitter", "Twitter", Urls.TwitterProfile);
+            AddSocial(_social, "ImageSocialGitHub", "ModDeck GitHub", ModDeckRepoUrl);
+            AddSocial(_social, "ImageSocialWebsite", "Upstream Project", Urls.GitHubRepo);
 
             // Old: Donate at the top right, Segoe UI 9pt bold, 106x31 (Designer :10575, :10577-10579 and the top-right anchor).
             _donate = new Button

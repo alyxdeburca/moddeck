@@ -41,7 +41,7 @@ namespace ArisenStudio.Shell
         {
             // Old MainWindow.Designer.cs:14604 Text = "Arisen Studio [Beta v3.0.0]". UpdateExtensions.CurrentVersionName gives the
             // same "Beta vX" form from the assembly version (may show four parts: UNVERIFIED until built).
-            Text = "Arisen Studio [" + UpdateExtensions.CurrentVersionName + "]";
+            Text = "ModDeck [" + UpdateExtensions.CurrentVersionName + "]";
             // Old MainWindow.Designer.cs:14599 MinimumSize, :14581 ClientSize, :14602 CenterScreen. Fitted to the working area so
             // that a 1280 pixel wide display is not clipped. Strict parity would set the old values directly (see REPORT.md).
             Screen primary = Screen.PrimaryScreen;
@@ -327,7 +327,7 @@ namespace ArisenStudio.Shell
                     OpenWebLink(Urls.DonatePatreon);
                     return;
                 case RibbonCommandIds.SendFeedback:
-                    OpenWebLink(Urls.GitHubRepo + "issues/new/choose");
+                    OpenWebLink(AboutPage.ModDeckRepoUrl + "/issues/new/choose");
                     return;
                 case RibbonCommandIds.HowToGuides:
                     if (MessageBox.Show(this, "Our How-To-Guides have been moved to our website at https://arisen.studio/guide\n\nWould you like to open the link in your browser?.", "How-To Guides", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)

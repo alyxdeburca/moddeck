@@ -48,7 +48,7 @@ namespace ArisenStudio.Forms.Dialogs
                 Dock = DockStyle.Fill,
                 AutoSize = false,
                 TextAlign = ContentAlignment.TopLeft,
-                Text = "Arisen Studio takes mod requests through an online form in your web browser. " +
+                Text = "ModDeck takes mod requests through an online form in your web browser. " +
                        "Use \"Open in browser\" to open the request page, or copy the link below and paste it into any browser. " +
                        "Name the game and the mod you would like added, and include a link to it if you have one.",
                 Margin = new Padding(0, 0, 0, pad)

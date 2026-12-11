@@ -356,7 +356,7 @@ namespace ArisenStudio
                 }
                 return;
             }
-            _ = MessageBox.Show(ex.ToString(), "Arisen Studio Mono", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            _ = MessageBox.Show(ex.ToString(), "ModDeck", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         private static void Check(string name, Func<bool> test)

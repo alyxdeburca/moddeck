@@ -48,7 +48,7 @@ namespace ArisenStudio.Forms.Dialogs
                 Dock = DockStyle.Fill,
                 AutoSize = false,
                 TextAlign = ContentAlignment.TopLeft,
-                Text = "Arisen Studio sends issue reports through an online form in your web browser. " +
+                Text = "ModDeck sends issue reports through an online form in your web browser. " +
                        "Use \"Open in browser\" to open the form, or copy the link below and paste it into any browser. " +
                        "Describe the problem clearly and include the steps that led to it.",
                 Margin = new Padding(0, 0, 0, pad)

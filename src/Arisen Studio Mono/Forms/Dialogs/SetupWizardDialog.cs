@@ -19,14 +19,12 @@ namespace ArisenStudio.Forms.Dialogs
     internal class SetupWizardDialog : Form
     {
         private const string AboutText =
-            "The elegant, powerful, and open-source mod manager.\r\n\r\n" +
-            "Arisen Studio allows you to easily browse through a regularly updated database of mods, game saves, homebrew, resources, themes, and much more for the PlayStation 3 and Xbox 360. " +
-            "All mods have been tested and verified in our library, which is populated by me, some friends, and awesome contributors. " +
-            "Arisen Studio can also be used as an FTP client to automatically install and uninstall mods directly from your computer. " +
-            "Without the need to search up old posts or use file managers - this will do everything for you.";
+            "The independent Linux/Mono console mod manager (not affiliated with Arisen Studio).\r\n\r\n" +
+            "ModDeck allows you to browse a database of mods, game saves, homebrew, resources, themes, and more for PlayStation 3 and Xbox 360. " +
+            "ModDeck can also act as an FTP client to install and uninstall mods directly from your computer.";
 
         private const string CompletionText =
-            "Thank you for completing the setup. You're all set and ready to start using Arisen Studio!\r\n\r\n" +
+            "Thank you for completing the setup. You're all set and ready to start using ModDeck!\r\n\r\n" +
             "Here are some things you need to know:\r\n\r\n" +
             "PlayStation 3\r\n\r\n" +
             "Requirements:\r\n" +
@@ -88,7 +86,7 @@ namespace ArisenStudio.Forms.Dialogs
             Font headingFont = new Font(Font, FontStyle.Bold);
 
             // Welcome page: heading, about text, and the change log tab.
-            _headingWelcome = new Label { AutoSize = true, UseMnemonic = false, Font = headingFont, Margin = new Padding(0, 0, 0, pad), Text = "Welcome to Arisen Studio" };
+            _headingWelcome = new Label { AutoSize = true, UseMnemonic = false, Font = headingFont, Margin = new Padding(0, 0, 0, pad), Text = "Welcome to ModDeck" };
             _labelAbout = new Label { AutoSize = true, UseMnemonic = false, Margin = new Padding(0, 0, 0, pad), Text = AboutText };
 
             _labelChangeLogVersion = new Label { AutoSize = true, UseMnemonic = false, Font = headingFont, Margin = new Padding(0, 0, 0, pad), Text = string.Empty, MinimumSize = new Size(1, 0) }; // Never 0 wide: LoadChangeLog leaves this label empty when there is no release data, and a zero-width control cannot be drawn on Mono.
@@ -356,7 +354,7 @@ namespace ArisenStudio.Forms.Dialogs
         {
             Text = Lookup("SETUP_WIZARD", "Setup Wizard");
 
-            _headingWelcome.Text = Lookup("LABEL_WELCOME", "Welcome to Arisen Studio");
+            _headingWelcome.Text = Lookup("LABEL_WELCOME", "Welcome to ModDeck");
             _headingProfiles.Text = Lookup("CONSOLE_PROFILES", "Console Profiles");
             _headingComplete.Text = Lookup("SETUP_COMPLETE", "You've Finished Setup!");
             _tabPageChangeLog.Text = Lookup("CHANGE_LOG", "Change Log");

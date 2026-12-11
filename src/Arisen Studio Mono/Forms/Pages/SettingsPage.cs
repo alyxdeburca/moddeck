@@ -806,7 +806,7 @@ namespace ArisenStudio.Forms.Pages
 
             GroupBox discord = NewGroup(stack, "RICH_PRESENCE", null);
             // Designer-only text (MainWindow.Designer.cs LabelSettingsAlwaysShowPrecense): no resource key.
-            togglePresence = AddToggle(discord, null, "Always show presence for Arisen Studio", "AlwaysShowPresence",
+            togglePresence = AddToggle(discord, null, "Always show presence for ModDeck", "AlwaysShowPresence",
                 () => settings.AlwaysShowPresence, v => settings.AlwaysShowPresence = v);
             toggleShowGame = AddToggle(discord, "SHOW_CURRENT_GAME_PLAYING", null, "ShowCurrentGamePlaying",
                 () => settings.ShowCurrentGamePlaying, v => settings.ShowCurrentGamePlaying = v);
@@ -912,7 +912,7 @@ namespace ArisenStudio.Forms.Pages
         // ToolFormSupport.Confirm answers no when NonBlockingErrors is true, so smoke and self-check never clear the cache.
         private void ButtonClearCache_Click(object sender, EventArgs e)
         {
-            if (!ArisenStudio.Forms.Tools.ToolFormSupport.Confirm(this, "Clear & Restart", "Clear the local cache and restart Arisen Studio?"))
+            if (!ArisenStudio.Forms.Tools.ToolFormSupport.Confirm(this, "Clear & Restart", "Clear the local cache and restart ModDeck?"))
             {
                 return;
             }

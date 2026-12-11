@@ -28,31 +28,29 @@ namespace ArisenStudio.Tests.SelfCheck
         private static void AllRowsOneColour()
         {
             SelfCheckAssert.Equal(DarkGridRules.RowBack(false).ToArgb(), DarkGridRules.RowBack(true).ToArgb(), "alternate rows match the plain rows (no stripes)");
-            SelfCheckAssert.Equal(Color.FromArgb(32, 32, 32).ToArgb(), DarkGridRules.RowBack(false).ToArgb(), "the row colour is the Windows grid Row colour 32");
+            SelfCheckAssert.Equal(OldDarkSkin.Window.ToArgb(), DarkGridRules.RowBack(false).ToArgb(), "the row colour is ModDeck carbon ground (#0c0d0f)");
         }
 
         private static void ColoursMatchOldDesigner()
         {
-            SelfCheckAssert.Equal(Color.FromArgb(53, 55, 58).ToArgb(), OldDarkSkin.Selection.ToArgb(), "selected row (MainWindow.Designer.cs:1357)");
-            SelfCheckAssert.Equal(Color.FromArgb(32, 32, 32).ToArgb(), OldDarkSkin.Window.ToArgb(), "row colour (MainWindow.Designer.cs:1353)");
+            SelfCheckAssert.Equal(Color.FromArgb(34, 37, 43).ToArgb(), OldDarkSkin.Selection.ToArgb(), "selected row (#22252b)");
+            SelfCheckAssert.Equal(Color.FromArgb(12, 13, 15).ToArgb(), OldDarkSkin.Window.ToArgb(), "row colour (#0c0d0f)");
         }
 
         private static void NoCellLines()
         {
-            SelfCheckAssert.Equal(DataGridViewCellBorderStyle.None, DarkGridRules.CellBorder, "the Windows grid shows no horizontal or vertical lines (MainWindow.Designer.cs:1379, :1381)");
+            SelfCheckAssert.Equal(DataGridViewCellBorderStyle.SingleHorizontal, DarkGridRules.CellBorder, "ModDeck grids draw subtle horizontal hairlines between rows");
         }
 
         private static void HeaderBandIsTheWindowColour()
         {
-            // The Windows captures: the header row and the caption rows are RGB 32,32,32 (windows-readme-game-mods.png (800,262),
-            // windows-readme-dashboard.png captions). The header is therefore not a band.
-            SelfCheckAssert.Equal(Color.FromArgb(32, 32, 32).ToArgb(), OldDarkSkin.HeaderBack.ToArgb(), "header colour from the Windows captures");
+            SelfCheckAssert.Equal(Color.FromArgb(20, 21, 24).ToArgb(), OldDarkSkin.HeaderBack.ToArgb(), "header band is ModDeck chrome (#141518)");
         }
 
         private static void LeftInsetOnly()
         {
             Padding inset = DarkGridRules.CellPadding();
-            SelfCheckAssert.Equal(4, inset.Left, "the cell text starts 4 px in");
+            SelfCheckAssert.Equal(DarkGridRules.CellInset, inset.Left, "the cell text starts CellInset px in");
             SelfCheckAssert.Equal(0, inset.Top, "no top inset");
             SelfCheckAssert.Equal(0, inset.Right, "no right inset");
             SelfCheckAssert.Equal(0, inset.Bottom, "no bottom inset");
@@ -75,8 +73,8 @@ namespace ArisenStudio.Tests.SelfCheck
                 Padding stockPadding = grid.DefaultCellStyle.Padding;
 
                 OldDarkSkin.Apply(grid);
-                SelfCheckAssert.Equal(DataGridViewCellBorderStyle.None, grid.CellBorderStyle, "a themed grid has no lines");
-                SelfCheckAssert.Equal(4, grid.DefaultCellStyle.Padding.Left, "a themed grid has the 4 px inset");
+                SelfCheckAssert.Equal(DarkGridRules.CellBorder, grid.CellBorderStyle, "a themed grid uses DarkGridRules.CellBorder");
+                SelfCheckAssert.Equal(DarkGridRules.CellInset, grid.DefaultCellStyle.Padding.Left, "a themed grid has the CellInset padding");
 
                 OldDarkSkin.Enabled = false;
                 try

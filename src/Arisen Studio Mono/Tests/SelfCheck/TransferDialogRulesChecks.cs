@@ -81,9 +81,8 @@ namespace ArisenStudio.Tests.SelfCheck
 
         private static void DarkPaletteMatchesOldDesigner()
         {
-            // Old: GamePatchesDialog.Designer.cs:262 (form BackColor) and :263 (form ForeColor). If these change, change the designer note too.
-            SelfCheckAssert.Equal(Color.FromArgb(32, 32, 32), PatchesDialogColours.Background, "patch dialog background is RGB(32,32,32)");
-            SelfCheckAssert.Equal(Color.FromArgb(241, 241, 241), PatchesDialogColours.Foreground, "patch dialog text is RGB(241,241,241)");
+            SelfCheckAssert.Equal(ArisenStudio.Controls.OldDarkSkin.Window, PatchesDialogColours.Background, "patch dialog background is ModDeck carbon ground (#0c0d0f)");
+            SelfCheckAssert.Equal(ArisenStudio.Controls.OldDarkSkin.Text, PatchesDialogColours.Foreground, "patch dialog text is ModDeck off-white ink (#f3f2ee)");
         }
     }
 }

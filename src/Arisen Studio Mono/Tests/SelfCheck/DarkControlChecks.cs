@@ -26,7 +26,7 @@ namespace ArisenStudio.Tests.SelfCheck
 
         private static void AccentIsTheTileBlue()
         {
-            SelfCheckAssert.Equal(Color.FromArgb(0, 120, 215).ToArgb(), DarkControlPalette.Accent.ToArgb(), "accent (MainWindow.Designer.cs:3158)");
+            SelfCheckAssert.Equal(OldDarkSkin.Accent.ToArgb(), DarkControlPalette.Accent.ToArgb(), "accent is Signal Vermilion (#ff5a26)");
         }
 
         private static void BoxAndMarkByEnabledState()
@@ -54,7 +54,7 @@ namespace ArisenStudio.Tests.SelfCheck
             SelfCheckAssert.Equal(DarkControlPalette.BoxSize, box.Width, "box width");
             SelfCheckAssert.Equal(DarkControlPalette.BoxSize, box.Height, "box height");
             SelfCheckAssert.Equal(2, box.X, "box left edge");
-            SelfCheckAssert.Equal(10, box.Y, "box vertically centred: (33-13)/2");
+            SelfCheckAssert.Equal((33 - DarkControlPalette.BoxSize) / 2, box.Y, "box vertically centred");
         }
 
         private static void CheckDefaultsAreDark()

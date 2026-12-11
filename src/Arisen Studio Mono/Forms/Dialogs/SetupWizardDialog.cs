@@ -65,6 +65,7 @@ namespace ArisenStudio.Forms.Dialogs
         private readonly Label _headingWelcome;
         private readonly Label _headingProfiles;
         private readonly Label _headingComplete;
+        private readonly Label[] _stepLabels;
 
         private readonly Panel[] _pages;
         private int _pageIndex;
@@ -73,7 +74,7 @@ namespace ArisenStudio.Forms.Dialogs
         public SetupWizardDialog()
         {
             Font = SystemFonts.MessageBoxFont;
-            Text = "Setup Wizard";
+            Text = "ModDeck Setup Wizard";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -81,16 +82,56 @@ namespace ArisenStudio.Forms.Dialogs
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(764, 588);
+            BackColor = OldDarkSkin.Window;
 
-            int pad = Font.Height / 2;
-            Font headingFont = new Font(Font, FontStyle.Bold);
+            int pad = Math.Max(12, Font.Height * 3 / 4);
+            Font headingFont = AppFonts.Bold(new Font(AppFonts.Family, 12.5F, FontStyle.Regular, GraphicsUnit.Point));
+            Font subHeadingFont = AppFonts.Bold(Font);
 
-            // Welcome page: heading, about text, and the change log tab.
-            _headingWelcome = new Label { AutoSize = true, UseMnemonic = false, Font = headingFont, Margin = new Padding(0, 0, 0, pad), Text = "Welcome to ModDeck" };
-            _labelAbout = new Label { AutoSize = true, UseMnemonic = false, Margin = new Padding(0, 0, 0, pad), Text = AboutText };
+            // Top step indicator bar: 1. Welcome  ·  2. Console Profiles  ·  3. Ready
+            FlowLayoutPanel stepBar = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = false,
+                Height = 46,
+                WrapContents = false,
+                FlowDirection = FlowDirection.LeftToRight,
+                BackColor = OldDarkSkin.Chrome,
+                Padding = new Padding(pad + 4, 12, pad, 10),
+                Margin = Padding.Empty
+            };
+            OldDarkSkin.MarkCustomColours(stepBar);
+            stepBar.Paint += (s, e) =>
+            {
+                using (SolidBrush rail = new SolidBrush(OldDarkSkin.Accent))
+                {
+                    e.Graphics.FillRectangle(rail, 0, 0, stepBar.ClientSize.Width, 3);
+                }
+                using (Pen border = new Pen(OldDarkSkin.Border))
+                {
+                    int y = stepBar.ClientSize.Height - 1;
+                    e.Graphics.DrawLine(border, 0, y, stepBar.ClientSize.Width, y);
+                }
+            };
+            _stepLabels = new Label[]
+            {
+                MakeStepLabel("01  Welcome", subHeadingFont),
+                MakeStepLabel("02  Console Profiles", subHeadingFont),
+                MakeStepLabel("03  Finish", subHeadingFont)
+            };
+            foreach (Label stepLabel in _stepLabels)
+            {
+                stepBar.Controls.Add(stepLabel);
+            }
 
-            _labelChangeLogVersion = new Label { AutoSize = true, UseMnemonic = false, Font = headingFont, Margin = new Padding(0, 0, 0, pad), Text = string.Empty, MinimumSize = new Size(1, 0) }; // Never 0 wide: LoadChangeLog leaves this label empty when there is no release data, and a zero-width control cannot be drawn on Mono.
-            _labelChangeLog = new Label { AutoSize = true, UseMnemonic = false, Margin = Padding.Empty, Text = string.Empty, MinimumSize = new Size(1, 0) }; // Never 0 wide: LoadChangeLog leaves this label empty when there is no release data, and a zero-width control cannot be drawn on Mono.
+            // Welcome page: heading, about text, and the change log panel.
+            _headingWelcome = new BoldLabel { AutoSize = true, UseMnemonic = false, Font = headingFont, ForeColor = OldDarkSkin.Text, BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, pad), Text = "Welcome to ModDeck" };
+            _labelAbout = new Label { AutoSize = true, UseMnemonic = false, ForeColor = OldDarkSkin.TextMuted, BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, pad), Text = AboutText };
+            OldDarkSkin.MarkCustomColours(_labelAbout);
+
+            _labelChangeLogVersion = new BoldLabel { AutoSize = true, UseMnemonic = false, Font = subHeadingFont, ForeColor = OldDarkSkin.Text, BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, 6), Text = string.Empty, MinimumSize = new Size(1, 0) };
+            _labelChangeLog = new Label { AutoSize = true, UseMnemonic = false, ForeColor = OldDarkSkin.TextMuted, BackColor = Color.Transparent, Margin = Padding.Empty, Text = string.Empty, MinimumSize = new Size(1, 0) };
+            OldDarkSkin.MarkCustomColours(_labelChangeLog);
 
             FlowLayoutPanel changeLogBody = new FlowLayoutPanel
             {
@@ -98,28 +139,33 @@ namespace ArisenStudio.Forms.Dialogs
                 AutoScroll = true,
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
+                BackColor = OldDarkSkin.Panel,
                 Padding = new Padding(pad)
             };
+            OldDarkSkin.MarkCustomColours(changeLogBody);
             changeLogBody.Controls.Add(_labelChangeLogVersion);
             changeLogBody.Controls.Add(_labelChangeLog);
 
-            // The old app's single "Change Log" tab, drawn as a dark caption over the body. The native TabControl strip was
-            // stock cream on the dark skin (CI ci-run19 SetupWizardDialog.png), so no TabControl is used. Dock order: the
-            // Fill body is added first, then the Top caption, so the caption takes its strip.
-            _tabControlChangeLog = new System.Windows.Forms.Panel { Dock = DockStyle.Fill, BackColor = OldDarkSkin.Panel };
+            _tabControlChangeLog = new System.Windows.Forms.Panel { Dock = DockStyle.Fill, BackColor = OldDarkSkin.Panel, Padding = new Padding(1) };
+            OldDarkSkin.MarkCustomColours(_tabControlChangeLog);
+            _tabControlChangeLog.Paint += (s, e) =>
+            {
+                SkinShapes.Outline(e.Graphics, _tabControlChangeLog.ClientRectangle, 0, OldDarkSkin.Border);
+            };
             _tabControlChangeLog.Controls.Add(changeLogBody);
 
-            _tabPageChangeLog = new Label
+            _tabPageChangeLog = new BoldLabel
             {
                 Dock = DockStyle.Top,
                 Height = Font.Height + pad + 4,
                 Padding = new Padding(pad, pad / 2, pad, 0),
                 BackColor = OldDarkSkin.Panel,
-                ForeColor = OldDarkSkin.Text,
-                Font = headingFont,
+                ForeColor = OldDarkSkin.TextMuted,
+                Font = subHeadingFont,
                 UseMnemonic = false,
                 Text = "Change Log"
             };
+            OldDarkSkin.MarkCustomColours(_tabPageChangeLog);
             _tabControlChangeLog.Controls.Add(_tabPageChangeLog);
 
             TableLayoutPanel welcomeLayout = new TableLayoutPanel
@@ -127,9 +173,11 @@ namespace ArisenStudio.Forms.Dialogs
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
                 RowCount = 3,
-                Padding = new Padding(pad),
+                BackColor = OldDarkSkin.Window,
+                Padding = new Padding(pad + 6, pad + 2, pad + 6, pad),
                 Margin = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(welcomeLayout);
             _ = welcomeLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             _ = welcomeLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _ = welcomeLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -138,12 +186,13 @@ namespace ArisenStudio.Forms.Dialogs
             welcomeLayout.Controls.Add(_labelAbout, 0, 1);
             welcomeLayout.Controls.Add(_tabControlChangeLog, 0, 2);
 
-            _pageWelcome = new Panel { Dock = DockStyle.Fill };
+            _pageWelcome = new Panel { Dock = DockStyle.Fill, BackColor = OldDarkSkin.Window };
+            OldDarkSkin.MarkCustomColours(_pageWelcome);
             _pageWelcome.Controls.Add(welcomeLayout);
             _pageWelcome.Resize += (s, e) => WrapLabels(_pageWelcome, _labelAbout, _labelChangeLog, _labelChangeLogVersion);
 
             // Profiles page: heading, the tile area (or the empty message), and the action buttons.
-            _headingProfiles = new Label { AutoSize = true, UseMnemonic = false, Font = headingFont, Margin = new Padding(0, 0, 0, pad), Text = "Console Profiles" };
+            _headingProfiles = new BoldLabel { AutoSize = true, UseMnemonic = false, Font = headingFont, ForeColor = OldDarkSkin.Text, BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, pad), Text = "Console Profiles" };
 
             _panelConsoleProfiles = new FlowLayoutPanel
             {
@@ -151,25 +200,33 @@ namespace ArisenStudio.Forms.Dialogs
                 AutoScroll = true,
                 WrapContents = true,
                 FlowDirection = FlowDirection.LeftToRight,
-                Margin = Padding.Empty
+                BackColor = OldDarkSkin.Panel,
+                Margin = Padding.Empty,
+                Padding = new Padding(pad)
             };
+            OldDarkSkin.MarkCustomColours(_panelConsoleProfiles);
 
             _noConsoleProfiles = new NoProfilesItem { Dock = DockStyle.Fill, Visible = false };
 
-            _profilesArea = new Panel { Dock = DockStyle.Fill };
+            _profilesArea = new Panel { Dock = DockStyle.Fill, BackColor = OldDarkSkin.Panel, Padding = new Padding(1) };
+            OldDarkSkin.MarkCustomColours(_profilesArea);
+            _profilesArea.Paint += (s, e) =>
+            {
+                SkinShapes.Outline(e.Graphics, _profilesArea.ClientRectangle, 0, OldDarkSkin.Border);
+            };
             _profilesArea.Controls.Add(_panelConsoleProfiles);
             _profilesArea.Controls.Add(_noConsoleProfiles);
 
-            _buttonAddNewProfile = new Button { AutoSize = true, Margin = new Padding(0, 0, pad, 0) };
+            _buttonAddNewProfile = new DarkButton { AutoSize = true, Radius = 6, MinimumSize = new Size(100, 32), Margin = new Padding(0, 0, 8, 0) };
             _buttonAddNewProfile.Click += ButtonAddNewProfile_Click;
 
-            _buttonEditProfile = new Button { AutoSize = true, Enabled = false, Margin = new Padding(0, 0, pad, 0) };
+            _buttonEditProfile = new DarkButton { AutoSize = true, Radius = 6, MinimumSize = new Size(92, 32), Enabled = false, Margin = new Padding(0, 0, 8, 0) };
             _buttonEditProfile.Click += ButtonEditProfile_Click;
 
-            _buttonDeleteProfile = new Button { AutoSize = true, Enabled = false, Margin = new Padding(0, 0, pad, 0) };
+            _buttonDeleteProfile = new DarkButton { AutoSize = true, Radius = 6, MinimumSize = new Size(92, 32), Enabled = false, Margin = new Padding(0, 0, 8, 0) };
             _buttonDeleteProfile.Click += ButtonDeleteProfile_Click;
 
-            _buttonFindConsoles = new Button { AutoSize = true, Text = "Find Consoles", Margin = new Padding(0, 0, pad, 0) };
+            _buttonFindConsoles = new DarkButton { AutoSize = true, Radius = 6, MinimumSize = new Size(108, 32), Text = "Find Consoles", Margin = new Padding(0, 0, 8, 0) };
             _buttonFindConsoles.Click += ButtonFindConsoles_Click;
 
             FlowLayoutPanel profileButtons = new FlowLayoutPanel
@@ -177,9 +234,11 @@ namespace ArisenStudio.Forms.Dialogs
                 Dock = DockStyle.Fill,
                 AutoSize = true,
                 WrapContents = false,
+                BackColor = OldDarkSkin.Window,
                 Margin = Padding.Empty,
                 Padding = new Padding(0, pad, 0, 0)
             };
+            OldDarkSkin.MarkCustomColours(profileButtons);
             profileButtons.Controls.Add(_buttonAddNewProfile);
             profileButtons.Controls.Add(_buttonEditProfile);
             profileButtons.Controls.Add(_buttonDeleteProfile);
@@ -190,9 +249,11 @@ namespace ArisenStudio.Forms.Dialogs
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
                 RowCount = 3,
-                Padding = new Padding(pad),
+                BackColor = OldDarkSkin.Window,
+                Padding = new Padding(pad + 6, pad + 2, pad + 6, pad),
                 Margin = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(profilesLayout);
             _ = profilesLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             _ = profilesLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _ = profilesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
@@ -201,12 +262,14 @@ namespace ArisenStudio.Forms.Dialogs
             profilesLayout.Controls.Add(_profilesArea, 0, 1);
             profilesLayout.Controls.Add(profileButtons, 0, 2);
 
-            _pageProfiles = new Panel { Dock = DockStyle.Fill };
+            _pageProfiles = new Panel { Dock = DockStyle.Fill, BackColor = OldDarkSkin.Window };
+            OldDarkSkin.MarkCustomColours(_pageProfiles);
             _pageProfiles.Controls.Add(profilesLayout);
 
             // Complete page: heading and the closing text.
-            _headingComplete = new Label { AutoSize = true, UseMnemonic = false, Font = headingFont, Margin = new Padding(0, 0, 0, pad), Text = "You've Finished Setup!" };
-            _labelCompletion = new Label { AutoSize = true, UseMnemonic = false, Margin = Padding.Empty, Text = CompletionText };
+            _headingComplete = new BoldLabel { AutoSize = true, UseMnemonic = false, Font = headingFont, ForeColor = OldDarkSkin.Text, BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, pad), Text = "You've Finished Setup!" };
+            _labelCompletion = new Label { AutoSize = true, UseMnemonic = false, ForeColor = OldDarkSkin.TextMuted, BackColor = Color.Transparent, Margin = Padding.Empty, Text = CompletionText };
+            OldDarkSkin.MarkCustomColours(_labelCompletion);
 
             FlowLayoutPanel completeBody = new FlowLayoutPanel
             {
@@ -214,25 +277,28 @@ namespace ArisenStudio.Forms.Dialogs
                 AutoScroll = true,
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
-                Padding = new Padding(pad)
+                BackColor = OldDarkSkin.Window,
+                Padding = new Padding(pad + 6, pad + 2, pad + 6, pad)
             };
+            OldDarkSkin.MarkCustomColours(completeBody);
             completeBody.Controls.Add(_headingComplete);
             completeBody.Controls.Add(_labelCompletion);
 
-            _pageComplete = new Panel { Dock = DockStyle.Fill };
+            _pageComplete = new Panel { Dock = DockStyle.Fill, BackColor = OldDarkSkin.Window };
+            OldDarkSkin.MarkCustomColours(_pageComplete);
             _pageComplete.Controls.Add(completeBody);
             _pageComplete.Resize += (s, e) => WrapLabels(_pageComplete, _labelCompletion);
 
             _pages = new[] { _pageWelcome, _pageProfiles, _pageComplete };
 
-            // Navigation row. Right-to-left so the first control added sits at the right edge: Back, Next, Cancel.
-            _buttonCancel = new Button { AutoSize = true, Margin = new Padding(pad, 0, 0, 0) };
+            // Navigation row on Chrome footer with 1 px top divider and Signal Vermilion Next/Finish CTA.
+            _buttonCancel = new DarkButton { AutoSize = true, Radius = 6, MinimumSize = new Size(88, 34), Margin = new Padding(8, 0, 0, 0) };
             _buttonCancel.Click += (s, e) => Close();
 
-            _buttonNext = new Button { AutoSize = true, Margin = new Padding(pad, 0, 0, 0) };
+            _buttonNext = new DarkButton { AutoSize = true, IsPrimary = true, Radius = 6, MinimumSize = new Size(96, 34), Font = subHeadingFont, Margin = new Padding(8, 0, 0, 0) };
             _buttonNext.Click += ButtonNext_Click;
 
-            _buttonBack = new Button { AutoSize = true, Margin = new Padding(pad, 0, 0, 0) };
+            _buttonBack = new DarkButton { AutoSize = true, Radius = 6, MinimumSize = new Size(88, 34), Margin = new Padding(8, 0, 0, 0) };
             _buttonBack.Click += (s, e) => ShowPage(_pageIndex - 1);
 
             FlowLayoutPanel navigation = new FlowLayoutPanel
@@ -241,15 +307,25 @@ namespace ArisenStudio.Forms.Dialogs
                 AutoSize = true,
                 FlowDirection = FlowDirection.RightToLeft,
                 WrapContents = false,
-                Padding = new Padding(pad),
+                BackColor = OldDarkSkin.Chrome,
+                Padding = new Padding(pad + 6, pad - 2, pad + 6, pad - 2),
                 Margin = Padding.Empty
+            };
+            OldDarkSkin.MarkCustomColours(navigation);
+            navigation.Paint += (s, e) =>
+            {
+                using (Pen border = new Pen(OldDarkSkin.Border))
+                {
+                    e.Graphics.DrawLine(border, 0, 0, navigation.ClientSize.Width, 0);
+                }
             };
             navigation.Controls.Add(_buttonCancel);
             navigation.Controls.Add(_buttonNext);
             navigation.Controls.Add(_buttonBack);
 
-            // Host holds the three pages; the navigation row sits below it.
-            _host = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
+            // Host holds the three pages; the step header sits above and the navigation row below.
+            _host = new Panel { Dock = DockStyle.Fill, BackColor = OldDarkSkin.Window, Margin = Padding.Empty };
+            OldDarkSkin.MarkCustomColours(_host);
             _host.Controls.Add(_pageComplete);
             _host.Controls.Add(_pageProfiles);
             _host.Controls.Add(_pageWelcome);
@@ -258,19 +334,38 @@ namespace ArisenStudio.Forms.Dialogs
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 2,
+                RowCount = 3,
+                BackColor = OldDarkSkin.Window,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(root);
             _ = root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _ = root.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
             _ = root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             _ = root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            root.Controls.Add(_host, 0, 0);
-            root.Controls.Add(navigation, 0, 1);
+            root.Controls.Add(stepBar, 0, 0);
+            root.Controls.Add(_host, 0, 1);
+            root.Controls.Add(navigation, 0, 2);
 
             Controls.Add(root);
 
             Load += (s, e) => OnDialogLoad();
+        }
+
+        private static Label MakeStepLabel(string text, Font font)
+        {
+            Label label = new BoldLabel
+            {
+                Text = text,
+                AutoSize = true,
+                Font = font,
+                ForeColor = OldDarkSkin.TextSubtle,
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 0, 24, 0)
+            };
+            OldDarkSkin.MarkCustomColours(label);
+            return label;
         }
 
         /// <summary>
@@ -594,10 +689,14 @@ namespace ArisenStudio.Forms.Dialogs
             for (int i = 0; i < _pages.Length; i++)
             {
                 _pages[i].Visible = i == index;
+                if (_stepLabels != null && i < _stepLabels.Length)
+                {
+                    _stepLabels[i].ForeColor = i == index ? OldDarkSkin.Accent : (i < index ? OldDarkSkin.Text : OldDarkSkin.TextSubtle);
+                }
             }
 
             _buttonBack.Enabled = index > 0;
-            _buttonNext.Text = index == _pages.Length - 1 ? "&Finish" : "&" + Lookup("LABEL_NEXT", "Next") + " >";
+            _buttonNext.Text = index == _pages.Length - 1 ? "Finish" : Lookup("LABEL_NEXT", "Next") + " >";
         }
 
         /// <summary>

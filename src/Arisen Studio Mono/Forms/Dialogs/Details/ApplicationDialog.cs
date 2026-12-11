@@ -164,6 +164,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
             _buttonFavorite = _layout.AddAction("Add to Favorites", ButtonFavorite_Click);
             _buttonInstall = _layout.AddAction("Install", ButtonInstall_Click);
             _buttonDownload = _layout.AddAction("Download", ButtonDownload_Click);
+            if (_buttonDownload is DarkButton primaryDownload) primaryDownload.IsPrimary = true;
             // Old TabIndex order: Download 9, Install 10, Favorite 11, Help 12, Report 1182 (ApplicationDialog.Designer.cs:415,440,464,488,516).
             _layout.SetActionTabOrder(_buttonDownload, _buttonInstall, _buttonFavorite, buttonHelp, buttonReport);
 

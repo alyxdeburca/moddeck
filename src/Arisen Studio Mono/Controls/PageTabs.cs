@@ -95,14 +95,15 @@ namespace ArisenStudio.Controls
             _header = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = _headerHeight,
+                Height = _headerHeight + 2,
                 AutoSize = false,
                 WrapContents = false,
                 FlowDirection = FlowDirection.LeftToRight,
                 Margin = Padding.Empty,
-                Padding = Padding.Empty,
+                Padding = new Padding(0, 0, 0, 1),
                 BackColor = PanelColour()
             };
+            _header.Paint += OnHeaderPaint;
 
             // The Fill control is added first, so the header docks to the top above it.
             Controls.Add(_body);
@@ -343,7 +344,7 @@ namespace ArisenStudio.Controls
             UpdateHeaders();
         }
 
-        // The selected header is dark with a blue accent and bold text; the others take the panel colour.
+            // The selected header is raised with a Signal Vermilion underline and crisp primary text; inactive tabs stay muted.
         private void UpdateHeaders()
         {
             int selected = _tabs.SelectedIndex;
@@ -351,12 +352,27 @@ namespace ArisenStudio.Controls
             foreach (HeaderItem item in _headers)
             {
                 bool on = item.Index == selected;
-                item.Button.BackColor = on ? (skin ? Color.FromArgb(63, 63, 70) : SystemColors.ControlLightLight) : PanelColour();
-                item.Button.ForeColor = TextColour();
+                item.Button.BackColor = on ? (skin ? OldDarkSkin.SurfaceRaised : SystemColors.ControlLightLight) : PanelColour();
+                item.Button.ForeColor = on ? TextColour() : (skin ? OldDarkSkin.TextMuted : SystemColors.ControlText);
                 item.Button.Font = on ? _boldFont : this.Font;
-                item.Accent.BackColor = on ? (skin ? Color.FromArgb(0, 120, 215) : SystemColors.Highlight) : PanelColour();
+                item.Accent.BackColor = on ? (skin ? OldDarkSkin.Accent : SystemColors.Highlight) : (skin ? OldDarkSkin.Border : SystemColors.ControlDark);
             }
             _accentIndex = selected;
+            _header.Invalidate();
+        }
+
+        private void OnHeaderPaint(object sender, PaintEventArgs e)
+        {
+            if (e == null || e.Graphics == null || !OldDarkSkin.Enabled)
+            {
+                return;
+            }
+
+            int y = _header.ClientSize.Height - 1;
+            using (Pen pen = new Pen(OldDarkSkin.Border))
+            {
+                e.Graphics.DrawLine(pen, 0, y, _header.ClientSize.Width, y);
+            }
         }
 
         private void SelectIndexFromHeader(int index)

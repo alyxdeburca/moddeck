@@ -237,35 +237,57 @@ namespace ArisenStudio.Controls
             }
         }
 
+        private Color _accentBar = Color.Empty;
+
+        /// <summary>Optional 3 px top hardware accent bar colour (e.g. Signal Vermilion for PS3, Emerald for Xbox 360).</summary>
+        public Color AccentBarColor
+        {
+            get { return _accentBar; }
+            set
+            {
+                if (_accentBar != value)
+                {
+                    _accentBar = value;
+                    Invalidate();
+                }
+            }
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
             Graphics g = e.Graphics;
-            Rectangle bounds = new Rectangle(0, 0, Width - 1, Height - 1);
-            if (bounds.Width <= 0 || bounds.Height <= 0)
+            Rectangle bounds = new Rectangle(0, 0, Width, Height);
+            if (bounds.Width <= 1 || bounds.Height <= 1)
             {
                 return;
             }
 
-            // Background, then the hover or press wash, then a 1 pixel border so the tile shows even when idle.
-            using (SolidBrush fill = new SolidBrush(BackColor))
+            Color behind = Parent != null && Parent.BackColor.A == 255 ? Parent.BackColor : OldDarkSkin.Panel;
+            using (SolidBrush bg = new SolidBrush(behind))
             {
-                g.FillRectangle(fill, bounds);
+                g.FillRectangle(bg, bounds);
             }
 
-            int alpha = _pressed ? 70 : (_hovered ? 40 : 0);
+            Color fillColor = BackColor == OldDarkSkin.Window ? OldDarkSkin.SurfaceRaised : BackColor;
+            SkinShapes.Fill(g, bounds, 6, fillColor);
+
+            int alpha = _pressed ? 36 : (_hovered ? 18 : 0);
             if (alpha > 0 && Enabled)
             {
-                using (SolidBrush wash = new SolidBrush(Color.FromArgb(alpha, ForeColor)))
+                SkinShapes.Fill(g, bounds, 6, Color.FromArgb(alpha, ForeColor));
+            }
+
+            if (_accentBar != Color.Empty && _accentBar.A > 0)
+            {
+                using (SolidBrush bar = new SolidBrush(_accentBar))
                 {
-                    g.FillRectangle(wash, bounds);
+                    g.FillRectangle(bar, 10, 1, Math.Max(1, bounds.Width - 20), 3);
                 }
             }
 
-            using (Pen border = new Pen(OldDarkSkin.Border))
-            {
-                g.DrawRectangle(border, bounds);
-            }
+            Color borderCol = _hovered && Enabled ? OldDarkSkin.Accent : OldDarkSkin.BorderStrong;
+            SkinShapes.Outline(g, bounds, 6, borderCol);
 
             int inset = Math.Max(4, Font.Height / 2);
             Rectangle content = Rectangle.Inflate(ClientRectangle, -inset, -inset);

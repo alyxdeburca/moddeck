@@ -11,8 +11,8 @@ namespace ArisenStudio.Forms.Dialogs.Details
     /// </summary>
     internal static class DetailStatStyle
     {
-        /// <summary>Muted label colour of the Windows details metadata (#808080).</summary>
-        public static readonly Color LabelColour = Color.FromArgb(128, 128, 128);
+        /// <summary>Muted metadata label colour (#9e9f9a).</summary>
+        public static readonly Color LabelColour = OldDarkSkin.TextMuted;
 
         /// <summary>
         /// Sets the label to <paramref name="labelFont"/> in the muted colour and the value to <paramref name="valueFont"/>

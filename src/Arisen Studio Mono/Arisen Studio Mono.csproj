@@ -305,6 +305,21 @@
     <EmbeddedResource Include="Resources\Icons\ribbon-connect-32.png">
       <LogicalName>ArisenStudio.Icons.ribbon-connect-32.png</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\ribbon-connect-dark-18.png">
+      <LogicalName>ArisenStudio.Icons.ribbon-connect-dark-18.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\moddeck-mark-24.png">
+      <LogicalName>ArisenStudio.Icons.moddeck-mark-24.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\moddeck-mark-64.png">
+      <LogicalName>ArisenStudio.Icons.moddeck-mark-64.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-trainers-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-trainers-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-custom-mods-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-custom-mods-16.png</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Resources\Icons\ribbon-disconnect-32.png">
       <LogicalName>ArisenStudio.Icons.ribbon-disconnect-32.png</LogicalName>
     </EmbeddedResource>

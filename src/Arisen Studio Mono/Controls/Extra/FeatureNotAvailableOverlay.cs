@@ -29,7 +29,7 @@ namespace ArisenStudio.Controls
             // Old overlay (Controls/FeatureNotAvailableOverlay.cs): Gainsboro text, Segoe UI 14.5, on the overlay background.
             // Follows the dark skin switch so Enabled=false returns the stock look.
             BackColor = OldDarkSkin.Enabled ? OldDarkSkin.Window : SystemColors.Control;
-            ForeColor = OldDarkSkin.Enabled ? Color.Gainsboro : SystemColors.ControlText;
+            ForeColor = OldDarkSkin.Enabled ? OldDarkSkin.TextMuted : SystemColors.ControlText;
             TabStop = false;
             Padding = new Padding(Math.Max(8, Font.Height));
 

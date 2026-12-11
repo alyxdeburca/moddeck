@@ -43,7 +43,7 @@ namespace ArisenStudio.Controls
     {
         private const int ButtonWidth = 22;
         private const int CheckSize = 14;
-        private static readonly Color NullTextColour = Color.FromArgb(160, 160, 160);
+        private static readonly Color NullTextColour = OldDarkSkin.TextMuted;
 
         private bool showCheckBox = true;
         private bool isChecked;
@@ -143,22 +143,26 @@ namespace ArisenStudio.Controls
                 return;
             }
 
-            using (SolidBrush back = new SolidBrush(DarkComboPalette.ComboBack))
+            Color behind = Parent != null && Parent.BackColor.A == 255 ? Parent.BackColor : OldDarkSkin.Panel;
+            using (SolidBrush bg = new SolidBrush(behind))
             {
-                g.FillRectangle(back, client);
+                g.FillRectangle(bg, client);
             }
-            using (Pen line = new Pen(DarkComboPalette.ComboBorder))
+
+            SkinShapes.Fill(g, client, 4, DarkComboPalette.ComboBack);
+            SkinShapes.Outline(g, client, 4, Focused ? OldDarkSkin.Accent : DarkComboPalette.ComboBorder);
+            using (Pen line = new Pen(OldDarkSkin.Border))
             {
-                g.DrawRectangle(line, 0, 0, client.Width - 1, client.Height - 1);
-                g.DrawLine(line, CalendarRectangle.Left, 3, CalendarRectangle.Left, client.Height - 4);
+                g.DrawLine(line, CalendarRectangle.Left, 4, CalendarRectangle.Left, client.Height - 5);
 
                 if (ShowCheckBox)
                 {
                     Rectangle box = CheckRectangle;
-                    g.DrawRectangle(line, box.X, box.Y, box.Width - 1, box.Height - 1);
+                    SkinShapes.Fill(g, box, 3, isChecked ? OldDarkSkin.Accent : OldDarkSkin.Panel);
+                    SkinShapes.Outline(g, box, 3, isChecked ? OldDarkSkin.Accent : DarkComboPalette.ComboBorder);
                     if (isChecked)
                     {
-                        using (Pen mark = new Pen(OldDarkSkin.Text, 2F))
+                        using (Pen mark = new Pen(OldDarkSkin.AccentInk, 2F))
                         {
                             g.DrawLines(mark, new Point[]
                             {

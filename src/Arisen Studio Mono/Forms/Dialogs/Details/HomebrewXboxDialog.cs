@@ -197,6 +197,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
             _buttonFavorite = _layout.AddAction(string.Empty, ButtonFavorite_Click);
             _buttonInstall = _layout.AddAction(string.Empty, ButtonInstall_Click);
             _buttonDownload = _layout.AddAction(string.Empty, ButtonDownload_Click);
+            if (_buttonDownload is DarkButton primaryDownload) primaryDownload.IsPrimary = true;
 
             // Footer icons as in GameModDialog (old Designer SvgImage: download, install; favorite heart). No icon = text only.
             SetFooterIcon(_buttonDownload, ArisenStudio.Forms.Pages.PageIcons.Download);

@@ -37,15 +37,14 @@ namespace ArisenStudio.Forms.Pages.Library
         private Func<string, string> localizer;
 
         private readonly ActionStrip strip = new ActionStrip();
-        // Toolbar box (VISUAL-ASSIGNMENTS L1, plan MODS-01/02): a rounded #252525 strip with no outline, behind the icons, on the
-        // window colour. The old frame and ring lines are gone; the strip is inset by its corner radius so the rounding shows.
-        private readonly Panel toolbarFrame = new Panel();
+        // ModDeck page header bar: page title + monospace item counter on the left, labeled action pills on the right.
+        private readonly TableLayoutPanel toolbarFrame = new TableLayoutPanel();
         private readonly Panel toolbarFill = new Panel();
-        private static readonly Color ToolbarFillColour = Color.FromArgb(37, 37, 37);
-        private const int ToolbarRadius = 6;
-        // Column captions above the filter editors (VISUAL-ASSIGNMENTS L2): bold, in the label colour of the skin.
+        private readonly Label labelPageTitle = new BoldLabel();
+        private Font pageTitleFont;
+        private Font countFont;
+        // Column captions above the filter editors: muted bold micro-labels.
         private Font filterLabelFont;
-        // A plain panel: the filter boxes are placed on their columns (PositionFilterRow); a flow panel would re-lay them out.
         private readonly Panel filterPanel = new Panel();
         private readonly ListGrid grid = new ListGrid();
         private readonly Label labelCount = new Label();
@@ -161,8 +160,14 @@ namespace ArisenStudio.Forms.Pages.Library
 
             SuspendLayout();
             Font = SystemFonts.MessageBoxFont;
+            BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(this);
 
-            // Same order as the old tiles: favourites, sort, add favourite, download, details; the custom mod page has its own set.
+            pageTitleFont = AppFonts.Bold(new Font(AppFonts.Family, 13F, FontStyle.Regular, GraphicsUnit.Point));
+            countFont = AppFonts.Mono(8.5F);
+            filterLabelFont = AppFonts.Bold(new Font(AppFonts.Family, 8F, FontStyle.Regular, GraphicsUnit.Point));
+
+            // Action buttons on the right of the header bar: crisp 16 px icon + single-line label.
             if (config.CustomModCommands)
             {
                 buttonSort = AddToolbarButton("library-sort", "Sort", PageIcons.Sort, ButtonSort_Click);
@@ -177,7 +182,7 @@ namespace ArisenStudio.Forms.Pages.Library
             {
                 if (config.FavoritesToggle)
                 {
-                    buttonFavorites = AddToolbarButton("library-favorites", "Show Favorites", PageIcons.Favorites, ButtonFavorites_Click);
+                    buttonFavorites = AddToolbarButton("library-favorites", "Favorites", PageIcons.Favorites, ButtonFavorites_Click);
                     buttonFavorites.CheckOnClick = true;
                 }
                 if (config.SortButton)
@@ -190,7 +195,7 @@ namespace ArisenStudio.Forms.Pages.Library
                 }
                 if (config.AddFavoriteButton)
                 {
-                    buttonAddFavorite = AddToolbarButton("library-add-favorite", "Add to Favorites", PageIcons.AddFavorite, ButtonAddFavorite_Click);
+                    buttonAddFavorite = AddToolbarButton("library-add-favorite", "Favorite", PageIcons.AddFavorite, ButtonAddFavorite_Click);
                 }
                 if (config.DownloadButton)
                 {
@@ -199,53 +204,99 @@ namespace ArisenStudio.Forms.Pages.Library
                 buttonDetails = AddToolbarButton("library-details", config.DetailsFallback, PageIcons.Details, ButtonDetails_Click);
             }
 
-            // Icons: the old toolbar icons are 26 px (MainWindow.Designer.cs:1863), the same size as the Windows game-mods toolbar
-            // (windows-readme-game-mods.png, CI run 7 showed them small at 24). 26 px, with the spacing set per button below.
-            strip.ImageScalingSize = new Size(26, 26);
-            filterPanel.Dock = DockStyle.Top;
-            // Filter row: the filter boxes are 30 px tall in the screenshot (293-322 px), about 32 px at native size (round 13).
-            // Caption row (18 px) above the editor row: the filter strip is 52 px, and the rows start under it (L2).
-            filterPanel.Height = 52;
-            filterPanel.BackColor = OldDarkSkin.Panel; // Windows filter strip measures 44,44,44 (windows-readme-game-mods.png)
+            strip.ImageScalingSize = new Size(16, 16);
+            strip.Padding = new Padding(0, 8, 12, 8);
+            strip.BackColor = OldDarkSkin.Window;
+            strip.ForeColor = OldDarkSkin.Text;
+            strip.Renderer = new NoOutlineToolStripRenderer();
+            OldDarkSkin.MarkCustomColours(strip);
 
-            labelCount.Dock = DockStyle.Bottom;
-            labelCount.AutoSize = false;
-            labelCount.Height = 20;
-            labelCount.TextAlign = ContentAlignment.MiddleLeft;
+            labelPageTitle.AutoSize = true;
+            labelPageTitle.UseMnemonic = false;
+            labelPageTitle.Font = pageTitleFont;
+            labelPageTitle.ForeColor = OldDarkSkin.Text;
+            labelPageTitle.BackColor = Color.Transparent;
+            labelPageTitle.Text = config.Title ?? string.Empty;
+            labelPageTitle.Margin = new Padding(14, 12, 10, 10);
+            OldDarkSkin.MarkCustomColours(labelPageTitle);
+
+            labelCount.AutoSize = true;
+            labelCount.UseMnemonic = false;
+            labelCount.Font = countFont;
+            labelCount.ForeColor = OldDarkSkin.TextMuted;
+            labelCount.BackColor = Color.Transparent;
+            labelCount.Text = "0 / 0";
+            labelCount.Margin = new Padding(0, 16, 12, 10);
+            labelCount.MinimumSize = new Size(1, 1);
+            OldDarkSkin.MarkCustomColours(labelCount);
+
+            FlowLayoutPanel titleCluster = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                FlowDirection = FlowDirection.LeftToRight,
+                BackColor = OldDarkSkin.Window,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            OldDarkSkin.MarkCustomColours(titleCluster);
+            titleCluster.Controls.Add(labelPageTitle);
+            titleCluster.Controls.Add(labelCount);
+
+            toolbarFill.Dock = DockStyle.Fill;
+            toolbarFill.BackColor = OldDarkSkin.Window;
+            toolbarFill.Padding = Padding.Empty;
+            toolbarFill.Margin = Padding.Empty;
+            OldDarkSkin.MarkCustomColours(toolbarFill);
+            strip.Dock = DockStyle.Right;
+            strip.AutoSize = true;
+            toolbarFill.Controls.Add(strip);
+
+            toolbarFrame.Dock = DockStyle.Top;
+            toolbarFrame.Height = 52;
+            toolbarFrame.ColumnCount = 2;
+            toolbarFrame.RowCount = 1;
+            toolbarFrame.BackColor = OldDarkSkin.Window;
+            toolbarFrame.Margin = Padding.Empty;
+            toolbarFrame.Padding = new Padding(0, 0, 0, 1);
+            OldDarkSkin.MarkCustomColours(toolbarFrame);
+            _ = toolbarFrame.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            _ = toolbarFrame.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _ = toolbarFrame.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            toolbarFrame.Controls.Add(titleCluster, 0, 0);
+            toolbarFrame.Controls.Add(toolbarFill, 1, 0);
+            toolbarFrame.Paint += (s, e) =>
+            {
+                using (Pen pen = new Pen(OldDarkSkin.Border))
+                {
+                    int y = toolbarFrame.ClientSize.Height - 1;
+                    e.Graphics.DrawLine(pen, 0, y, toolbarFrame.ClientSize.Width, y);
+                }
+            };
+
+            filterPanel.Dock = DockStyle.Top;
+            filterPanel.Height = 58;
+            filterPanel.BackColor = OldDarkSkin.Chrome;
+            OldDarkSkin.MarkCustomColours(filterPanel);
+            filterPanel.Paint += (s, e) =>
+            {
+                using (Pen pen = new Pen(OldDarkSkin.Border))
+                {
+                    int y = filterPanel.ClientSize.Height - 1;
+                    e.Graphics.DrawLine(pen, 0, y, filterPanel.ClientSize.Width, y);
+                }
+            };
 
             grid.Dock = DockStyle.Fill;
             grid.SelectionChanged += Grid_SelectionChanged;
             grid.RowActivated += Grid_RowActivated;
             grid.RowClicked += Grid_RowClicked;
             grid.ColumnGeometryChanged += Grid_ColumnGeometryChanged;
-
-            // Fill first, edge-docked controls after it (the last control added is laid out first).
-            // The "shown / total" count is not in the Windows list pages (CI run 7 showed "0 / 0" under the grid); the label is
-            // kept only for its text and is not added to the page. Same rule as Downloads and Installed Files.
-            // L2: the Windows list pages show no column header row (ShowColumnHeaders false, old Designer.cs:1377); the bold
-            // names above the filters are the filter captions. The header colour (R-4) is then not visible on these pages.
             grid.ShowColumnHeaders = false;
+
             Controls.Add(grid);
             Controls.Add(filterPanel);
-            // L1: rounded #252525 strip, no outline. The window colour behind the corners, the strip inset by the radius.
-            strip.Dock = DockStyle.Fill;
-            strip.BackColor = ToolbarFillColour;
-            // L1 (CI run 18): the stock renderer draws a light 1 px edge on the strip's right and bottom. This page's strip uses the
-            // renderer without the border; ActionStrip itself is not changed (Rivera's file).
-            // Custom render mode: the strip paints only through this renderer, so no system edge is drawn. CI run 19 still showed a light
-            // 1 px line on the strip's right and bottom edges (x 1551, y 238) with the default professional renderer.
-            // Assigning Renderer switches RenderMode to Custom by itself; setting RenderMode = Custom first throws NotSupportedException
-            // on Mono ("Must set Renderer property before setting RenderMode to Custom": CI run 21, ten ShellForm.ShowPage checks failed).
-            strip.Renderer = new NoOutlineToolStripRenderer();
-            toolbarFill.Dock = DockStyle.Fill;
-            toolbarFill.BackColor = OldDarkSkin.Window;
-            toolbarFill.Padding = new Padding(ToolbarRadius);
-            toolbarFill.Paint += PaintRoundedToolbar;
-            toolbarFill.Controls.Add(strip);
-            toolbarFrame.Dock = DockStyle.Top;
-            toolbarFrame.Height = 77;
-            toolbarFrame.BackColor = OldDarkSkin.Window;
-            toolbarFrame.Controls.Add(toolbarFill);
             Controls.Add(toolbarFrame);
 
             ApplyButtonTexts();
@@ -485,15 +536,15 @@ namespace ArisenStudio.Forms.Pages.Library
         // A toolbar button as in the Windows list pages (windows-readme-game-mods.png): the old tile icon only (PageIcons, shared and
         // not disposed here). The caption stays as the tooltip and the accessible name (decision 7 reversed on the owner's visual
         // target, goal 2026-11-28). Without the embedded icon the button shows its text.
-        // Top of the editor row under the caption row (the caption row is 18 px at the top of the filter strip).
-        private const int FilterEditorTop = 20;
+        // Top of the editor row under the caption row.
+        private const int FilterEditorTop = 24;
 
-        // The toolbar renderer (custom mode): fills the strip with the box colour and draws no edge.
-        private sealed class NoOutlineToolStripRenderer : ToolStripProfessionalRenderer
+        // ModDeck page action strip renderer: crisp raised pills with subtle borders and Signal Vermilion checked state.
+        private sealed class NoOutlineToolStripRenderer : ToolStripRenderer
         {
             protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
             {
-                using (SolidBrush brush = new SolidBrush(ToolbarFillColour))
+                using (SolidBrush brush = new SolidBrush(OldDarkSkin.Window))
                 {
                     e.Graphics.FillRectangle(brush, e.AffectedBounds);
                 }
@@ -502,31 +553,69 @@ namespace ArisenStudio.Forms.Pages.Library
             protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
             {
             }
-        }
 
-        // L1: paints the rounded toolbar strip, a filled rounded rectangle in ToolbarFillColour on the window colour. No outline.
-        private static void PaintRoundedToolbar(object sender, PaintEventArgs e)
-        {
-            Panel panel = (Panel)sender;
-            Rectangle bounds = new Rectangle(0, 0, panel.Width - 1, panel.Height - 1);
-            using (GraphicsPath path = RoundedRectangle(bounds, ToolbarRadius))
-            using (SolidBrush brush = new SolidBrush(ToolbarFillColour))
+            protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e)
             {
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                e.Graphics.FillPath(brush, path);
-            }
-        }
+                if (e == null || e.Item == null || e.Graphics == null)
+                {
+                    return;
+                }
 
-        private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
-        {
-            int d = radius * 2;
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(bounds.X, bounds.Y, d, d, 180, 90);
-            path.AddArc(bounds.Right - d, bounds.Y, d, d, 270, 90);
-            path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0, 90);
-            path.AddArc(bounds.X, bounds.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
+                Rectangle bounds = new Rectangle(1, 2, Math.Max(1, e.Item.Width - 2), Math.Max(1, e.Item.Height - 4));
+                ToolStripButton btn = e.Item as ToolStripButton;
+                bool isChecked = btn != null && btn.Checked;
+                if (!e.Item.Enabled)
+                {
+                    SkinShapes.Fill(e.Graphics, bounds, 5, OldDarkSkin.Panel);
+                    SkinShapes.Outline(e.Graphics, bounds, 5, OldDarkSkin.Border);
+                    return;
+                }
+
+                if (isChecked)
+                {
+                    SkinShapes.Fill(e.Graphics, bounds, 5, OldDarkSkin.AccentTint);
+                    SkinShapes.Outline(e.Graphics, bounds, 5, OldDarkSkin.Accent);
+                    return;
+                }
+
+                Color fill = e.Item.Pressed ? OldDarkSkin.Selection : (e.Item.Selected ? OldDarkSkin.Hover : OldDarkSkin.SurfaceRaised);
+                Color border = e.Item.Selected ? OldDarkSkin.TextSubtle : OldDarkSkin.BorderStrong;
+                SkinShapes.Fill(e.Graphics, bounds, 5, fill);
+                SkinShapes.Outline(e.Graphics, bounds, 5, border);
+            }
+
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                if (e == null || string.IsNullOrEmpty(e.Text))
+                {
+                    return;
+                }
+                ToolStripButton btn = e.Item as ToolStripButton;
+                Color fore = !e.Item.Enabled ? OldDarkSkin.Disabled
+                    : (btn != null && btn.Checked ? OldDarkSkin.AccentHover : OldDarkSkin.Text);
+                TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, e.TextRectangle, fore, e.TextFormat);
+            }
+
+            protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e)
+            {
+                if (e == null || e.Image == null)
+                {
+                    return;
+                }
+                if (e.Item.Enabled)
+                {
+                    e.Graphics.DrawImage(e.Image, e.ImageRectangle);
+                }
+                else
+                {
+                    using (var attrs = new System.Drawing.Imaging.ImageAttributes())
+                    {
+                        var matrix = new System.Drawing.Imaging.ColorMatrix { Matrix33 = 0.38f };
+                        attrs.SetColorMatrix(matrix);
+                        e.Graphics.DrawImage(e.Image, e.ImageRectangle, 0, 0, e.Image.Width, e.Image.Height, GraphicsUnit.Pixel, attrs);
+                    }
+                }
+            }
         }
 
         private ToolStripButton AddToolbarButton(string id, string text, string iconFile, EventHandler onClick)
@@ -534,12 +623,10 @@ namespace ArisenStudio.Forms.Pages.Library
             ToolStripButton button = strip.AddAction(id, text, PageIcons.Get(iconFile), onClick, ActionAlign.Left);
             button.ToolTipText = text;
             button.AccessibleName = text;
-            if (button.Image != null)
-            {
-                button.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            }
-            // L1: 14 to 16 px between the icons (plan): 8 px each side of a 26 px icon, a 16 px gap.
-            button.Padding = new Padding(8, 4, 8, 4);
+            button.DisplayStyle = button.Image != null ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Text;
+            button.TextImageRelation = TextImageRelation.ImageBeforeText;
+            button.Margin = new Padding(3, 0, 3, 0);
+            button.Padding = new Padding(8, 3, 10, 3);
             return button;
         }
 
@@ -687,14 +774,36 @@ namespace ArisenStudio.Forms.Pages.Library
         {
             labelTextFilter = new ArisenStudio.Controls.BoldLabel();
             labelTextFilter.Text = T(layout.TextFilterKey, layout.TextFilterFallback);
-            textFilter = new TextBox();
+            textFilter = new TextBox
+            {
+                BorderStyle = BorderStyle.None,
+                BackColor = OldDarkSkin.Input,
+                ForeColor = OldDarkSkin.Text,
+                Dock = DockStyle.Fill
+            };
+            OldDarkSkin.MarkCustomColours(textFilter);
             textFilter.TextChanged += Filter_Changed;
-            AddFilterCell(labelTextFilter, textFilter, 150, layout.TextFilterField);
+
+            // Machined 1 px rounded input wrapper so the search field aligns cleanly with DarkComboBox (no black Mono box border).
+            Panel wrapper = new Panel
+            {
+                Height = Math.Max(26, Font.Height + 10),
+                BackColor = OldDarkSkin.Input,
+                Padding = new Padding(8, 5, 8, 4)
+            };
+            OldDarkSkin.MarkCustomColours(wrapper);
+            bool focused = false;
+            textFilter.Enter += delegate { focused = true; wrapper.Invalidate(); };
+            textFilter.Leave += delegate { focused = false; wrapper.Invalidate(); };
+            wrapper.Paint += (s, e) =>
+            {
+                SkinShapes.Fill(e.Graphics, wrapper.ClientRectangle, 4, OldDarkSkin.Input);
+                SkinShapes.Outline(e.Graphics, wrapper.ClientRectangle, 4, focused ? OldDarkSkin.Accent : OldDarkSkin.BorderStrong);
+            };
+            wrapper.Controls.Add(textFilter);
+            AddFilterCell(labelTextFilter, wrapper, 150, layout.TextFilterField);
         }
 
-        // The editor goes straight into the filter row. The caption is not shown: the column header of the same field is the
-        // caption (Windows list look); the caption is kept as the editor's accessible name. Width 0 keeps the editor's own width
-        // (date and size boxes); otherwise the editor takes its column's width when PositionFilterRow places it.
         private void AddFilterCell(Label label, Control editor, int width, LibraryField? field)
         {
             if (label != null && !string.IsNullOrEmpty(label.Text))
@@ -711,13 +820,13 @@ namespace ArisenStudio.Forms.Pages.Library
             slot.Width = width;
             if (label != null)
             {
-                // The caption sits above its editor, bold, as the Windows filter labels (LabelGameModsPS3Filter*, Designer.cs:1576-1791).
                 label.AutoSize = false;
                 label.UseMnemonic = false;
                 label.Font = filterLabelFont ?? (filterLabelFont = AppFonts.Bold(Font));
-                label.ForeColor = OldDarkSkin.Text;
-                label.BackColor = OldDarkSkin.Panel;
-                label.Height = 18;
+                label.ForeColor = OldDarkSkin.TextMuted;
+                label.BackColor = OldDarkSkin.Chrome;
+                OldDarkSkin.MarkCustomColours(label);
+                label.Height = 16;
                 filterPanel.Controls.Add(label);
                 slot.Label = label;
             }
@@ -748,16 +857,16 @@ namespace ArisenStudio.Forms.Pages.Library
                     continue;
                 }
                 slot.Editor.Top = FilterEditorTop;
-                slot.Editor.Left = rect.Left + 3;
+                slot.Editor.Left = rect.Left + 8;
                 if (slot.Width > 0)
                 {
-                    slot.Editor.Width = Math.Max(40, rect.Width - 6);
+                    slot.Editor.Width = Math.Max(48, rect.Width - 14);
                 }
                 if (slot.Label != null)
                 {
-                    slot.Label.Top = 2;
-                    slot.Label.Left = rect.Left + 3;
-                    slot.Label.Width = Math.Max(40, rect.Width - 6);
+                    slot.Label.Top = 6;
+                    slot.Label.Left = rect.Left + 8;
+                    slot.Label.Width = Math.Max(48, rect.Width - 14);
                 }
             }
 
@@ -769,7 +878,7 @@ namespace ArisenStudio.Forms.Pages.Library
                 editor.Left = Math.Max(0, right - editor.Width);
                 if (unplaced[i].Label != null)
                 {
-                    unplaced[i].Label.Top = 2;
+                    unplaced[i].Label.Top = 6;
                     unplaced[i].Label.Left = editor.Left;
                     unplaced[i].Label.Width = editor.Width;
                 }
@@ -801,10 +910,10 @@ namespace ArisenStudio.Forms.Pages.Library
 
         private void ApplyButtonTexts()
         {
-            SetText(buttonFavorites, "SHOW_FAVORITES", "Show Favorites");
+            SetText(buttonFavorites, "SHOW_FAVORITES", "Favorites");
             SetText(buttonSort, "SORT", "Sort");
             SetText(buttonInstall, "INSTALL", "Install");
-            SetText(buttonAddFavorite, "ADD_TO_FAVORITES", "Add to Favorites");
+            SetText(buttonAddFavorite, "ADD_TO_FAVORITES", "Favorite");
             SetText(buttonDownload, "DOWNLOAD", "Download");
             SetText(buttonAdd, "ADD", "Add");
             SetText(buttonEdit, "EDIT", "Edit");
@@ -1335,6 +1444,17 @@ namespace ArisenStudio.Forms.Pages.Library
             {
                 handler(this, new PageStatusEventArgs(message, isError));
             }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                if (pageTitleFont != null) { pageTitleFont.Dispose(); pageTitleFont = null; }
+                if (countFont != null) { countFont.Dispose(); countFont = null; }
+                if (filterLabelFont != null) { filterLabelFont.Dispose(); filterLabelFont = null; }
+            }
+            base.Dispose(disposing);
         }
     }
 }

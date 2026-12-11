@@ -43,7 +43,7 @@ namespace ArisenStudio.Controls
             return path;
         }
 
-        /// <summary>Fills a rounded rectangle with a solid colour. The caller's graphics state is not changed.</summary>
+        /// <summary>Fills a rounded rectangle with a solid colour. The caller's graphics state is preserved.</summary>
         public static void Fill(Graphics g, Rectangle bounds, int radius, Color fill)
         {
             if (g == null || bounds.Width <= 0 || bounds.Height <= 0)
@@ -51,14 +51,26 @@ namespace ArisenStudio.Controls
                 return;
             }
 
-            using (GraphicsPath path = RoundedPath(bounds, radius))
-            using (SolidBrush brush = new SolidBrush(fill))
+            SmoothingMode prev = g.SmoothingMode;
+            if (radius > 0)
             {
-                g.FillPath(brush, path);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+            }
+            try
+            {
+                using (GraphicsPath path = RoundedPath(bounds, radius))
+                using (SolidBrush brush = new SolidBrush(fill))
+                {
+                    g.FillPath(brush, path);
+                }
+            }
+            finally
+            {
+                g.SmoothingMode = prev;
             }
         }
 
-        /// <summary>Draws a 1 px rounded outline inside the bounds.</summary>
+        /// <summary>Draws a 1 px rounded outline inside the bounds. The caller's graphics state is preserved.</summary>
         public static void Outline(Graphics g, Rectangle bounds, int radius, Color line)
         {
             if (g == null || bounds.Width <= 1 || bounds.Height <= 1)
@@ -66,11 +78,23 @@ namespace ArisenStudio.Controls
                 return;
             }
 
-            Rectangle inner = new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
-            using (GraphicsPath path = RoundedPath(inner, radius))
-            using (Pen pen = new Pen(line))
+            SmoothingMode prev = g.SmoothingMode;
+            if (radius > 0)
             {
-                g.DrawPath(pen, path);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+            }
+            try
+            {
+                Rectangle inner = new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+                using (GraphicsPath path = RoundedPath(inner, radius))
+                using (Pen pen = new Pen(line))
+                {
+                    g.DrawPath(pen, path);
+                }
+            }
+            finally
+            {
+                g.SmoothingMode = prev;
             }
         }
     }

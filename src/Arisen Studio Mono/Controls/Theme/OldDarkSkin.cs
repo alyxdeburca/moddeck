@@ -21,57 +21,90 @@ namespace ArisenStudio.Controls
     /// </summary>
     public static class OldDarkSkin
     {
-        // ---- Palette (old designer citations are file:line in the old tree, Arisen Studio/Forms/...) ----
+        // ---- ModDeck Palette (Matte Carbon / Graphite Hardware + Signal Vermilion) ----
 
-        /// <summary>Window and dialog background. TransferDialog.Designer.cs:142; the same RGB 32 is the tile panel in Controls/ToolItem.Designer.cs.</summary>
-        public static readonly Color Window = Color.FromArgb(32, 32, 32);
+        /// <summary>Window and primary canvas ground (#0c0d0f).</summary>
+        public static readonly Color Window = Color.FromArgb(12, 13, 15);
 
-        /// <summary>Panel, group and button background. MainWindow.Designer.cs:1795 (PanelGameModsActions) and :1816 (TileControlGameMods).</summary>
-        public static readonly Color Panel = Color.FromArgb(44, 44, 44);
+        /// <summary>Sidebar, top command bar, and status chrome (#141518).</summary>
+        public static readonly Color Chrome = Color.FromArgb(20, 21, 24);
 
-        /// <summary>Text box, combo box and list background. MainWindow.Designer.cs:1520 (ComboBox AppearanceFocused).</summary>
-        public static readonly Color Input = Color.FromArgb(43, 45, 47);
+        /// <summary>Recessed secondary toolbar / command deck surface (#111215).</summary>
+        public static readonly Color SubChrome = Color.FromArgb(17, 18, 21);
 
-        /// <summary>Selected row and pressed button. MainWindow.Designer.cs:1357 (GridViewGameModsPS3 SelectedRow).</summary>
-        public static readonly Color Selection = Color.FromArgb(53, 55, 58);
+        /// <summary>Card, panel, and group container surface (#141518).</summary>
+        public static readonly Color Panel = Color.FromArgb(20, 21, 24);
 
-        /// <summary>Hovered tile and button. MainWindow.Designer.cs:1814 (TileControlGameMods HoveredMaskColor).</summary>
-        public static readonly Color Hover = Color.FromArgb(65, 67, 70);
+        /// <summary>Raised interactive surfaces: buttons, pills, active tabs, and chips (#1c1e22).</summary>
+        public static readonly Color SurfaceRaised = Color.FromArgb(28, 30, 34);
 
-        /// <summary>Main text. GameCheatsDialog.Designer.cs:271 (ButtonApplyCheat ForeColor); StatItem.Designer.cs:42 uses the same.</summary>
-        public static readonly Color Text = Color.FromArgb(241, 241, 241);
+        /// <summary>Text box, combo box, date picker, and list background (#1c1e22).</summary>
+        public static readonly Color Input = Color.FromArgb(28, 30, 34);
 
-        /// <summary>Secondary text and column headers. PackagesFaqDialog.Designer.cs:116 (Appearance.ForeColor Gainsboro).</summary>
-        public static readonly Color TextMuted = Color.Gainsboro;
+        /// <summary>Selected row and pressed button surface (#22252b).</summary>
+        public static readonly Color Selection = Color.FromArgb(34, 37, 43);
+
+        /// <summary>Hovered control, menu item, and button surface (#262930).</summary>
+        public static readonly Color Hover = Color.FromArgb(38, 41, 48);
+
+        /// <summary>Primary warm off-white ink (#f3f2ee).</summary>
+        public static readonly Color Text = Color.FromArgb(243, 242, 238);
+
+        /// <summary>Secondary text, captions, and column headers (#9e9f9a).</summary>
+        public static readonly Color TextMuted = Color.FromArgb(158, 159, 154);
+
+        /// <summary>Subtle section overlines and tertiary metadata (#767874).</summary>
+        public static readonly Color TextSubtle = Color.FromArgb(118, 120, 116);
 
         /// <summary>
-        /// Column and field header colour of the item controls. The old headers set no colour of their own
-        /// (DownloadFileItem.Designer.cs:124-130), so they show the skin's normal text colour. Off: the stock gray.
+        /// Column and field header colour of the item controls. Muted off-white when the dark skin is on, stock gray when off.
         /// </summary>
         public static Color MutedText
         {
-            get { return Enabled ? Text : SystemColors.GrayText; }
+            get { return Enabled ? TextMuted : SystemColors.GrayText; }
         }
 
-        /// <summary>Rich text and web view background. ReportIssueDialog.Designer.cs:53.</summary>
-        public static readonly Color DocumentBack = Color.FromArgb(38, 38, 38);
+        /// <summary>Rich text, path list, and log document background (#111215).</summary>
+        public static readonly Color DocumentBack = Color.FromArgb(17, 18, 21);
 
         /// <summary>
-        /// Disabled text and glyphs on the dark surfaces. The old designer's disabled tile text is SystemColors.ControlDarkDark
-        /// (MainWindow.Designer.cs:1848), which resolves to about #454545 on Mono and is unreadable on the #2b2b2b buttons. This
-        /// colour (#8f8f8f) is about 4.3:1 on the input and panel colours (checked, VisualWaveA1Checks) and stays dimmer than Text.
-        /// Deviation from the designer, recorded in the changelog.
+        /// Disabled text and glyphs on dark surfaces (#868884). Reaches WCAG AA (>= 4.6:1) on Input, Panel, and Window
+        /// while staying visibly dimmer than primary Text (#f3f2ee).
         /// </summary>
-        public static readonly Color Disabled = Color.FromArgb(143, 143, 143);
+        public static readonly Color Disabled = Color.FromArgb(134, 136, 132);
 
-        /// <summary>Button and grid borders. NOT in the old code: chosen to sit between Panel and Hover. Screenshot compare needed.</summary>
-        public static readonly Color Border = Color.FromArgb(70, 70, 70);
+        /// <summary>Crisp 1 px machined dividers and structural borders (#26292e).</summary>
+        public static readonly Color Border = Color.FromArgb(38, 41, 46);
 
-        /// <summary>Grid lines. NOT in the old code: same tone as Border. Screenshot compare needed.</summary>
-        public static readonly Color GridLine = Color.FromArgb(70, 70, 70);
+        /// <summary>Emphasized 1 px borders on inputs, buttons, and modal frames (#363a42).</summary>
+        public static readonly Color BorderStrong = Color.FromArgb(54, 58, 66);
 
-        /// <summary>Link text. NOT in the old code (the old app used the DevExpress link colour). Screenshot compare needed.</summary>
-        public static readonly Color Link = Color.FromArgb(100, 170, 240);
+        /// <summary>Subtle horizontal row dividers inside data grids (#1b1d22).</summary>
+        public static readonly Color GridLine = Color.FromArgb(27, 29, 34);
+
+        /// <summary>Signal Vermilion: single deliberate brand accent for primary actions, active states, and focus (#ff5a26).</summary>
+        public static readonly Color Accent = Color.FromArgb(255, 90, 38);
+
+        /// <summary>Hovered Signal Vermilion accent (#ff7142).</summary>
+        public static readonly Color AccentHover = Color.FromArgb(255, 113, 66);
+
+        /// <summary>Pressed Signal Vermilion accent (#e04819).</summary>
+        public static readonly Color AccentPressed = Color.FromArgb(224, 72, 25);
+
+        /// <summary>High-contrast dark ink on solid Signal Vermilion surfaces (#0c0d0f).</summary>
+        public static readonly Color AccentInk = Color.FromArgb(12, 13, 15);
+
+        /// <summary>Subtle vermilion wash for active pills and badges (#2a1914).</summary>
+        public static readonly Color AccentTint = Color.FromArgb(42, 25, 20);
+
+        /// <summary>Functional status emerald for connected / installed indicators (#3dd68c).</summary>
+        public static readonly Color StatusSuccess = Color.FromArgb(61, 214, 140);
+
+        /// <summary>Functional status amber for downloaded / pending indicators (#f5a623).</summary>
+        public static readonly Color StatusWarning = Color.FromArgb(245, 166, 35);
+
+        /// <summary>Link text in luminous Signal Vermilion (#ff7142).</summary>
+        public static readonly Color Link = Color.FromArgb(255, 113, 66);
 
         /// <summary>
         /// Switch for the whole module. True (default) themes the controls passed to <see cref="Apply" /> and any control added to them later.
@@ -104,11 +137,8 @@ namespace ArisenStudio.Controls
         /// </summary>
         public const int ButtonPadding = 10;
 
-        /// <summary>
-        /// Row height of the old grids in pixels: GridViewGameModsPS3.RowHeight = 33 (MainWindow.Designer.cs:1382), the same
-        /// value on the Downloads, Installed Files and Game Saves grids (3843, 4573, 7990). Lists, trees and grids are at least this tall.
-        /// </summary>
-        public const int GridRowHeight = 33;
+        /// <summary>Row height of data grids in pixels: generous 36 px breathing room.</summary>
+        public const int GridRowHeight = 36;
 
         /// <summary>The WinForms defaults of the heights the skin may raise: TreeView.ItemHeight, DataGridView row and column header.
         /// A page that sets a different value keeps it.</summary>
@@ -116,23 +146,17 @@ namespace ArisenStudio.Controls
         public const int DefaultGridRowHeight = 22;
         public const int DefaultGridHeaderHeight = 23;
 
-        /// <summary>
-        /// Grid column header background: the window colour, so a header is not a band. Pixel evidence from the Windows captures
-        /// (windows-readme-dashboard.png, windows-readme-game-mods.png, read with swarm-tree-notes/Balthus/png-sample.py): the header row
-        /// (800,262) and every caption row ("Latest News", "Statistics", "Announcements", "Current Poll") are RGB 32,32,32, the same as
-        /// the panels and the gaps. The designer's HeaderPanel 45,45,48 (MainWindow.Designer.cs:5523, file manager grid) appears in no
-        /// Windows capture we have, so it is unverified and is not used. Decision and reasoning: README-Balthus-header-and-scrollbars.md.
-        /// </summary>
-        public static readonly Color HeaderBack = Color.FromArgb(32, 32, 32);
+        /// <summary>Grid column header background (#141518).</summary>
+        public static readonly Color HeaderBack = Color.FromArgb(20, 21, 24);
 
-        /// <summary>Favourite-mod tile blue. MainWindow.Designer.cs:3158 (TileItemFavoriteMods AppearanceItem.Normal.BackColor 0,120,215).</summary>
-        public static readonly Color TileBlue = Color.FromArgb(0, 120, 215);
+        /// <summary>Primary hardware accent alias (Signal Vermilion #ff5a26).</summary>
+        public static readonly Color TileBlue = Color.FromArgb(255, 90, 38);
 
-        /// <summary>
-        /// Scrollbar thumb. NOT in the old code (the old bars are DevExpress): chosen to match the thin grey thumb on the dark
-        /// track in windows-readme-game-mods.png (right edge). Screenshot compare needed.
-        /// </summary>
-        public static readonly Color ScrollThumb = Color.FromArgb(110, 110, 110);
+        /// <summary>Scrollbar thumb (#363a42) on dark track.</summary>
+        public static readonly Color ScrollThumb = Color.FromArgb(54, 58, 66);
+
+        /// <summary>Hovered or dragged scrollbar thumb (#525763).</summary>
+        public static readonly Color ScrollThumbHover = Color.FromArgb(82, 87, 99);
 
         private static readonly Dictionary<string, Font> ReadableFonts = new Dictionary<string, Font>(StringComparer.Ordinal);
         private static readonly Dictionary<int, ImageList> RowSpacers = new Dictionary<int, ImageList>();
@@ -954,8 +978,8 @@ namespace ArisenStudio.Controls
         private static void PaintButton(Button button)
         {
             button.FlatStyle = FlatStyle.Flat;
-            Colours(button, Panel, Text);
-            button.FlatAppearance.BorderColor = Border;
+            Colours(button, SurfaceRaised, Text);
+            button.FlatAppearance.BorderColor = BorderStrong;
             button.FlatAppearance.MouseOverBackColor = Hover;
             button.FlatAppearance.MouseDownBackColor = Selection;
         }
@@ -1001,9 +1025,9 @@ namespace ArisenStudio.Controls
                 header.BackColor = HeaderBack;
             }
 
-            if (header.ForeColor.IsEmpty || header.ForeColor == Text)
+            if (header.ForeColor.IsEmpty || header.ForeColor == Text || header.ForeColor == TextMuted)
             {
-                header.ForeColor = Text;
+                header.ForeColor = TextMuted;
             }
 
             if (header.Font == null)

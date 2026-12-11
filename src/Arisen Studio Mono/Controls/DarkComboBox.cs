@@ -9,11 +9,11 @@ namespace ArisenStudio.Controls
     /// </summary>
     public static class DarkComboPalette
     {
-        /// <summary>The closed box and the list background (#2b2b2b, the Windows filter box colour).</summary>
-        public static readonly Color ComboBack = Color.FromArgb(43, 43, 43);
+        /// <summary>The closed box and the list background (#1c1e22).</summary>
+        public static readonly Color ComboBack = OldDarkSkin.Input;
 
-        /// <summary>The 1 px border of the closed box (#505050).</summary>
-        public static readonly Color ComboBorder = Color.FromArgb(80, 80, 80);
+        /// <summary>The 1 px machined border of the closed box (#363a42).</summary>
+        public static readonly Color ComboBorder = OldDarkSkin.BorderStrong;
 
         /// <summary>The width of the drop-button area at the right of the box.</summary>
         public const int ButtonWidth = 17;
@@ -70,6 +70,8 @@ namespace ArisenStudio.Controls
     /// </summary>
     public class DarkComboBox : ComboBox
     {
+        private bool _hovered;
+
         public DarkComboBox()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
@@ -81,6 +83,10 @@ namespace ArisenStudio.Controls
             ForeColor = OldDarkSkin.Text;
             SelectedIndexChanged += OnStateChanged;
             EnabledChanged += OnStateChanged;
+            GotFocus += OnStateChanged;
+            LostFocus += OnStateChanged;
+            MouseEnter += delegate { _hovered = true; Invalidate(); };
+            MouseLeave += delegate { _hovered = false; Invalidate(); };
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -97,27 +103,40 @@ namespace ArisenStudio.Controls
                 return;
             }
 
-            using (SolidBrush back = new SolidBrush(DarkComboPalette.ComboBack))
+            Color behind = Parent != null && Parent.BackColor.A == 255 ? Parent.BackColor : OldDarkSkin.Panel;
+            using (SolidBrush bg = new SolidBrush(behind))
             {
-                g.FillRectangle(back, client);
+                g.FillRectangle(bg, client);
             }
 
-            Rectangle border = new Rectangle(client.X, client.Y, client.Width - 1, client.Height - 1);
-            using (Pen pen = new Pen(DarkComboPalette.ComboBorder))
-            {
-                g.DrawRectangle(pen, border);
-            }
+            Color fill = Enabled ? (_hovered ? OldDarkSkin.Hover : DarkComboPalette.ComboBack) : OldDarkSkin.Panel;
+            Color stroke = Focused && Enabled ? OldDarkSkin.Accent : (_hovered && Enabled ? OldDarkSkin.TextSubtle : DarkComboPalette.ComboBorder);
+            SkinShapes.Fill(g, client, 4, fill);
+            SkinShapes.Outline(g, client, 4, stroke);
 
             Rectangle button = DarkComboPalette.ButtonRectangle(client.Size);
-            Point[] arrow = DarkComboPalette.ArrowPoints(new Rectangle(button.X, button.Y, button.Width, button.Height));
-            using (Pen chevron = new Pen(Enabled ? OldDarkSkin.Text : OldDarkSkin.Disabled, 1.5F))
+            Point[] arrow = DarkComboPalette.ArrowPoints(new Rectangle(button.X - 2, button.Y, button.Width, button.Height));
+            var prev = g.SmoothingMode;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            try
             {
-                g.DrawLines(chevron, arrow);
+                Color arrowColor = !Enabled ? OldDarkSkin.Disabled : (_hovered || Focused ? OldDarkSkin.Text : OldDarkSkin.TextMuted);
+                using (Pen chevron = new Pen(arrowColor, 1.5F))
+                {
+                    g.DrawLines(chevron, arrow);
+                }
+            }
+            finally
+            {
+                g.SmoothingMode = prev;
             }
 
             string text = SelectedItem == null ? string.Empty : GetItemText(SelectedItem);
-            Rectangle textArea = new Rectangle(client.X + 4, client.Y, Math.Max(0, button.X - client.X - 6), client.Height);
-            TextRenderer.DrawText(g, text, Font, textArea, DarkComboPalette.ItemText(Enabled),
+            bool placeholder = string.Equals(text, "Select...", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(text, "<All Categories>", StringComparison.OrdinalIgnoreCase);
+            Color textColor = !Enabled ? OldDarkSkin.Disabled : (placeholder ? OldDarkSkin.TextMuted : OldDarkSkin.Text);
+            Rectangle textArea = new Rectangle(client.X + 8, client.Y, Math.Max(0, button.X - client.X - 10), client.Height);
+            TextRenderer.DrawText(g, text, Font, textArea, textColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
 

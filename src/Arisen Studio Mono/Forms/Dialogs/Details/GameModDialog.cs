@@ -207,6 +207,10 @@ namespace ArisenStudio.Forms.Dialogs.Details
             _buttonFavorite = _layout.AddAction(string.Empty, ButtonFavorite_Click);
             _buttonInstall = _layout.AddAction(string.Empty, ButtonInstall_Click);
             _buttonDownload = _layout.AddAction(string.Empty, ButtonDownload_Click);
+            if (_buttonDownload is DarkButton primaryDownload)
+            {
+                primaryDownload.IsPrimary = true;
+            }
 
             // Footer icons: the old buttons' SVG images (GameModDialog.Designer.cs:469, 493, 517), as 24 px PNGs. No icon = text only.
             SetFooterIcon(_buttonDownload, ArisenStudio.Forms.Pages.PageIcons.Download);
@@ -523,8 +527,9 @@ namespace ArisenStudio.Forms.Dialogs.Details
                 BorderStyle = BorderStyle.None
             };
             pathList.MinimumSize = new Size(1, 1);
-            // Old Designer: ListBoxInstallFiles.Appearance.BackColor 32,32,32 (GameModDialog's download rows: DownloadFileItem.Designer.cs:250).
-            pathList.BackColor = Color.FromArgb(32, 32, 32); // EXACT old-designer colour (DownloadFileItem.Designer.cs:250), kept as a literal
+            pathList.BackColor = OldDarkSkin.DocumentBack;
+            pathList.ForeColor = OldDarkSkin.TextMuted;
+            OldDarkSkin.MarkCustomColours(pathList);
             foreach (string path in installPaths)
             {
                 _ = pathList.Items.Add(path);

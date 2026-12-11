@@ -122,7 +122,7 @@ namespace ArisenStudio.Tests.SelfCheck
                 OldDarkSkin.Apply(form);
 
                 SelfCheckAssert.Equal(Color.Red.ToArgb(), panel.BackColor.ToArgb(), "the marked panel keeps its red");
-                SelfCheckAssert.Equal(OldDarkSkin.Panel.ToArgb(), button.BackColor.ToArgb(), "a child that only inherits a custom colour is themed");
+                SelfCheckAssert.Equal(OldDarkSkin.SurfaceRaised.ToArgb(), button.BackColor.ToArgb(), "a child that only inherits a custom colour is themed");
             }
         }
 
@@ -143,13 +143,14 @@ namespace ArisenStudio.Tests.SelfCheck
 
         private static void PaletteCitedValues()
         {
-            SelfCheckAssert.Equal(Color.FromArgb(32, 32, 32).ToArgb(), OldDarkSkin.Window.ToArgb(), "Window (TransferDialog.Designer.cs:142)");
-            SelfCheckAssert.Equal(Color.FromArgb(44, 44, 44).ToArgb(), OldDarkSkin.Panel.ToArgb(), "Panel (MainWindow.Designer.cs:1795)");
-            SelfCheckAssert.Equal(Color.FromArgb(43, 45, 47).ToArgb(), OldDarkSkin.Input.ToArgb(), "Input (MainWindow.Designer.cs:1520)");
-            SelfCheckAssert.Equal(Color.FromArgb(53, 55, 58).ToArgb(), OldDarkSkin.Selection.ToArgb(), "Selection (MainWindow.Designer.cs:1357)");
-            SelfCheckAssert.Equal(Color.FromArgb(65, 67, 70).ToArgb(), OldDarkSkin.Hover.ToArgb(), "Hover (MainWindow.Designer.cs:1814)");
-            SelfCheckAssert.Equal(Color.FromArgb(241, 241, 241).ToArgb(), OldDarkSkin.Text.ToArgb(), "Text (GameCheatsDialog.Designer.cs:271)");
-            SelfCheckAssert.Equal(Color.FromArgb(38, 38, 38).ToArgb(), OldDarkSkin.DocumentBack.ToArgb(), "DocumentBack (ReportIssueDialog.Designer.cs:53)");
+            SelfCheckAssert.Equal(Color.FromArgb(12, 13, 15).ToArgb(), OldDarkSkin.Window.ToArgb(), "Window (#0c0d0f ModDeck carbon ground)");
+            SelfCheckAssert.Equal(Color.FromArgb(20, 21, 24).ToArgb(), OldDarkSkin.Panel.ToArgb(), "Panel (#141518 ModDeck anodized surface)");
+            SelfCheckAssert.Equal(Color.FromArgb(28, 30, 34).ToArgb(), OldDarkSkin.Input.ToArgb(), "Input (#1c1e22 ModDeck raised control surface)");
+            SelfCheckAssert.Equal(Color.FromArgb(34, 37, 43).ToArgb(), OldDarkSkin.Selection.ToArgb(), "Selection (#22252b ModDeck selected row)");
+            SelfCheckAssert.Equal(Color.FromArgb(38, 41, 48).ToArgb(), OldDarkSkin.Hover.ToArgb(), "Hover (#262930 ModDeck hover state)");
+            SelfCheckAssert.Equal(Color.FromArgb(243, 242, 238).ToArgb(), OldDarkSkin.Text.ToArgb(), "Text (#f3f2ee ModDeck warm off-white ink)");
+            SelfCheckAssert.Equal(Color.FromArgb(17, 18, 21).ToArgb(), OldDarkSkin.DocumentBack.ToArgb(), "DocumentBack (#111215 ModDeck recessed document surface)");
+            SelfCheckAssert.Equal(Color.FromArgb(255, 90, 38).ToArgb(), OldDarkSkin.Accent.ToArgb(), "Accent (#ff5a26 ModDeck Signal Vermilion)");
         }
 
         private static void EnabledDefaultsOn()
@@ -178,7 +179,7 @@ namespace ArisenStudio.Tests.SelfCheck
                 SelfCheckAssert.Equal(OldDarkSkin.Text.ToArgb(), form.ForeColor.ToArgb(), "form text");
                 SelfCheckAssert.Equal(OldDarkSkin.Panel.ToArgb(), panel.BackColor.ToArgb(), "panel background");
                 SelfCheckAssert.Equal(FlatStyle.Flat, button.FlatStyle, "button flat style");
-                SelfCheckAssert.Equal(OldDarkSkin.Panel.ToArgb(), button.BackColor.ToArgb(), "button background");
+                SelfCheckAssert.Equal(OldDarkSkin.SurfaceRaised.ToArgb(), button.BackColor.ToArgb(), "button background");
                 SelfCheckAssert.Equal(OldDarkSkin.Input.ToArgb(), box.BackColor.ToArgb(), "text box background");
                 SelfCheckAssert.Equal(OldDarkSkin.Text.ToArgb(), box.ForeColor.ToArgb(), "text box text");
                 SelfCheckAssert.Equal(Color.Transparent.ToArgb(), label.BackColor.ToArgb(), "label background");
@@ -203,7 +204,7 @@ namespace ArisenStudio.Tests.SelfCheck
 
                 SelfCheckAssert.Equal(firstBack, button.BackColor.ToArgb(), "button background stays the same");
                 SelfCheckAssert.Equal(firstFore, button.ForeColor.ToArgb(), "button text stays the same");
-                SelfCheckAssert.Equal(OldDarkSkin.Panel.ToArgb(), button.BackColor.ToArgb(), "button background is the palette");
+                SelfCheckAssert.Equal(OldDarkSkin.SurfaceRaised.ToArgb(), button.BackColor.ToArgb(), "button background is the palette");
             }
         }
 

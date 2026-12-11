@@ -121,6 +121,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
             _buttonReport = _layout.AddAction("Report Issue", ButtonReport_Click);
             _buttonInstall = _layout.AddAction("Install", ButtonInstall_Click);
             _buttonDownload = _layout.AddAction("Download", ButtonDownload_Click);
+            if (_buttonDownload is DarkButton primaryDownload) primaryDownload.IsPrimary = true;
 
             // Old designer: 16 px icons on Download, Install, Help and Report (GameTrainersDialog.Designer.cs:246-319). Text only when an icon is missing.
             SetFooterIcon(_buttonDownload, ArisenStudio.Forms.Pages.PageIcons.Download);

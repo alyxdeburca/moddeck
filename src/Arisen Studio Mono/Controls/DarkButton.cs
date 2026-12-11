@@ -40,8 +40,9 @@ namespace ArisenStudio.Controls
         private bool _hovered;
         private bool _pressed;
         private int _radius;
+        private bool _isPrimary;
 
-        /// <summary>Corner radius in px. 0 (default) draws the square outlined button; above 0 a rounded fill with no outline.</summary>
+        /// <summary>Corner radius in px. 0 (default) draws a crisp machined button; above 0 draws a rounded button.</summary>
         public int Radius
         {
             get { return _radius; }
@@ -49,6 +50,20 @@ namespace ArisenStudio.Controls
             {
                 _radius = value < 0 ? 0 : value;
                 Invalidate();
+            }
+        }
+
+        /// <summary>When true, paints the button as a primary Signal Vermilion call-to-action.</summary>
+        public bool IsPrimary
+        {
+            get { return _isPrimary; }
+            set
+            {
+                if (_isPrimary != value)
+                {
+                    _isPrimary = value;
+                    Invalidate();
+                }
             }
         }
 
@@ -133,54 +148,96 @@ namespace ArisenStudio.Controls
                 return;
             }
 
-            if (Radius > 0)
+            int r = Radius > 0 ? Radius : 6;
+            Color parentBack = Parent != null && Parent.BackColor.A == 255 ? Parent.BackColor : OldDarkSkin.Panel;
+            using (SolidBrush behind = new SolidBrush(parentBack))
             {
-                // Capsule / rounded button (G5): corners show the parent colour, the face is a rounded fill, no outline.
-                using (SolidBrush behind = new SolidBrush(Parent != null ? Parent.BackColor : OldDarkSkin.Panel))
-                {
-                    g.FillRectangle(behind, bounds);
-                }
+                g.FillRectangle(behind, bounds);
+            }
 
-                // The panel-coloured face would vanish on a panel-coloured dialog (CI run 35): a capsule is lighter than the surface
-                // when enabled and darker when disabled.
-                Color capsule = !Enabled ? OldDarkSkin.Window
-                    : (_pressed || _hovered) ? DarkButtonPalette.Face(true, _hovered, _pressed)
-                    : Color.FromArgb(62, 62, 62);
-                SkinShapes.Fill(g, bounds, Radius, capsule);
+            Color faceColor;
+            Color borderColor;
+            Color textColor;
+
+            if (_isPrimary && Enabled)
+            {
+                faceColor = _pressed ? OldDarkSkin.AccentPressed : (_hovered ? OldDarkSkin.AccentHover : OldDarkSkin.Accent);
+                borderColor = faceColor;
+                textColor = OldDarkSkin.AccentInk;
+            }
+            else if (!Enabled)
+            {
+                faceColor = OldDarkSkin.Panel;
+                borderColor = OldDarkSkin.Border;
+                textColor = OldDarkSkin.Disabled;
             }
             else
             {
-                using (SolidBrush face = new SolidBrush(DarkButtonPalette.Face(Enabled, _hovered, _pressed)))
-                {
-                    g.FillRectangle(face, bounds);
-                }
-
-                using (Pen border = new Pen(OldDarkSkin.Border))
-                {
-                    g.DrawRectangle(border, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
-                }
+                faceColor = _pressed ? OldDarkSkin.Selection : (_hovered ? OldDarkSkin.Hover : OldDarkSkin.SurfaceRaised);
+                borderColor = _hovered ? OldDarkSkin.TextSubtle : OldDarkSkin.BorderStrong;
+                textColor = OldDarkSkin.Text;
             }
 
-            // UseMnemonic is false, so a mnemonic text ("Help &amp;&amp; Support", "&amp;Save") is shown as the old Button would: && is one &, a lone & is dropped.
-            // A lone & followed by a space is a literal ampersand ("Help & Support"); one followed by a character is a mnemonic marker.
+            if (Radius > 0 || _isPrimary)
+            {
+                SkinShapes.Fill(g, bounds, r, faceColor);
+                if (!_isPrimary || !Enabled)
+                {
+                    SkinShapes.Outline(g, bounds, r, borderColor);
+                }
+            }
+            else
+            {
+                SkinShapes.Fill(g, bounds, 5, faceColor);
+                SkinShapes.Outline(g, bounds, 5, borderColor);
+            }
+
+            // UseMnemonic is false, so a mnemonic text ("Help && Support", "&Save") is shown cleanly.
             string caption = DisplayCaption();
             if (Image != null)
             {
-                // The Details footers set an icon (SetFooterIcon): drawn left of the caption, the pair centred.
-                int gap = 6;
+                int iconSize = Math.Min(16, Math.Min(Image.Width, Image.Height));
+                int gap = 7;
                 int textW = TextRenderer.MeasureText(g, caption, Font, new Size(int.MaxValue, bounds.Height),
                     TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding).Width;
-                int total = Image.Width + gap + textW;
-                int x = bounds.X + Math.Max(4, (bounds.Width - total) / 2);
-                g.DrawImage(Image, x, bounds.Y + (bounds.Height - Image.Height) / 2, Image.Width, Image.Height);
-                bounds = new Rectangle(x + Image.Width + gap, bounds.Y, Math.Max(1, bounds.Right - (x + Image.Width + gap)), bounds.Height);
-                TextRenderer.DrawText(g, caption, Font, bounds, DarkButtonPalette.Caption(Enabled),
+                int total = iconSize + gap + textW;
+                int x = bounds.X + Math.Max(8, (bounds.Width - total) / 2);
+                Rectangle iconRect = new Rectangle(x, bounds.Y + (bounds.Height - iconSize) / 2, iconSize, iconSize);
+                DrawTintedIcon(g, Image, iconRect, textColor);
+                bounds = new Rectangle(x + iconSize + gap, bounds.Y, Math.Max(1, bounds.Right - (x + iconSize + gap)), bounds.Height);
+                TextRenderer.DrawText(g, caption, Font, bounds, textColor,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
                 return;
             }
 
-            TextRenderer.DrawText(g, caption, Font, bounds, DarkButtonPalette.Caption(Enabled),
+            TextRenderer.DrawText(g, caption, Font, bounds, textColor,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        }
+
+        private static void DrawTintedIcon(Graphics g, Image image, Rectangle dest, Color tint)
+        {
+            var prev = g.InterpolationMode;
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            try
+            {
+                var matrix = new System.Drawing.Imaging.ColorMatrix(new float[][]
+                {
+                    new float[] { 0, 0, 0, 0, 0 },
+                    new float[] { 0, 0, 0, 0, 0 },
+                    new float[] { 0, 0, 0, 0, 0 },
+                    new float[] { 0, 0, 0, 1, 0 },
+                    new float[] { tint.R / 255f, tint.G / 255f, tint.B / 255f, 0, 1 }
+                });
+                using (var attrs = new System.Drawing.Imaging.ImageAttributes())
+                {
+                    attrs.SetColorMatrix(matrix);
+                    g.DrawImage(image, dest, 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, attrs);
+                }
+            }
+            finally
+            {
+                g.InterpolationMode = prev;
+            }
         }
     }
 }

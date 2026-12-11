@@ -107,20 +107,19 @@ namespace ArisenStudio.Forms.Pages
             // height is not in the designer. windows-readme-game-mods.png measures the header band at 34 px at the file's scale
             // (x0.942 of the 1654 px window), about 36 px at native size, so the header is 36 px (round 13, screenshot is the guide).
             grid.ColumnHeadersHeight = 36;
-            grid.RowTemplate.Height = 33;
-            grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            grid.RowTemplate.Height = OldDarkSkin.GridRowHeight;
+            grid.CellBorderStyle = DarkGridRules.CellBorder;
             grid.GridColor = RowLine;
-            // Header colour: the skin's HeaderBack (see the constants above). Bold 9.25 pt (MainWindow.Designer.cs:5523-5524).
             grid.ColumnHeadersDefaultCellStyle.BackColor = ListHeader;
-            grid.ColumnHeadersDefaultCellStyle.ForeColor = ListText;
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = OldDarkSkin.TextMuted;
             grid.ColumnHeadersDefaultCellStyle.Font = ListHeaderFont();
             grid.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(4, 0, 0, 0);
+            grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(DarkGridRules.CellInset, 0, 8, 0);
             grid.DefaultCellStyle.BackColor = ListBack;
             grid.DefaultCellStyle.ForeColor = ListText;
             grid.DefaultCellStyle.SelectionBackColor = ListSelected;
             grid.DefaultCellStyle.SelectionForeColor = ListText;
-            grid.DefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+            grid.DefaultCellStyle.Padding = new Padding(DarkGridRules.CellInset, 0, 8, 0);
             grid.AlternatingRowsDefaultCellStyle.BackColor = ListBack;
             grid.ColumnWidthChanged += Grid_ColumnGeometryChanged;
             grid.Scroll += Grid_Scroll;

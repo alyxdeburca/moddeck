@@ -38,14 +38,14 @@ namespace ArisenStudio.Controls
 
             this.timeStamp = timeStamp;
             Font = SystemFonts.MessageBoxFont;
-            // The Windows dashboard card look (windows-readme-dashboard.png): dark entries with light text.
-            BackColor = OldDarkSkin.Window;
+            BackColor = OldDarkSkin.SurfaceRaised;
             ForeColor = OldDarkSkin.Text;
+            OldDarkSkin.MarkCustomColours(this);
             versionFont = AppFonts.Bold(Font);
-            int pad = Math.Max(4, Font.Height / 2);
+            int pad = Math.Max(8, Font.Height / 2 + 2);
 
             Padding = new Padding(pad);
-            Margin = new Padding(0, 0, 0, pad);
+            Margin = new Padding(0, 0, 0, 8);
             DoubleBuffered = true;
             ResizeRedraw = true;
 
@@ -54,22 +54,33 @@ namespace ArisenStudio.Controls
                 AutoSize = true,
                 UseMnemonic = false,
                 Font = versionFont,
-                Margin = Padding.Empty
+                ForeColor = OldDarkSkin.Text,
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 0, 8, 4)
             };
 
             LabelTimeStamp = new Label
             {
                 AutoSize = true,
                 UseMnemonic = false,
-                Margin = Padding.Empty
+                ForeColor = OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 0, 0, 4)
             };
+            OldDarkSkin.MarkCustomColours(LabelTimeStamp);
 
             LabelChangeLog = new LinkLabel
             {
                 AutoSize = true,
                 UseMnemonic = false,
-                Margin = new Padding(0, 0, 0, pad)
+                ForeColor = OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent,
+                LinkColor = OldDarkSkin.Link,
+                ActiveLinkColor = OldDarkSkin.Accent,
+                VisitedLinkColor = OldDarkSkin.Link,
+                Margin = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(LabelChangeLog);
             LabelChangeLog.LinkClicked += LabelChangeLog_LinkClicked;
 
             layout.Dock = DockStyle.Top;
@@ -238,14 +249,13 @@ namespace ArisenStudio.Controls
 
         protected override void OnPaintBackground(PaintEventArgs e)
         {
-            base.OnPaintBackground(e);
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-
-            using (GraphicsPath path = GraphicExtensions.GetRoundedRectanglePath(ClientRectangle, 4))
-            using (Brush brush = new SolidBrush(BackColor))
+            Color behind = Parent != null && Parent.BackColor.A == 255 ? Parent.BackColor : OldDarkSkin.Panel;
+            using (SolidBrush bg = new SolidBrush(behind))
             {
-                e.Graphics.FillPath(brush, path);
+                e.Graphics.FillRectangle(bg, ClientRectangle);
             }
+            SkinShapes.Fill(e.Graphics, ClientRectangle, 6, BackColor);
+            SkinShapes.Outline(e.Graphics, ClientRectangle, 6, OldDarkSkin.Border);
         }
 
         protected override void Dispose(bool disposing)

@@ -43,23 +43,24 @@ namespace ArisenStudio.Shell
         private readonly TreeView _tree;
         private bool _suppress;
         private readonly Font _groupFont;
+        private readonly Font _activeFont;
+        private TreeNode _hoveredNode;
 
-        // Nav row metrics (Windows sidebar): the icon slot is 16 px at x 12, captions start at x 34 (with or without an icon),
-        // and the selected leaf is a rounded fill inset 6 px from each side, radius 6, #333333.
-        private const int NavIconLeft = 12;
+        // ModDeck sidebar geometry: crisp 16 px icon slot, generous inset pill, 3 px Signal Vermilion active rail.
+        private const int NavIconLeft = 18;
         private const int NavIconSize = 16;
-        private const int NavTextLeft = 34;
-        private const int NavRowInset = 6;
+        private const int NavTextLeft = 42;
+        private const int NavRowInset = 8;
         private const int NavSelectedRadius = 6;
-        private static readonly Color NavSelectedFill = Color.FromArgb(51, 51, 51);
+        private static readonly Color NavSelectedFill = OldDarkSkin.SurfaceRaised;
+        private static readonly Color NavHoverFill = Color.FromArgb(24, 26, 30);
 
         public NavListPanel()
         {
-            // The panel colour, the same colour the skin gives the status bar (OldDarkSkin.PaintToolStrip), so the nav column
-            // runs unbroken into the status bar (CI run 16: the colour changed at the last row, y 507).
-            BackColor = OldDarkSkin.Panel;
-            // Windows sidebar (integration/visual-guide/windows-readme-dashboard.png, old AccordionControl): flat rows with a
-            // full-row highlight, no plus/minus glyphs, group headers in bold that are not selectable (a click toggles them).
+            BackColor = OldDarkSkin.Chrome;
+            Padding = new Padding(0, 8, 1, 8);
+            OldDarkSkin.MarkCustomColours(this);
+
             _tree = new TreeView
             {
                 Dock = DockStyle.Fill,
@@ -70,28 +71,66 @@ namespace ArisenStudio.Shell
                 ShowPlusMinus = false,
                 BorderStyle = BorderStyle.None,
                 Font = SystemFonts.MessageBoxFont,
-                ItemHeight = SystemFonts.MessageBoxFont.Height + 12,
-                Indent = 18,
-                BackColor = OldDarkSkin.Panel,
-                // Owner-drawn rows, so the selected row can use the skin's dark selection colour (Windows: dark grey with white text).
+                ItemHeight = Math.Max(34, SystemFonts.MessageBoxFont.Height + 16),
+                Indent = 14,
+                BackColor = OldDarkSkin.Chrome,
                 DrawMode = TreeViewDrawMode.OwnerDrawText
             };
-            _groupFont = AppFonts.Bold(_tree.Font);
+            OldDarkSkin.MarkCustomColours(_tree);
+            _groupFont = AppFonts.Bold(new Font(AppFonts.Family, 8F, FontStyle.Regular, GraphicsUnit.Point));
+            _activeFont = AppFonts.Bold(_tree.Font);
             _tree.BeforeSelect += TreeBeforeSelect;
             _tree.NodeMouseClick += TreeNodeMouseClick;
             _tree.AfterSelect += TreeAfterSelect;
-            // The rules under Dashboard and Settings (TreePaintSeparators) are no longer subscribed: Wave B N2 asks for no rules
-            // under the headers or the selected row. The method stays in the file (no deletes).
             _tree.DrawNode += TreeDrawNode;
+            _tree.MouseMove += TreeMouseMove;
+            _tree.MouseLeave += TreeMouseLeave;
             Controls.Add(_tree);
         }
 
-        // Board 181 (Kirchner's sweep): _groupFont was never disposed.
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            if (e == null || e.Graphics == null || !OldDarkSkin.Enabled)
+            {
+                return;
+            }
+            using (Pen pen = new Pen(OldDarkSkin.Border))
+            {
+                int x = ClientSize.Width - 1;
+                e.Graphics.DrawLine(pen, x, 0, x, ClientSize.Height);
+            }
+        }
+
+        private void TreeMouseMove(object sender, MouseEventArgs e)
+        {
+            TreeNode hit = _tree.GetNodeAt(e.Location);
+            if (hit != null && !(hit.Tag is string))
+            {
+                hit = null;
+            }
+            if (!ReferenceEquals(hit, _hoveredNode))
+            {
+                _hoveredNode = hit;
+                _tree.Invalidate();
+            }
+        }
+
+        private void TreeMouseLeave(object sender, EventArgs e)
+        {
+            if (_hoveredNode != null)
+            {
+                _hoveredNode = null;
+                _tree.Invalidate();
+            }
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
                 _groupFont.Dispose();
+                _activeFont.Dispose();
             }
             base.Dispose(disposing);
         }
@@ -337,17 +376,18 @@ namespace ArisenStudio.Shell
             }
         }
 
-        // Paints each row: the selected row uses the skin's selection colour with the text colour (Windows: a dark full-row
-        // highlight with white text). Group headers keep the tree's colours. Without the skin, the system highlight is used.
         private void TreeDrawNode(object sender, DrawTreeNodeEventArgs e)
         {
             bool skin = ArisenStudio.Controls.OldDarkSkin.Enabled;
             bool selected = (e.State & TreeNodeStates.Selected) != 0;
             bool leaf = e.Node.Tag is string;
-            Color back = skin ? ArisenStudio.Controls.OldDarkSkin.Panel : _tree.BackColor;
+            bool hovered = leaf && ReferenceEquals(e.Node, _hoveredNode);
+            Color back = skin ? OldDarkSkin.Chrome : _tree.BackColor;
             Color fore = selected
-                ? (skin ? ArisenStudio.Controls.OldDarkSkin.Text : SystemColors.HighlightText)
-                : (skin && !leaf ? ArisenStudio.Controls.OldDarkSkin.TextMuted : (skin ? ArisenStudio.Controls.OldDarkSkin.Text : _tree.ForeColor));
+                ? (skin ? OldDarkSkin.Text : SystemColors.HighlightText)
+                : (!leaf
+                    ? (skin ? OldDarkSkin.TextSubtle : _tree.ForeColor)
+                    : (hovered ? OldDarkSkin.Text : (skin ? Color.FromArgb(198, 198, 193) : _tree.ForeColor)));
 
             int width = _tree.ClientSize.Width;
             Rectangle row = new Rectangle(0, e.Bounds.Top, width, e.Bounds.Height);
@@ -356,15 +396,20 @@ namespace ArisenStudio.Shell
                 e.Graphics.FillRectangle(brush, row);
             }
 
-            // The selected leaf is a rounded inset fill, with no rule under it. Without the skin, the system highlight fills the row.
-            if (selected && leaf)
+            if (leaf && (selected || hovered))
             {
                 if (skin)
                 {
                     Rectangle pill = new Rectangle(NavRowInset, e.Bounds.Top + 2, Math.Max(0, width - 2 * NavRowInset), Math.Max(0, e.Bounds.Height - 4));
-                    SkinShapes.Fill(e.Graphics, pill, NavSelectedRadius, NavSelectedFill);
+                    SkinShapes.Fill(e.Graphics, pill, NavSelectedRadius, selected ? NavSelectedFill : NavHoverFill);
+                    if (selected)
+                    {
+                        SkinShapes.Outline(e.Graphics, pill, NavSelectedRadius, OldDarkSkin.Border);
+                        Rectangle bar = new Rectangle(NavRowInset, e.Bounds.Top + 7, 3, Math.Max(4, e.Bounds.Height - 14));
+                        SkinShapes.Fill(e.Graphics, bar, 1, OldDarkSkin.Accent);
+                    }
                 }
-                else
+                else if (selected)
                 {
                     using (SolidBrush brush = new SolidBrush(SystemColors.Highlight))
                     {
@@ -373,33 +418,33 @@ namespace ArisenStudio.Shell
                 }
             }
 
-            // A leaf has its icon at the left (none for a key without one, from NavIcons); its caption starts after the icon slot
-            // either way, so the captions line up. Group headers keep the tree's indent.
-            int textLeft = e.Bounds.Left;
+            int textLeft = 14;
+            string displayText = e.Node.Text ?? string.Empty;
             if (leaf)
             {
-                Image icon = NavIcons.Load(e.Node.Tag as string);
+                string key = e.Node.Tag as string;
+                Image icon = selected && skin ? (NavIcons.LoadAccent(key) ?? NavIcons.Load(key)) : NavIcons.Load(key);
                 if (icon != null)
                 {
                     e.Graphics.DrawImage(icon, new Rectangle(NavIconLeft, e.Bounds.Top + (e.Bounds.Height - NavIconSize) / 2, NavIconSize, NavIconSize));
                 }
                 textLeft = NavTextLeft;
             }
+            else
+            {
+                displayText = displayText.ToUpperInvariant();
+            }
 
-            // The text runs from its indent to the right edge of the row. The node bounds are only as wide as the caption, so a
-            // narrow rectangle wrapped "Installed Files" and clipped "Dashboard" (CI run 16). One line, ellipsis if it is still too long.
-            Font font = e.Node.NodeFont ?? _tree.Font;
-            Rectangle textRect = new Rectangle(textLeft, e.Bounds.Top, Math.Max(0, width - textLeft - 4), e.Bounds.Height);
+            Font font = !leaf ? _groupFont : (selected ? _activeFont : _tree.Font);
+            int topOffset = !leaf ? 4 : 0;
+            Rectangle textRect = new Rectangle(textLeft, e.Bounds.Top + topOffset, Math.Max(0, width - textLeft - 10), Math.Max(1, e.Bounds.Height - topOffset));
             TextFormatFlags format = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
-            TextRenderer.DrawText(e.Graphics, e.Node.Text, font, textRect, fore, format);
+            TextRenderer.DrawText(e.Graphics, displayText, font, textRect, fore, format);
 
-            // The group headings (General, Library) are bold in the Windows reference. A TreeView row cannot use the bold label
-            // path, and GDI+ bold does not render on this builder (CI run 45), so when the fake bold is in use the text is drawn
-            // a second time 1 px to the right. Row heights are unchanged.
-            if (!leaf && AppFonts.FakeBoldNeeded)
+            if ((!leaf || selected) && AppFonts.FakeBoldNeeded)
             {
                 Rectangle shifted = new Rectangle(textRect.X + 1, textRect.Y, textRect.Width, textRect.Height);
-                TextRenderer.DrawText(e.Graphics, e.Node.Text, font, shifted, fore, format);
+                TextRenderer.DrawText(e.Graphics, displayText, font, shifted, fore, format);
             }
         }
 

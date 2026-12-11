@@ -29,7 +29,7 @@ namespace ArisenStudio.Tests.SelfCheck
 
         private static void CloseHoverIsRed()
         {
-            SelfCheckAssert.Equal(Color.Red.ToArgb(), OldDarkSkinControls.CloseHover.ToArgb(), "close-mark hover (GameTrainersDialog.Designer.cs:168)");
+            SelfCheckAssert.Equal(Color.FromArgb(229, 72, 42).ToArgb(), OldDarkSkinControls.CloseHover.ToArgb(), "close-mark hover is ModDeck vermilion-red");
         }
 
         private static void TextByEnabledState()

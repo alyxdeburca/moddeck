@@ -135,8 +135,8 @@ namespace ArisenStudio.Controls
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Color track = OldDarkSkin.Enabled ? OldDarkSkin.Window : SystemColors.ScrollBar;
-            Color thumb = OldDarkSkin.Enabled ? OldDarkSkin.ScrollThumb : SystemColors.ControlDark;
+            Color track = OldDarkSkin.Enabled ? (Parent != null && Parent.BackColor.A == 255 ? Parent.BackColor : OldDarkSkin.Window) : SystemColors.ScrollBar;
+            Color thumb = OldDarkSkin.Enabled ? (_dragging ? OldDarkSkin.ScrollThumbHover : OldDarkSkin.ScrollThumb) : SystemColors.ControlDark;
 
             using (SolidBrush trackBrush = new SolidBrush(track))
             {
@@ -149,10 +149,7 @@ namespace ArisenStudio.Controls
             }
 
             Rectangle bar = ThumbRectangle();
-            using (SolidBrush thumbBrush = new SolidBrush(thumb))
-            {
-                e.Graphics.FillRectangle(thumbBrush, bar);
-            }
+            SkinShapes.Fill(e.Graphics, bar, 3, thumb);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)

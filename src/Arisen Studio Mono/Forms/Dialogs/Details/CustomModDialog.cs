@@ -151,6 +151,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
             // Edit is added first so it sits next to Close; Install is then placed to its left.
             _buttonEdit = _layout.AddAction("Edit", ButtonEdit_Click);
             _buttonInstall = _layout.AddAction("Install", ButtonInstall_Click);
+            if (_buttonInstall is DarkButton primaryInstall) primaryInstall.IsPrimary = true;
 
             // Old designer: 16 px icons on Install and Edit (CustomModDialog.Designer.cs:445-446, :469-470). Text only when an icon is missing.
             SetFooterIcon(_buttonInstall, "dialog-install-16.png");

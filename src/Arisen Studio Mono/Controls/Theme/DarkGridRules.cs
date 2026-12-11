@@ -12,11 +12,11 @@ namespace ArisenStudio.Controls
     /// </summary>
     public static class DarkGridRules
     {
-        /// <summary>The text inset of cells and column headers, in pixels (the Windows grid's cell text starts 4 px in).</summary>
-        public const int CellInset = 4;
+        /// <summary>The text inset of cells and column headers, in pixels.</summary>
+        public const int CellInset = 10;
 
-        /// <summary>The border style of the cells: none. The Windows grids draw no lines between rows or columns.</summary>
-        public const DataGridViewCellBorderStyle CellBorder = DataGridViewCellBorderStyle.None;
+        /// <summary>The border style of the cells: subtle 1 px horizontal hairlines between rows.</summary>
+        public const DataGridViewCellBorderStyle CellBorder = DataGridViewCellBorderStyle.SingleHorizontal;
 
         /// <summary>The row background. The same for every row: the Windows grid paints all rows the old Row colour (32,32,32).</summary>
         public static Color RowBack(bool alternate)
@@ -111,8 +111,51 @@ namespace ArisenStudio.Controls
                 return;
             }
 
+            bool selected = (e.State & DataGridViewElementStates.Selected) != 0;
+            if (!selected && OldDarkSkin.Enabled && e.FormattedValue is string text && text.Length > 0)
+            {
+                if (string.Equals(text, "Installed", StringComparison.OrdinalIgnoreCase))
+                {
+                    e.CellStyle.ForeColor = OldDarkSkin.StatusSuccess;
+                }
+                else if (string.Equals(text, "Downloaded", StringComparison.OrdinalIgnoreCase))
+                {
+                    e.CellStyle.ForeColor = OldDarkSkin.StatusWarning;
+                }
+                else if (string.Equals(text, "Not Installed", StringComparison.OrdinalIgnoreCase))
+                {
+                    e.CellStyle.ForeColor = OldDarkSkin.TextMuted;
+                }
+            }
+
             e.Paint(e.ClipBounds, WithoutFocus(e.PaintParts));
+
+            // Paint a crisp 3 px Signal Vermilion left indicator bar on the first visible cell of the selected row.
+            if (selected && OldDarkSkin.Enabled)
+            {
+                DataGridView grid = sender as DataGridView;
+                if (grid != null && IsFirstVisibleColumn(grid, e.ColumnIndex))
+                {
+                    using (SolidBrush bar = new SolidBrush(OldDarkSkin.Accent))
+                    {
+                        e.Graphics.FillRectangle(bar, e.CellBounds.X, e.CellBounds.Y + 4, 3, Math.Max(1, e.CellBounds.Height - 9));
+                    }
+                }
+            }
+
             e.Handled = true;
+        }
+
+        private static bool IsFirstVisibleColumn(DataGridView grid, int columnIndex)
+        {
+            foreach (DataGridViewColumn col in grid.Columns)
+            {
+                if (col.Visible)
+                {
+                    return col.Index == columnIndex;
+                }
+            }
+            return false;
         }
     }
 }

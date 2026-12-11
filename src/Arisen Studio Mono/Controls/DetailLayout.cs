@@ -14,6 +14,7 @@ namespace ArisenStudio.Controls
     internal class DetailLayout : UserControl
     {
         private readonly Font _boldFont;
+        private readonly Font _titleFont;
         private readonly TableLayoutPanel _root;
         private readonly TableLayoutPanel _headerTable;
         private readonly FlowLayoutPanel _crumbs;
@@ -24,13 +25,14 @@ namespace ArisenStudio.Controls
         private readonly Label _labelName;
         private readonly Panel _separator;
         private readonly Panel _bodyHost;
+        private readonly Panel _footerDivider;
         private readonly FlowLayoutPanel _actionRow;
         private readonly Button _closeButton;
         private readonly Button _headerClose;
         private readonly int _separatorHeight;
 
-        /// <summary>The colour of the header separator (see the constructor). Checked by VisualWaveA1Checks.</summary>
-        internal static readonly Color SeparatorColour = Color.Gainsboro;
+        /// <summary>The machined 1 px header separator colour (#26292e). Checked by VisualWaveA1Checks.</summary>
+        internal static readonly Color SeparatorColour = OldDarkSkin.Border;
         private Control _body;
         private bool _showSeparator = true;
         private string _closeText = "Close";
@@ -40,15 +42,21 @@ namespace ArisenStudio.Controls
             Font = SystemFonts.MessageBoxFont;
 
             int h = Font.Height;
-            int pad = h / 2;
+            int pad = Math.Max(10, h * 3 / 4);
+
+            BackColor = OldDarkSkin.Window;
+            Padding = new Padding(1, 3, 1, 1);
 
             _boldFont = AppFonts.Bold(Font);
-            _separatorHeight = Math.Max(1, h / 12);
+            _titleFont = AppFonts.Bold(new Font(AppFonts.Family, 13F, FontStyle.Regular, GraphicsUnit.Point));
+            _separatorHeight = 1;
 
-            // Crumbs: "section / category (region)". The slash is always shown; empty parts show as empty text.
+            // Crumbs: "section / category (region)". Muted off-white hardware hierarchy.
             _labelSection = CreateLabel(new Padding(0, 0, h / 4, 0));
             _labelSlash = CreateLabel(new Padding(0, 0, h / 4, 0));
             _labelSlash.Text = "/";
+            _labelSlash.ForeColor = OldDarkSkin.TextSubtle;
+            OldDarkSkin.MarkCustomColours(_labelSlash);
             _labelCategory = CreateLabel(new Padding(0, 0, h / 4, 0));
             _labelRegion = CreateLabel(Padding.Empty);
 
@@ -57,9 +65,11 @@ namespace ArisenStudio.Controls
                 AutoSize = true,
                 FlowDirection = FlowDirection.LeftToRight,
                 WrapContents = false,
-                Margin = new Padding(0, 0, 0, pad / 2),
+                BackColor = OldDarkSkin.Chrome,
+                Margin = new Padding(0, 0, 0, 4),
                 Padding = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(_crumbs);
             _crumbs.Controls.Add(_labelSection);
             _crumbs.Controls.Add(_labelSlash);
             _crumbs.Controls.Add(_labelCategory);
@@ -70,7 +80,9 @@ namespace ArisenStudio.Controls
             {
                 AutoSize = true,
                 UseMnemonic = true,
-                Font = _boldFont,
+                Font = _titleFont,
+                ForeColor = OldDarkSkin.Text,
+                BackColor = Color.Transparent,
                 Text = string.Empty,
                 Margin = new Padding(0, 0, 0, pad),
                 // Same reason as in CreateLabel: an empty name must not be 0 wide.
@@ -80,25 +92,31 @@ namespace ArisenStudio.Controls
             _separator = new Panel
             {
                 Dock = DockStyle.Fill,
-                // The 1 px rule under the name: Gainsboro, as the old designer (GameMod :328) and the Windows capture (#DCDCDC, pixel 700,203).
                 BackColor = SeparatorColour,
                 Margin = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(_separator);
 
-            // Header: crumbs, name, then the separator in its own absolute-height row. The optional close button (×) sits at the
-            // top right and spans the crumb and name rows. Hidden by default (ShowHeaderClose). Windows details dialogs have it
-            // (windows-readme-mods-details.png, top right of the header).
+            // Header close button (×): clean machined flat icon button with vermilion hover.
             _headerClose = new Button
             {
                 AutoSize = false,
-                Size = new Size(26, 26),
+                Size = new Size(30, 30),
                 FlatStyle = FlatStyle.Flat,
                 Text = "×",
+                Font = _titleFont,
+                ForeColor = OldDarkSkin.TextMuted,
+                BackColor = OldDarkSkin.Chrome,
                 TabStop = false,
                 Visible = false,
-                Margin = Padding.Empty
+                Margin = new Padding(8, 0, 0, 0)
             };
             _headerClose.FlatAppearance.BorderSize = 0;
+            _headerClose.FlatAppearance.MouseOverBackColor = OldDarkSkin.AccentTint;
+            _headerClose.FlatAppearance.MouseDownBackColor = OldDarkSkin.Accent;
+            _headerClose.MouseEnter += (s, e) => _headerClose.ForeColor = OldDarkSkin.Accent;
+            _headerClose.MouseLeave += (s, e) => _headerClose.ForeColor = OldDarkSkin.TextMuted;
+            OldDarkSkin.MarkCustomColours(_headerClose);
             _headerClose.Click += CloseButton_Click;
 
             _headerTable = new TableLayoutPanel
@@ -107,9 +125,11 @@ namespace ArisenStudio.Controls
                 AutoSize = true,
                 ColumnCount = 2,
                 RowCount = 3,
-                Padding = new Padding(pad, pad, pad, 0),
+                BackColor = OldDarkSkin.Chrome,
+                Padding = new Padding(pad + 6, pad, pad + 6, 0),
                 Margin = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(_headerTable);
             _ = _headerTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             _ = _headerTable.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             _ = _headerTable.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -126,9 +146,19 @@ namespace ArisenStudio.Controls
             _bodyHost = new Panel
             {
                 Dock = DockStyle.Fill,
+                BackColor = OldDarkSkin.Window,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(_bodyHost);
+
+            _footerDivider = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = SeparatorColour,
+                Margin = Padding.Empty
+            };
+            OldDarkSkin.MarkCustomColours(_footerDivider);
 
             // Action row: right to left, so the first button added sits at the right. Close is added first.
             _closeButton = CreateButton(_closeText);
@@ -140,27 +170,33 @@ namespace ArisenStudio.Controls
                 AutoSize = true,
                 FlowDirection = FlowDirection.RightToLeft,
                 WrapContents = false,
+                BackColor = OldDarkSkin.Chrome,
                 Margin = Padding.Empty,
-                Padding = new Padding(pad, pad / 2, pad, pad / 2)
+                Padding = new Padding(pad + 4, pad - 2, pad + 4, pad - 2)
             };
+            OldDarkSkin.MarkCustomColours(_actionRow);
             _actionRow.Controls.Add(_closeButton);
 
-            // Root: header (auto), body (fills), action row (auto).
+            // Root: header (auto), body (fills), 1px footer divider, action row (auto).
             _root = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 4,
+                BackColor = OldDarkSkin.Window,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(_root);
             _ = _root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             _ = _root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _ = _root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _ = _root.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
             _ = _root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _root.Controls.Add(_headerTable, 0, 0);
             _root.Controls.Add(_bodyHost, 0, 1);
-            _root.Controls.Add(_actionRow, 0, 2);
+            _root.Controls.Add(_footerDivider, 0, 2);
+            _root.Controls.Add(_actionRow, 0, 3);
             Controls.Add(_root);
         }
 
@@ -335,42 +371,69 @@ namespace ArisenStudio.Controls
             base.OnResize(e);
         }
 
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            if (e == null || e.Graphics == null || !OldDarkSkin.Enabled)
+            {
+                return;
+            }
+
+            Rectangle r = ClientRectangle;
+            if (r.Width < 3 || r.Height < 4)
+            {
+                return;
+            }
+
+            using (Pen border = new Pen(OldDarkSkin.BorderStrong))
+            {
+                e.Graphics.DrawRectangle(border, 0, 0, r.Width - 1, r.Height - 1);
+            }
+
+            using (SolidBrush rail = new SolidBrush(OldDarkSkin.Accent))
+            {
+                e.Graphics.FillRectangle(rail, 0, 0, r.Width, 3);
+            }
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
                 _boldFont.Dispose();
+                _titleFont.Dispose();
             }
             base.Dispose(disposing);
         }
 
         private Label CreateLabel(Padding margin)
         {
-            // The breadcrumb is regular (windows-readme-mods-details.png: "Game Mods / ..." is not bold); only the name is bold.
-            return new Label
+            Label label = new Label
             {
                 AutoSize = true,
                 UseMnemonic = false,
                 Font = this.Font,
+                ForeColor = OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent,
                 Text = string.Empty,
                 Margin = margin,
                 // An AutoSize label with empty text measures 0 wide on Mono, and a zero-width control cannot be drawn
                 // (Bitmap(0, h) fails). 1 px keeps empty crumbs (region, category) harmless; labels with text are unaffected.
                 MinimumSize = new Size(1, 0)
             };
+            OldDarkSkin.MarkCustomColours(label);
+            return label;
         }
 
         private Button CreateButton(string text)
         {
             int h = Font.Height;
-            int pad = h / 2;
-            // G5: footer capsules. DarkButton with a rounded face and legible disabled text; 8 px gaps between buttons.
             return new DarkButton
             {
-                Radius = h,
+                Radius = 6,
                 AutoSize = true,
-                MinimumSize = new Size(h * 5, h + 12),
-                Margin = new Padding(4),
+                MinimumSize = new Size(h * 5, h + 14),
+                Margin = new Padding(4, 2, 4, 2),
                 Text = text ?? string.Empty
             };
         }

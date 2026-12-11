@@ -22,8 +22,10 @@ namespace ArisenStudio.Shell
             { ShellPageKeys.InstalledFiles, "nav-installed-files-16.png" },
             { ShellPageKeys.FileManager, "nav-file-manager-16.png" },
             { ShellPageKeys.Settings, "nav-settings-16.png" },
+            { ShellPageKeys.CustomMods, "nav-custom-mods-16.png" },
             { ShellPageKeys.GameMods, "nav-game-mods-16.png" },
             { ShellPageKeys.Homebrew, "nav-homebrew-16.png" },
+            { ShellPageKeys.Trainers, "nav-trainers-16.png" },
             { ShellPageKeys.Resources, "nav-resources-16.png" },
             { ShellPageKeys.PkgStore, "nav-pkg-store-16.png" },
             { ShellPageKeys.Games, "nav-games-16.png" },
@@ -32,6 +34,46 @@ namespace ArisenStudio.Shell
         };
 
         private static readonly Dictionary<string, Image> cache = new Dictionary<string, Image>();
+        private static readonly Dictionary<string, Image> accentCache = new Dictionary<string, Image>();
+
+        /// <summary>The 16 px icon of a navigation page key tinted in Signal Vermilion for active selection, shared and cached.</summary>
+        public static Image LoadAccent(string pageKey)
+        {
+            Image baseIcon = Load(pageKey);
+            if (baseIcon == null)
+            {
+                return null;
+            }
+
+            Image tinted;
+            if (!accentCache.TryGetValue(pageKey, out tinted))
+            {
+                tinted = Tint(baseIcon, ArisenStudio.Controls.OldDarkSkin.Accent);
+                accentCache[pageKey] = tinted;
+            }
+
+            return tinted;
+        }
+
+        private static Image Tint(Image source, Color color)
+        {
+            Bitmap result = new Bitmap(source.Width, source.Height);
+            using (Graphics g = Graphics.FromImage(result))
+            using (var attrs = new System.Drawing.Imaging.ImageAttributes())
+            {
+                var matrix = new System.Drawing.Imaging.ColorMatrix(new float[][]
+                {
+                    new float[] { 0, 0, 0, 0, 0 },
+                    new float[] { 0, 0, 0, 0, 0 },
+                    new float[] { 0, 0, 0, 0, 0 },
+                    new float[] { 0, 0, 0, 1, 0 },
+                    new float[] { color.R / 255f, color.G / 255f, color.B / 255f, 0, 1 }
+                });
+                attrs.SetColorMatrix(matrix);
+                g.DrawImage(source, new Rectangle(0, 0, result.Width, result.Height), 0, 0, source.Width, source.Height, GraphicsUnit.Pixel, attrs);
+            }
+            return result;
+        }
 
         /// <summary>The 16 px icon of a navigation page key (a <see cref="ShellPageKeys"/> value), shared and cached, or null.</summary>
         public static Image Load(string pageKey)
@@ -68,6 +110,15 @@ namespace ArisenStudio.Shell
                 }
             }
 
+            foreach (Image image in accentCache.Values)
+            {
+                if (image != null)
+                {
+                    image.Dispose();
+                }
+            }
+
+            accentCache.Clear();
             cache.Clear();
         }
 

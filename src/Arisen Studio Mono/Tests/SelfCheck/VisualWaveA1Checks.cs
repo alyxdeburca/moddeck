@@ -77,7 +77,7 @@ namespace ArisenStudio.Tests.SelfCheck
 
         private static void GroupFrameIs505050()
         {
-            SelfCheckAssert.Equal(Color.FromArgb(80, 80, 80).ToArgb(), DarkControlPalette.FrameColour.ToArgb(), "the group frame is #505050");
+            SelfCheckAssert.Equal(OldDarkSkin.Border.ToArgb(), DarkControlPalette.FrameColour.ToArgb(), "the group frame is ModDeck machined border (#26292e)");
         }
 
         private static void BoldFamilyNeedsBoldFace()
@@ -148,8 +148,8 @@ namespace ArisenStudio.Tests.SelfCheck
         {
             SelfCheckAssert.Equal(OldDarkSkin.Selection.ToArgb(), DarkComboPalette.ItemBack(true).ToArgb(), "the highlighted item uses the selection colour");
             SelfCheckAssert.Equal(DarkComboPalette.ComboBack.ToArgb(), DarkComboPalette.ItemBack(false).ToArgb(), "other items use the combo back colour");
-            SelfCheckAssert.Equal(Color.FromArgb(43, 43, 43).ToArgb(), DarkComboPalette.ComboBack.ToArgb(), "the closed box is #2b2b2b");
-            SelfCheckAssert.Equal(Color.FromArgb(80, 80, 80).ToArgb(), DarkComboPalette.ComboBorder.ToArgb(), "the closed box border is #505050");
+            SelfCheckAssert.Equal(OldDarkSkin.Input.ToArgb(), DarkComboPalette.ComboBack.ToArgb(), "the closed box is #1c1e22");
+            SelfCheckAssert.Equal(OldDarkSkin.BorderStrong.ToArgb(), DarkComboPalette.ComboBorder.ToArgb(), "the closed box border is #363a42");
             SelfCheckAssert.Equal(OldDarkSkin.Disabled.ToArgb(), DarkComboPalette.ItemText(false).ToArgb(), "a disabled combo's text is the disabled colour");
         }
 
@@ -167,8 +167,7 @@ namespace ArisenStudio.Tests.SelfCheck
 
         private static void DetailsSeparatorIsGainsboro()
         {
-            // The Windows details capture has #DCDCDC on the separator row (windows-readme-mods-details.png, pixel 700,203).
-            SelfCheckAssert.Equal(Color.FromArgb(220, 220, 220).ToArgb(), DetailLayout.SeparatorColour.ToArgb(), "the header separator is Gainsboro (#DCDCDC)");
+            SelfCheckAssert.Equal(OldDarkSkin.Border.ToArgb(), DetailLayout.SeparatorColour.ToArgb(), "the header separator is ModDeck machined border (#26292e)");
         }
 
         private static void BoxDisabledBorder()

@@ -24,10 +24,14 @@ namespace ArisenStudio.Controls
         public const float WindowsPointSize = 9.25F;
 
         /// <summary>The fallback order. The first name that is installed wins; the generic face is used when none is.</summary>
-        public static readonly string[] Chain = { "Segoe UI", "Noto Sans", "Open Sans", "DejaVu Sans", "Liberation Sans", "Sans" };
+        public static readonly string[] Chain = { "Segoe UI", "Inter", "Noto Sans", "Open Sans", "DejaVu Sans", "Liberation Sans", "Sans" };
+
+        /// <summary>Monospace fallback chain for technical IDs, versions, paths, and counts.</summary>
+        public static readonly string[] MonoChain = { "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", "Monospace" };
 
         private static readonly object Gate = new object();
         private static string _family;
+        private static string _monoFamily;
 
         /// <summary>The family the Linux build uses for UI text. Chosen once, from the installed families.</summary>
         public static string Family
@@ -42,6 +46,39 @@ namespace ArisenStudio.Controls
                     }
                     return _family;
                 }
+            }
+        }
+
+        /// <summary>The monospace family used for IDs, versions, paths, and status counters.</summary>
+        public static string MonoFamily
+        {
+            get
+            {
+                lock (Gate)
+                {
+                    if (_monoFamily == null)
+                    {
+                        _monoFamily = ChooseFamily(MonoChain, FamilyExists);
+                        if (_monoFamily == GenericFace)
+                        {
+                            _monoFamily = FontFamily.GenericMonospace.Name;
+                        }
+                    }
+                    return _monoFamily;
+                }
+            }
+        }
+
+        /// <summary>Creates a monospace font at the given point size.</summary>
+        public static Font Mono(float pointSize, FontStyle style = FontStyle.Regular)
+        {
+            try
+            {
+                return new Font(MonoFamily, pointSize, style, GraphicsUnit.Point);
+            }
+            catch (ArgumentException)
+            {
+                return new Font(FontFamily.GenericMonospace, pointSize, style, GraphicsUnit.Point);
             }
         }
 

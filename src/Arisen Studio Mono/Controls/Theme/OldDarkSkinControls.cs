@@ -13,9 +13,8 @@ namespace ArisenStudio.Controls
     /// </summary>
     public static class OldDarkSkinControls
     {
-        /// <summary>Close-mark hover red. GameTrainersDialog.Designer.cs:168, GameCheatsDialog.Designer.cs:245,
-        /// CustomModDialog.Designer.cs:335, GameSaveDialog.Designer.cs:345 (ImageClose ItemAppearance.Hovered FillColor Red).</summary>
-        public static readonly Color CloseHover = Color.Red;
+        /// <summary>Close-mark hover tint (Signal Vermilion-red).</summary>
+        public static readonly Color CloseHover = Color.FromArgb(229, 72, 42);
 
         /// <summary>Tooltip background. NOT in the old code (the old tooltips were the DevExpress skin's): the dark panel colour.</summary>
         public static Color ToolTipBack()
@@ -81,6 +80,11 @@ namespace ArisenStudio.Controls
             using (SolidBrush back = new SolidBrush(ToolTipBack()))
             {
                 e.Graphics.FillRectangle(back, e.Bounds);
+            }
+
+            using (Pen border = new Pen(OldDarkSkin.BorderStrong))
+            {
+                e.Graphics.DrawRectangle(border, e.Bounds.X, e.Bounds.Y, Math.Max(0, e.Bounds.Width - 1), Math.Max(0, e.Bounds.Height - 1));
             }
 
             using (SolidBrush fore = new SolidBrush(ToolTipFore()))
@@ -209,9 +213,8 @@ namespace ArisenStudio.Controls
             }
         }
 
-        /// <summary>Accent line under the selected tab. Chosen to match the blue accent of the Windows details tabs
-        /// (windows-readme-mods-details.png) and the tile blue (MainWindow.Designer.cs:3158). Screenshot compare needed.</summary>
-        public static readonly Color TabAccent = Color.FromArgb(0, 120, 215);
+        /// <summary>Signal Vermilion accent line under the selected tab (#ff5a26).</summary>
+        public static readonly Color TabAccent = OldDarkSkin.Accent;
 
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TabControl, object> OwnerDrawnTabs =
             new System.Runtime.CompilerServices.ConditionalWeakTable<TabControl, object>();
@@ -477,6 +480,69 @@ namespace ArisenStudio.Controls
         {
             public DarkToolStripRenderer() : base(new DarkMenuColors())
             {
+                RoundedEdges = false;
+            }
+
+            protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+            {
+                if (e == null || e.Graphics == null || e.ToolStrip == null)
+                {
+                    return;
+                }
+
+                Rectangle r = e.AffectedBounds;
+                if (r.Width <= 1 || r.Height <= 1)
+                {
+                    return;
+                }
+
+                if (e.ToolStrip is ToolStripDropDown)
+                {
+                    using (Pen pen = new Pen(OldDarkSkin.BorderStrong))
+                    {
+                        e.Graphics.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
+                    }
+                    return;
+                }
+
+                if (e.ToolStrip is MenuStrip)
+                {
+                    using (Pen pen = new Pen(OldDarkSkin.Border))
+                    {
+                        e.Graphics.DrawLine(pen, r.X, r.Bottom - 1, r.Right - 1, r.Bottom - 1);
+                    }
+                    return;
+                }
+
+                if (e.ToolStrip is StatusStrip)
+                {
+                    using (Pen pen = new Pen(OldDarkSkin.Border))
+                    {
+                        e.Graphics.DrawLine(pen, r.X, r.Y, r.Right - 1, r.Y);
+                    }
+                }
+            }
+
+            protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
+            {
+                if (e == null || e.Graphics == null || e.Item == null)
+                {
+                    return;
+                }
+
+                using (Pen pen = new Pen(OldDarkSkin.Border))
+                {
+                    if (e.Vertical)
+                    {
+                        int x = e.Item.Width / 2;
+                        e.Graphics.DrawLine(pen, x, 4, x, e.Item.Height - 5);
+                    }
+                    else
+                    {
+                        int y = e.Item.Height / 2;
+                        e.Graphics.DrawLine(pen, 8, y, e.Item.Width - 8, y);
+                    }
+                }
             }
 
             protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)

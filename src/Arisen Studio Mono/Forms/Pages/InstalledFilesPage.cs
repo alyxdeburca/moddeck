@@ -75,8 +75,16 @@ namespace ArisenStudio.Forms.Pages
         {
             SuspendLayout();
             Font = System.Drawing.SystemFonts.MessageBoxFont;
+            BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(this);
 
-            // Icon-only buttons as the old tiles (TileItemInstalledMods*, MainWindow.Designer.cs); the caption is the tooltip.
+            strip.BackColor = OldDarkSkin.Window;
+            strip.ForeColor = OldDarkSkin.Text;
+            strip.ImageScalingSize = new System.Drawing.Size(16, 16);
+            strip.Padding = new Padding(12, 8, 12, 8);
+            strip.Renderer = new RibbonHost.BorderlessRenderer();
+            OldDarkSkin.MarkCustomColours(strip);
+
             buttonDelete = PageIcons.AddButton(strip, "installed-delete", "Delete Item", PageIcons.Trash, ButtonDelete_Click, ActionAlign.Left);
             buttonUninstall = PageIcons.AddButton(strip, "installed-uninstall", "Uninstall Item", PageIcons.Uninstall, ButtonUninstall_Click, ActionAlign.Left);
             buttonDetails = PageIcons.AddButton(strip, "installed-details", "View Details", PageIcons.Details, ButtonDetails_Click, ActionAlign.Left);
@@ -128,7 +136,17 @@ namespace ArisenStudio.Forms.Pages
             filters.AutoSize = true;
             filters.WrapContents = true;
             filters.FlowDirection = FlowDirection.LeftToRight;
-            filters.Padding = new Padding(4, 8, 4, 4);
+            filters.BackColor = OldDarkSkin.Chrome;
+            filters.Padding = new Padding(10, 8, 10, 8);
+            OldDarkSkin.MarkCustomColours(filters);
+            filters.Paint += (s, e) =>
+            {
+                using (System.Drawing.Pen pen = new System.Drawing.Pen(OldDarkSkin.Border))
+                {
+                    e.Graphics.DrawLine(pen, 0, 0, filters.ClientSize.Width, 0);
+                    e.Graphics.DrawLine(pen, 0, filters.ClientSize.Height - 1, filters.ClientSize.Width, filters.ClientSize.Height - 1);
+                }
+            };
 
             AddFilter(filters, labelPlatform, comboPlatform);
             AddFilter(filters, labelCategory, comboCategory);

@@ -109,6 +109,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
             _buttonFaq = _layout.AddAction("FAQ", ButtonFaq_Click);
             _buttonInstall = _layout.AddAction("Install", ButtonInstall_Click);
             _buttonDownload = _layout.AddAction("Download", ButtonDownload_Click);
+            if (_buttonDownload is DarkButton primaryDownload) primaryDownload.IsPrimary = true;
 
             // Old designer: 16 px icons on Download and Install (PackageDialog.Designer.cs:222-250). FAQ has no icon in the port: text only.
             SetFooterIcon(_buttonDownload, ArisenStudio.Forms.Pages.PageIcons.Download);

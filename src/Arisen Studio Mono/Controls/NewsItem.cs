@@ -38,37 +38,49 @@ namespace ArisenStudio.Controls
 
             this.timeStamp = timeStamp;
             Font = SystemFonts.MessageBoxFont;
-            // The Windows dashboard card look (windows-readme-dashboard.png): dark entries with light text.
-            BackColor = OldDarkSkin.Window;
+            BackColor = OldDarkSkin.SurfaceRaised;
             ForeColor = OldDarkSkin.Text;
+            OldDarkSkin.MarkCustomColours(this);
             titleFont = AppFonts.Bold(Font);
-            int pad = Math.Max(4, Font.Height / 2);
+            int pad = Math.Max(8, Font.Height / 2 + 2);
 
             Padding = new Padding(pad);
-            Margin = new Padding(0, 0, 0, pad);
+            Margin = new Padding(0, 0, 0, 8);
             DoubleBuffered = true;
+            ResizeRedraw = true;
 
             LabelTitle = new BoldLabel
             {
                 AutoSize = true,
                 UseMnemonic = false,
                 Font = titleFont,
-                Margin = Padding.Empty
+                ForeColor = OldDarkSkin.Text,
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 0, 8, 4)
             };
 
             LabelTimeStamp = new Label
             {
                 AutoSize = true,
                 UseMnemonic = false,
-                Margin = Padding.Empty
+                ForeColor = OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 0, 0, 4)
             };
+            OldDarkSkin.MarkCustomColours(LabelTimeStamp);
 
             LabelMessage = new LinkLabel
             {
                 AutoSize = true,
                 UseMnemonic = false,
-                Margin = new Padding(0, 0, 0, pad)
+                ForeColor = OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent,
+                LinkColor = OldDarkSkin.Link,
+                ActiveLinkColor = OldDarkSkin.Accent,
+                VisitedLinkColor = OldDarkSkin.Link,
+                Margin = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(LabelMessage);
             LabelMessage.LinkClicked += LabelMessage_LinkClicked;
 
             layout.Dock = DockStyle.Top;

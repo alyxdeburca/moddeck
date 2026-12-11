@@ -55,41 +55,72 @@ namespace ArisenStudio.Shell
 
             _nav = new NavListPanel { Dock = DockStyle.Fill };
             _pages = new PageHost { Dock = DockStyle.Fill };
-            _split = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1 };
+            _split = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                FixedPanel = FixedPanel.Panel1,
+                SplitterWidth = 1,
+                BackColor = OldDarkSkin.Border
+            };
+            OldDarkSkin.MarkCustomColours(_split);
             _split.Panel1.Controls.Add(_nav);
             _split.Panel2.Controls.Add(_pages);
-            // The splitter's own area takes the nav colour, so no other colour shows beside the nav column.
-            _split.Panel1.BackColor = OldDarkSkin.Panel;
+            _split.Panel1.BackColor = OldDarkSkin.Chrome;
+            _split.Panel2.BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(_split.Panel1);
+            OldDarkSkin.MarkCustomColours(_split.Panel2);
 
-            // The ribbon (Home and Tools tabs, grouped large icons) replaces the old single strip (board 98, windows-readme-dashboard.png).
             _ribbonHost = new RibbonHost();
             _ribbon = new RibbonBar(_ribbonHost);
             _ribbon.CommandInvoked += OnRibbonCommand;
 
-            // The old status bar was 34 px high (MainWindow.Designer.cs:7513, RibbonStatusBar Size 1654x34). Its labels were bold
-            // Segoe UI 8.25 (Designer.cs:6788-6814); the font minimum of the Balthus skin (Controls/Theme) now applies instead.
-            // VISUAL-PLAN N1 (DASH-20, 21, 22): no sizing grip, no light border (the shared borderless renderer), the skin window
-            // colour, and 10 px before the first text. The texts are unchanged (text rule R-5).
             _status = new StatusStrip
             {
-                MinimumSize = new Size(0, 34),
+                MinimumSize = new Size(0, 30),
                 SizingGrip = false,
-                Renderer = new RibbonHost.BorderlessRenderer(),
-                BackColor = ArisenStudio.Controls.OldDarkSkin.Window
+                Renderer = new StatusBarRenderer(() => _connected),
+                BackColor = OldDarkSkin.Chrome,
+                ForeColor = OldDarkSkin.TextMuted
             };
-            // The 10 px before the first text is the label's own padding, not its margin: the margin area was painted in the stock
-            // light colour (CI run 16 and 18: the cream block at the bottom-left of the status bar).
-            ToolStripStatusLabel headerStatus = new ToolStripStatusLabel("Status:") { Name = "StatusLabelHeaderStatus", Margin = Padding.Empty, Padding = new Padding(10, 0, 0, 0) };
-            // "Idling..." is the old app's idle text (STATUS_IDLING in en_US); "Status" was only the designer default.
-            _statusText = new ToolStripStatusLabel("Idling...") { Name = "StatusLabelStatus", Spring = true, TextAlign = ContentAlignment.MiddleLeft };
-            _connectionText = new ToolStripStatusLabel("Not Connected") { Name = "StatusLabelHeaderIsConnected" };
-            _currentGameHeader = new ToolStripStatusLabel("Current Game:") { Name = "StatusLabelHeaderCurrentGame", Visible = false };
-            _currentGame = new ToolStripStatusLabel("None") { Name = "StatusLabelCurrentGame", Visible = false };
+            OldDarkSkin.MarkCustomColours(_status);
+            ToolStripStatusLabel headerStatus = new ToolStripStatusLabel("STATUS")
+            {
+                Name = "StatusLabelHeaderStatus",
+                Margin = Padding.Empty,
+                Padding = new Padding(12, 0, 4, 0),
+                ForeColor = OldDarkSkin.TextSubtle
+            };
+            _statusText = new ToolStripStatusLabel("Idling...")
+            {
+                Name = "StatusLabelStatus",
+                Spring = true,
+                TextAlign = ContentAlignment.MiddleLeft,
+                ForeColor = OldDarkSkin.TextMuted
+            };
+            _connectionText = new ToolStripStatusLabel("Not Connected")
+            {
+                Name = "StatusLabelHeaderIsConnected",
+                Padding = new Padding(14, 0, 14, 0),
+                ForeColor = OldDarkSkin.TextMuted
+            };
+            _currentGameHeader = new ToolStripStatusLabel("Current Game:")
+            {
+                Name = "StatusLabelHeaderCurrentGame",
+                Visible = false,
+                ForeColor = OldDarkSkin.TextSubtle
+            };
+            _currentGame = new ToolStripStatusLabel("None")
+            {
+                Name = "StatusLabelCurrentGame",
+                Visible = false,
+                Padding = new Padding(0, 0, 12, 0),
+                ForeColor = OldDarkSkin.Text
+            };
             _ = _status.Items.Add(headerStatus);
             _ = _status.Items.Add(_statusText);
-            _ = _status.Items.Add(_connectionText);
             _ = _status.Items.Add(_currentGameHeader);
             _ = _status.Items.Add(_currentGame);
+            _ = _status.Items.Add(_connectionText);
 
             // The "..." top-info dropdown (old barButtonItem1 / MenuTopInfo, MainWindow.Designer.cs:7297-7344) is removed: the
             // Windows main window (integration/visual-guide/windows-readme-dashboard.png) shows nothing at the top right except the
@@ -125,9 +156,8 @@ namespace ArisenStudio.Shell
             {
                 if (_split.Width >= 500)
                 {
-                    // Old NavigationMenu Size 230 x 635 (MainWindow.Designer.cs:2295); the window is 1654 wide (Designer.cs:14581).
-                    _split.SplitterDistance = 230;
-                    _split.Panel1MinSize = 180;
+                    _split.SplitterDistance = 224;
+                    _split.Panel1MinSize = 188;
                 }
                 _dashboard.ReloadAll();
                 ShowPage(ShellPageKeys.Dashboard);
@@ -138,23 +168,19 @@ namespace ArisenStudio.Shell
             Controls.Add(_ribbonHost);
             Controls.Add(_status);
 
-            // Dark skin of the old app (Controls/Theme/OldDarkSkin.cs). Themes the shell now and every later dialog through the idle loop. Set OldDarkSkin.Enabled = false to revert.
             OldDarkSkin.Attach(this);
 
-            // Attach has just themed this form's strips, and the skin gives every ToolStrip its own dark renderer, which draws the
-            // light border lines along the status bar. The status strip gets the borderless renderer again, painted in its own
-            // BackColor, and its items are transparent so the strip colour shows through (CI run 18: cream block, light top and
-            // bottom lines). Attach themes a form once, so this stays.
             _ribbonHost.UseBorderlessRenderers();
             _ribbonHost.ReportRibbonBorders();
-            _status.Renderer = new RibbonHost.BorderlessRenderer();
-            // The stock status strip padding reserves a right-hand area for the sizing grip, which showed as a cream block at the
-            // right end of the status row (CI run 19). The grip is off, so there is no padding.
+            _status.Renderer = new StatusBarRenderer(() => _connected);
             _status.Padding = Padding.Empty;
             foreach (ToolStripItem item in _status.Items)
             {
                 item.BackColor = Color.Transparent;
             }
+            _status.Items["StatusLabelHeaderStatus"].ForeColor = OldDarkSkin.TextSubtle;
+            _statusText.ForeColor = OldDarkSkin.TextMuted;
+            _connectionText.ForeColor = OldDarkSkin.TextMuted;
         }
 
         /// <summary>
@@ -275,6 +301,8 @@ namespace ArisenStudio.Shell
         {
             _connected = connected;
             _connectionText.Text = connected ? _connectedText : _notConnectedText;
+            _connectionText.ForeColor = connected ? OldDarkSkin.Text : OldDarkSkin.TextMuted;
+            _status.Invalidate();
             _ribbon.SetConnected(connected);
         }
 
@@ -415,6 +443,68 @@ namespace ArisenStudio.Shell
             if (!_pages.ShowPage(pageKey))
             {
                 _pages.ShowPage(leafKey);
+            }
+        }
+
+        private sealed class StatusBarRenderer : ToolStripRenderer
+        {
+            private readonly Func<bool> _isConnected;
+
+            public StatusBarRenderer(Func<bool> isConnected)
+            {
+                _isConnected = isConnected;
+            }
+
+            protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+            {
+                using (SolidBrush brush = new SolidBrush(OldDarkSkin.Chrome))
+                {
+                    e.Graphics.FillRectangle(brush, e.AffectedBounds);
+                }
+            }
+
+            protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+            {
+                if (e == null || e.Graphics == null)
+                {
+                    return;
+                }
+                using (Pen pen = new Pen(OldDarkSkin.Border))
+                {
+                    e.Graphics.DrawLine(pen, 0, 0, e.AffectedBounds.Width, 0);
+                }
+            }
+
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                if (e == null || string.IsNullOrEmpty(e.Text))
+                {
+                    return;
+                }
+
+                if (e.Item != null && e.Item.Name == "StatusLabelHeaderIsConnected")
+                {
+                    bool connected = _isConnected != null && _isConnected();
+                    Color dotColor = connected ? OldDarkSkin.StatusSuccess : OldDarkSkin.TextSubtle;
+                    int dotSize = 7;
+                    int dotX = Math.Max(2, e.TextRectangle.X - 12);
+                    int dotY = e.TextRectangle.Y + (e.TextRectangle.Height - dotSize) / 2;
+                    var prev = e.Graphics.SmoothingMode;
+                    e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    try
+                    {
+                        using (SolidBrush dot = new SolidBrush(dotColor))
+                        {
+                            e.Graphics.FillEllipse(dot, dotX, dotY, dotSize, dotSize);
+                        }
+                    }
+                    finally
+                    {
+                        e.Graphics.SmoothingMode = prev;
+                    }
+                }
+
+                TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, e.TextRectangle, e.TextColor, e.TextFormat);
             }
         }
     }

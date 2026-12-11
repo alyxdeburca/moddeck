@@ -25,16 +25,13 @@ namespace ArisenStudio.Forms.Dashboard
 
         private const string RefreshText = "Refresh";
 
-        // Card look (visual plan D1, CI run 16): a filled rounded card #252525, one step lighter than the page (#202020), with no
-        // grey outline. The corners come from the frame's rounded region (SkinShapes). Muted secondary text as before.
-        // The card colour is the skin's Panel colour (44,44,44): OldDarkSkin repaints every Panel to it, so the card keeps it. The page
-        // and the layout panels behind the cards are the skin's Window colour (32,32,32) and are marked as custom (CI run 19).
+        // ModDeck hardware dashboard card tokens: matte #141518 card surface with crisp 1 px #26292e machined border on #0c0d0f ground.
         private static readonly Color CardBack = OldDarkSkin.Panel;
         private const int CardRadius = 8;
-        private const int CardPadding = 12;
-        private static readonly Color CardMuted = Color.FromArgb(160, 160, 160);
-        private static readonly Color ModTileBlue = Color.FromArgb(0, 120, 215);
-        private static readonly Color ModTileGreen = Color.FromArgb(26, 163, 86);
+        private const int CardPadding = 14;
+        private static readonly Color CardMuted = OldDarkSkin.TextMuted;
+        private static readonly Color ModTilePsAccent = OldDarkSkin.Accent;
+        private static readonly Color ModTileXboxAccent = OldDarkSkin.StatusSuccess;
         private const string PreviousText = "Previous";
         private const string NextText = "Next";
 
@@ -173,12 +170,11 @@ namespace ArisenStudio.Forms.Dashboard
             labelStatsSummary.Dock = DockStyle.Fill;
             // D5: 6 px between the summary (downloads, last updated) and the platform block.
             labelStatsSummary.Margin = new Padding(0, 0, 0, 6);
-            // The downloads total and last-updated lines are bold, as the Windows statistics card (windows-readme-dashboard.png).
             labelStatsSummary.Font = headerFont;
-            labelStatsSummary.ForeColor = OldDarkSkin.Text;
+            labelStatsSummary.ForeColor = OldDarkSkin.AccentHover;
             labelStatsSummary.BackColor = CardBack;
-            // The statistics list is the window colour inside its 44 card (CI run 19), marked so the skin keeps it.
-            statsHost.BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(labelStatsSummary);
+            statsHost.BackColor = CardBack;
             OldDarkSkin.MarkCustomColours(statsHost);
             TableLayoutPanel statsBody = new TableLayoutPanel();
             statsBody.ColumnCount = 1;
@@ -422,10 +418,9 @@ namespace ArisenStudio.Forms.Dashboard
                     FavoriteModInfo captured = mod;
                     TileCard modTile = modsPanel.AddTile(ModsGroup, captured.CategoryTitle, captured.ModName, TileSize.Normal, null,
                         delegate { FavoriteModClicked?.Invoke(this, new FavoriteModEventArgs(captured)); });
-                    // The Windows mod tiles are solid blue with white text (MainWindow.Designer.cs:3158, TileItemFavoriteMods 0,120,215).
-                    // Old FavoriteModItem (MainWindow.cs:1719-1744): blue for PS3 and PS4, green (26,163,86) for Xbox 360.
-                    modTile.BackColor = captured.Platform == DashboardPlatform.Xbox360 ? ModTileGreen : ModTileBlue;
+                    modTile.BackColor = OldDarkSkin.SurfaceRaised;
                     modTile.ForeColor = OldDarkSkin.Text;
+                    modTile.AccentBarColor = captured.Platform == DashboardPlatform.Xbox360 ? ModTileXboxAccent : ModTilePsAccent;
                 }
             }
         }
@@ -585,27 +580,26 @@ namespace ArisenStudio.Forms.Dashboard
             statsHost.SuspendLayout();
             foreach (StatGroup group in stats.Groups)
             {
-                // The group title in bold, then its lines in the body font: plain labels, no box (as the Windows card).
-                Label title = new Label();
+                Label title = new BoldLabel();
                 title.AutoSize = true;
                 title.UseMnemonic = false;
                 title.Font = headerFont;
                 title.ForeColor = OldDarkSkin.Text;
-                title.BackColor = OldDarkSkin.Window;
-                title.Margin = new Padding(0, Font.Height / 2, 0, 0);
+                title.BackColor = CardBack;
+                OldDarkSkin.MarkCustomColours(title);
+                title.Margin = new Padding(0, Font.Height / 2, 0, 2);
                 title.Text = group.Title ?? string.Empty;
                 statsHost.Controls.Add(title);
 
-                // One label per line (CI run 16: the multi-line label cut its last line, "0 Game Saves" showed as "0 Game").
-                // A 2 px gap under each line (visual plan D5).
                 foreach (StatLine line in group.Lines)
                 {
                     Label row = new Label();
                     row.AutoSize = true;
                     row.UseMnemonic = false;
                     row.Font = Font;
-                    row.ForeColor = OldDarkSkin.Text;
-                    row.BackColor = OldDarkSkin.Window;
+                    row.ForeColor = OldDarkSkin.TextMuted;
+                    row.BackColor = CardBack;
+                    OldDarkSkin.MarkCustomColours(row);
                     row.Margin = new Padding(0, 0, 0, 2);
                     row.Text = line.Count.ToString("N0") + " " + line.Label;
                     statsHost.Controls.Add(row);
@@ -674,28 +668,34 @@ namespace ArisenStudio.Forms.Dashboard
         /// <summary>A header strip above a body. A null header gives a body-only section.</summary>
         private static Control MakeSection(Control headerRow, Control body, int gap)
         {
-            // The card frame (visual plan D1, CI run 16): a filled rounded card with no grey outline. The frame's region is the
-            // rounded rectangle, so the corners show the page colour. The content sits CardPadding px inside the card edge.
+            // ModDeck machined card: #141518 surface with anti-aliased rounded fill + 1 px #26292e border on #0c0d0f ground.
             Panel frame = new Panel();
             frame.Dock = DockStyle.Fill;
             frame.Margin = new Padding(gap);
-            frame.Padding = Padding.Empty;
-            frame.BackColor = CardBack;
-            frame.Resize += delegate { ApplyCardRegion(frame); };
+            frame.Padding = new Padding(5);
+            frame.BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(frame);
+            frame.Paint += delegate (object sender, PaintEventArgs e)
+            {
+                Rectangle r = frame.ClientRectangle;
+                SkinShapes.Fill(e.Graphics, r, CardRadius, CardBack);
+                SkinShapes.Outline(e.Graphics, r, CardRadius, OldDarkSkin.Border);
+            };
+            frame.Resize += delegate { frame.Invalidate(); };
 
             TableLayoutPanel section = new TableLayoutPanel();
             section.Dock = DockStyle.Fill;
             section.Margin = Padding.Empty;
-            section.Padding = new Padding(CardPadding);
+            section.Padding = new Padding(CardPadding - 5);
             section.BackColor = CardBack;
+            OldDarkSkin.MarkCustomColours(section);
             section.ColumnCount = 1;
             section.RowCount = 2;
             section.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             if (headerRow != null)
             {
                 headerRow.Dock = DockStyle.Fill;
-                // Every card header is the same height (CI run 7: the news header was taller because of its refresh button).
-                section.RowStyles.Add(new RowStyle(SizeType.Absolute, HeaderRowHeight));
+                section.RowStyles.Add(new RowStyle(SizeType.Absolute, HeaderRowHeight + 6));
                 section.Controls.Add(headerRow, 0, 0);
             }
             else
@@ -706,31 +706,7 @@ namespace ArisenStudio.Forms.Dashboard
             section.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             section.Controls.Add(body, 0, 1);
             frame.Controls.Add(section);
-            ApplyCardRegion(frame);
             return frame;
-        }
-
-        /// <summary>
-        /// Clips a card frame to a rounded rectangle (SkinShapes, radius <see cref="CardRadius"/>, clamped to half the smaller side).
-        /// The frame's children are clipped by the same region, so the card corners are rounded as well. The old region is disposed.
-        /// </summary>
-        private static void ApplyCardRegion(Panel frame)
-        {
-            if (frame == null || frame.Width <= 0 || frame.Height <= 0)
-            {
-                return;
-            }
-
-            Region old = frame.Region;
-            using (GraphicsPath path = SkinShapes.RoundedPath(new Rectangle(0, 0, frame.Width, frame.Height), CardRadius))
-            {
-                frame.Region = new Region(path);
-            }
-
-            if (old != null)
-            {
-                old.Dispose();
-            }
         }
 
         /// <summary>

@@ -85,8 +85,16 @@ namespace ArisenStudio.Forms.Pages
         {
             SuspendLayout();
             Font = System.Drawing.SystemFonts.MessageBoxFont;
+            BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(this);
 
-            // Icon-only buttons as the old tiles (TileItemDownloads*, MainWindow.Designer.cs:4409-4501); the caption is the tooltip.
+            strip.BackColor = OldDarkSkin.Window;
+            strip.ForeColor = OldDarkSkin.Text;
+            strip.ImageScalingSize = new System.Drawing.Size(16, 16);
+            strip.Padding = new Padding(12, 8, 12, 8);
+            strip.Renderer = new RibbonHost.BorderlessRenderer();
+            OldDarkSkin.MarkCustomColours(strip);
+
             buttonOpenFolder = PageIcons.AddButton(strip, "downloads-open-folder", "Open Folder", PageIcons.OpenFolder, ButtonOpenFolder_Click, ActionAlign.Left);
             buttonOpenFile = PageIcons.AddButton(strip, "downloads-open-file", "Open File", PageIcons.OpenFile, ButtonOpenFile_Click, ActionAlign.Left);
             buttonDelete = PageIcons.AddButton(strip, "downloads-delete", "Delete Item", PageIcons.Trash, ButtonDelete_Click, ActionAlign.Left);
@@ -98,7 +106,17 @@ namespace ArisenStudio.Forms.Pages
             filters.AutoSize = true;
             filters.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             filters.WrapContents = true;
-            filters.Padding = new Padding(4);
+            filters.BackColor = OldDarkSkin.Chrome;
+            filters.Padding = new Padding(10, 8, 10, 8);
+            OldDarkSkin.MarkCustomColours(filters);
+            filters.Paint += (s, e) =>
+            {
+                using (System.Drawing.Pen pen = new System.Drawing.Pen(OldDarkSkin.Border))
+                {
+                    e.Graphics.DrawLine(pen, 0, 0, filters.ClientSize.Width, 0);
+                    e.Graphics.DrawLine(pen, 0, filters.ClientSize.Height - 1, filters.ClientSize.Width, filters.ClientSize.Height - 1);
+                }
+            };
 
             // Filter widths from the old designer (MainWindow.Designer.cs:4153-4305): Platform 102, Category 243, File Name 479, Mod Type 110, Region 91, Version 71, Date 114.
             AddFilter(filters, labelPlatform, comboPlatform, 102);

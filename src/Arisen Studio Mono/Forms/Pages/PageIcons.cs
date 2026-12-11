@@ -55,18 +55,17 @@ namespace ArisenStudio.Forms.Pages
         }
 
         /// <summary>
-        /// Adds an icon-only button to a page's action strip (the Windows list look). The caption is the tooltip and the
-        /// accessible name. Without the embedded icon (iconFile null or missing) the button shows its text.
+        /// Adds a compact icon + label action button to a page's action strip.
         /// </summary>
         public static ToolStripButton AddButton(ActionStrip strip, string id, string text, string iconFile, EventHandler onClick, ActionAlign align)
         {
             ToolStripButton button = strip.AddAction(id, text, Get(iconFile), onClick, align);
             button.ToolTipText = text;
             button.AccessibleName = text;
-            if (button.Image != null)
-            {
-                button.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            }
+            button.DisplayStyle = button.Image != null ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Text;
+            button.TextImageRelation = TextImageRelation.ImageBeforeText;
+            button.Margin = new Padding(3, 2, 3, 2);
+            button.Padding = new Padding(8, 3, 10, 3);
             return button;
         }
 

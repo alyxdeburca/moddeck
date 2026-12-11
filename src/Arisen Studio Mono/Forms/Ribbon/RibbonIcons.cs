@@ -64,7 +64,31 @@ namespace ArisenStudio.Shell
 
         private static readonly Dictionary<string, Image> cache = new Dictionary<string, Image>();
 
-        /// <summary>The 32 px icon of a ribbon command id, shared and cached, or null when the command has no icon.</summary>
+        /// <summary>Loads the embedded ModDeck brand mark PNG (24 or 64 px). Shared and cached.</summary>
+        public static Image LoadBrandMark(int size)
+        {
+            string file = size >= 48 ? "moddeck-mark-64.png" : "moddeck-mark-24.png";
+            return LoadByFile(file);
+        }
+
+        /// <summary>Loads the dark-ink connect icon for the Signal Vermilion primary button.</summary>
+        public static Image GetConnectPrimary()
+        {
+            return LoadByFile("ribbon-connect-dark-18.png");
+        }
+
+        private static Image LoadByFile(string file)
+        {
+            Image image;
+            if (!cache.TryGetValue(file, out image))
+            {
+                image = LoadEmbedded(Namespace + file);
+                cache[file] = image;
+            }
+            return image;
+        }
+
+        /// <summary>The command icon of a ribbon command id, shared and cached, or null when the command has no icon.</summary>
         public static Image Get(string commandId)
         {
             if (string.IsNullOrEmpty(commandId))
@@ -78,14 +102,7 @@ namespace ArisenStudio.Shell
                 return null;
             }
 
-            Image image;
-            if (!cache.TryGetValue(file, out image))
-            {
-                image = LoadEmbedded(Namespace + file);
-                cache[file] = image;
-            }
-
-            return image;
+            return LoadByFile(file);
         }
 
         /// <summary>Releases the cached icons. Images from <see cref="Get"/> must not be used afterwards.</summary>

@@ -252,17 +252,17 @@ namespace ArisenStudio.Controls
             int trackWidth = Math.Max(1, client.Width - ThumbWidth);
             int midY = client.Y + client.Height / 2;
 
-            using (SolidBrush groove = new SolidBrush(DarkComboPalette.ComboBorder))
-            {
-                g.FillRectangle(groove, trackLeft, midY - 1, trackWidth, 2);
-            }
+            SkinShapes.Fill(g, new Rectangle(trackLeft, midY - 2, trackWidth, 4), 2, OldDarkSkin.Border);
 
             int centre = DarkTrackGeometry.ThumbCentre(_value, _minimum, _maximum, trackLeft, trackWidth);
-            Rectangle thumb = new Rectangle(centre - ThumbWidth / 2, midY - ThumbHeight / 2, ThumbWidth, ThumbHeight);
-            using (SolidBrush fill = new SolidBrush(Enabled ? OldDarkSkin.TileBlue : OldDarkSkin.Disabled))
+            int filledWidth = Math.Max(0, centre - trackLeft);
+            if (filledWidth > 0)
             {
-                g.FillRectangle(fill, thumb);
+                SkinShapes.Fill(g, new Rectangle(trackLeft, midY - 2, filledWidth, 4), 2, Enabled ? OldDarkSkin.Accent : OldDarkSkin.Disabled);
             }
+
+            Rectangle thumb = new Rectangle(centre - ThumbWidth / 2, midY - ThumbHeight / 2, ThumbWidth, ThumbHeight);
+            SkinShapes.Fill(g, thumb, 3, Enabled ? OldDarkSkin.Accent : OldDarkSkin.Disabled);
 
             if (Focused)
             {

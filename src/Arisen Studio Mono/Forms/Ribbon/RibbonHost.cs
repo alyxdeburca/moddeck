@@ -7,48 +7,74 @@ using ArisenStudio.Controls;
 namespace ArisenStudio.Shell
 {
     /// <summary>
-    /// The ribbon area of the main window (Windows: integration/visual-guide/windows-readme-dashboard.png): a row of tabs
-    /// (Home, Tools), a page of groups per tab, and a header strip on the right of the tab row for the donate and update
-    /// buttons. Each group is a ToolStrip (large icons over captions) with a caption under it and a thin dark separator on
-    /// its right. The commands live in the ToolStrips; <see cref="RibbonBar" /> decides which group each command goes in.
+    /// ModDeck two-tier command header: a 3 px Signal Vermilion hardware rail, a 44 px primary brand + mode-switcher bar
+    /// (ModDeck mark, Home/Tools segmented switcher, active profile chip, right-aligned update/donate actions), and a compact
+    /// 38 px single-line command deck for the active tab. Keeps the exact public surface expected by RibbonBar, ShellForm,
+    /// and PageCaptureRunner.
     /// </summary>
     internal sealed class RibbonHost : Panel
     {
         public const string HomeTab = "Home";
         public const string ToolsTab = "Tools";
 
-        private readonly TableLayoutPanel _tabRow;
+        /// <summary>Tag placed on a primary call-to-action ToolStripButton so BorderlessRenderer paints it in Signal Vermilion.</summary>
+        internal const string PrimaryButtonTag = "moddeck-primary";
+
+        /// <summary>Tag placed on a quiet ghost ToolStripButton (such as Donate) so it stays understated.</summary>
+        internal const string GhostButtonTag = "moddeck-ghost";
+
+        private readonly Panel _topRail;
+        private readonly TableLayoutPanel _headerBar;
         private readonly Panel _content;
         private readonly Dictionary<string, Button> _tabButtons = new Dictionary<string, Button>();
         private readonly Dictionary<string, Panel> _tabUnderlines = new Dictionary<string, Panel>();
         private readonly Dictionary<string, FlowLayoutPanel> _tabPages = new Dictionary<string, FlowLayoutPanel>();
         private readonly Font _boldFont;
+        private readonly Font _brandFont;
         private readonly Label _profileName;
+        private readonly Panel _profilePill;
         private string _selectedTab;
 
-        /// <summary>Shows the console profile name at the top left (old application button text). Null or empty shows nothing. UI thread only.</summary>
+        /// <summary>Shows the active console profile name in the header chip. Null or empty hides the chip.</summary>
         public void SetProfileName(string name)
         {
-            _profileName.Text = name ?? string.Empty;
+            string text = (name ?? string.Empty).Trim();
+            _profileName.Text = text;
+            _profilePill.Visible = text.Length > 0;
         }
 
         public RibbonHost()
         {
             Font = SystemFonts.MessageBoxFont;
             _boldFont = AppFonts.Bold(Font);
+            _brandFont = AppFonts.Bold(new Font(AppFonts.Family, 11F, FontStyle.Regular, GraphicsUnit.Point));
             Dock = DockStyle.Top;
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            BackColor = OldDarkSkin.Panel;
+            BackColor = OldDarkSkin.Chrome;
+            OldDarkSkin.MarkCustomColours(this);
 
-            // The content is one fixed row (Windows keeps the ribbon one row high): the groups of the selected tab sit side by side,
-            // and a page wider than the window scrolls sideways (AutoScroll) instead of wrapping. The row height covers a 32 px icon,
-            // two caption lines, the group caption and the horizontal scroll bar.
-            // Budget (VISUAL-PLAN R1 d): icon + two caption lines + group caption + the scroll bar, about 13% of the window height.
-            int ribbonRow = (32 + Font.Height * 2 + 4) + (Font.Height + 2) + 4 + SystemInformation.HorizontalScrollBarHeight;
-            // Dock Top, not Fill: the host is AutoSize, and an AutoSize parent does not count a Fill child's height, so with Fill the
-            // host shrank to the tab row and the groups vanished (CI run 16). Top docks add their height to the host.
-            _content = new Panel { Dock = DockStyle.Top, AutoSize = false, AutoScroll = true, Height = ribbonRow };
+            // Tier 2 (bottom of header): compact single-line command deck (38 px tall) on recessed SubChrome with 1 px bottom border.
+            int deckHeight = Math.Max(38, Font.Height + 22);
+            _content = new Panel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = false,
+                AutoScroll = true,
+                Height = deckHeight,
+                BackColor = OldDarkSkin.SubChrome,
+                Padding = new Padding(8, 0, 8, 1)
+            };
+            OldDarkSkin.MarkCustomColours(_content);
+            _content.Paint += (s, e) =>
+            {
+                using (Pen pen = new Pen(OldDarkSkin.Border))
+                {
+                    int y = _content.ClientSize.Height - 1;
+                    e.Graphics.DrawLine(pen, 0, y, _content.ClientSize.Width, y);
+                }
+            };
+
             foreach (string tab in new[] { HomeTab, ToolsTab })
             {
                 FlowLayoutPanel page = new FlowLayoutPanel
@@ -58,66 +84,173 @@ namespace ArisenStudio.Shell
                     AutoSizeMode = AutoSizeMode.GrowAndShrink,
                     WrapContents = false,
                     FlowDirection = FlowDirection.LeftToRight,
-                    Padding = new Padding(4, 2, 4, 2),
+                    BackColor = OldDarkSkin.SubChrome,
+                    Padding = new Padding(0, 3, 0, 2),
                     Margin = Padding.Empty,
                     Visible = false
                 };
-                // Only the selected page is a child of the content panel (SelectTab), so the other page cannot show through.
+                OldDarkSkin.MarkCustomColours(page);
                 _tabPages[tab] = page;
             }
             Controls.Add(_content);
 
-            FlowLayoutPanel tabs = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = Padding.Empty };
-            tabs.Controls.Add(MakeTab(HomeTab));
-            tabs.Controls.Add(MakeTab(ToolsTab));
+            // Tier 1: Brand mark + wordmark | Segmented Mode Switcher | Active Profile Chip | Right HeaderStrip.
+            PictureBox brandMark = new PictureBox
+            {
+                Size = new Size(24, 24),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Image = RibbonIcons.LoadBrandMark(24),
+                BackColor = OldDarkSkin.Chrome,
+                Margin = new Padding(12, 9, 8, 9)
+            };
+            OldDarkSkin.MarkCustomColours(brandMark);
 
-            // Old RibbonControlMain.ApplicationButtonText (MainWindow.cs:10378-10383): the console profile name sits top left,
-            // above the tab headers (windows-readme-dashboard.png). Two rows: the name, then the tabs. Both AutoSize, so the
-            // row grows to fit the name and nothing is clipped.
-            // The text is empty until a profile is chosen, and an empty AutoSize label is 0 px wide. The minimum keeps its cell a
-            // real size (CI page capture: 0x24 label), so the name is laid out and shows as soon as it has text.
-            _profileName = new Label { AutoSize = true, Font = _boldFont, Margin = new Padding(8, 4, 8, 0), Text = string.Empty, MinimumSize = new Size(1, Font.Height + 6) };
-            TableLayoutPanel left = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
-            _ = left.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            _ = left.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            _ = left.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            left.Controls.Add(_profileName, 0, 0);
-            left.Controls.Add(tabs, 0, 1);
+            Label brandTitle = new BoldLabel
+            {
+                Text = "ModDeck",
+                AutoSize = true,
+                Font = _brandFont,
+                ForeColor = OldDarkSkin.Text,
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 11, 14, 10)
+            };
+            OldDarkSkin.MarkCustomColours(brandTitle);
 
-            // The header strip (donate and update) has no border line in Windows. The stock renderer draws one along the strip, which
-            // showed as a light line from the Tools tab to the right edge in CI run 7, so this strip uses a renderer without it.
-            HeaderStrip = new ActionStrip { Dock = DockStyle.Fill, Renderer = new BorderlessRenderer() };
+            Panel brandDivider = new Panel
+            {
+                Size = new Size(1, 20),
+                BackColor = OldDarkSkin.Border,
+                Margin = new Padding(0, 11, 14, 11)
+            };
+            OldDarkSkin.MarkCustomColours(brandDivider);
 
-            _tabRow = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
-            _ = _tabRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            _ = _tabRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _ = _tabRow.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            _tabRow.Controls.Add(left, 0, 0);
-            _tabRow.Controls.Add(HeaderStrip, 1, 0);
-            Controls.Add(_tabRow);
+            // Segmented control well (#0c0d0f with 1 px #26292e border).
+            FlowLayoutPanel segmentedTabs = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                FlowDirection = FlowDirection.LeftToRight,
+                BackColor = OldDarkSkin.Window,
+                Padding = new Padding(3, 3, 3, 3),
+                Margin = new Padding(0, 6, 12, 6)
+            };
+            OldDarkSkin.MarkCustomColours(segmentedTabs);
+            segmentedTabs.Paint += (s, e) =>
+            {
+                SkinShapes.Outline(e.Graphics, segmentedTabs.ClientRectangle, 6, OldDarkSkin.Border);
+            };
+            segmentedTabs.Controls.Add(MakeTab(HomeTab));
+            segmentedTabs.Controls.Add(MakeTab(ToolsTab));
+
+            // Active console profile chip (hidden until a profile name is set).
+            _profileName = new BoldLabel
+            {
+                AutoSize = true,
+                Font = _boldFont,
+                ForeColor = OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent,
+                Margin = new Padding(8, 3, 8, 3),
+                Text = string.Empty,
+                MinimumSize = new Size(1, Font.Height + 2)
+            };
+            OldDarkSkin.MarkCustomColours(_profileName);
+
+            _profilePill = new Panel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                BackColor = OldDarkSkin.SurfaceRaised,
+                Padding = new Padding(2, 1, 2, 1),
+                Margin = new Padding(0, 9, 8, 8),
+                Visible = false
+            };
+            OldDarkSkin.MarkCustomColours(_profilePill);
+            _profilePill.Controls.Add(_profileName);
+            _profilePill.Paint += (s, e) =>
+            {
+                SkinShapes.Outline(e.Graphics, _profilePill.ClientRectangle, 5, OldDarkSkin.BorderStrong);
+            };
+
+            FlowLayoutPanel leftCluster = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                FlowDirection = FlowDirection.LeftToRight,
+                BackColor = OldDarkSkin.Chrome,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            OldDarkSkin.MarkCustomColours(leftCluster);
+            leftCluster.Controls.Add(brandMark);
+            leftCluster.Controls.Add(brandTitle);
+            leftCluster.Controls.Add(brandDivider);
+            leftCluster.Controls.Add(segmentedTabs);
+            leftCluster.Controls.Add(_profilePill);
+
+            HeaderStrip = new ActionStrip
+            {
+                Dock = DockStyle.Fill,
+                BackColor = OldDarkSkin.Chrome,
+                Padding = new Padding(0, 6, 10, 6),
+                ImageScalingSize = new Size(16, 16),
+                Renderer = new BorderlessRenderer()
+            };
+            OldDarkSkin.MarkCustomColours(HeaderStrip);
+
+            _headerBar = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = false,
+                Height = 44,
+                ColumnCount = 2,
+                RowCount = 1,
+                BackColor = OldDarkSkin.Chrome,
+                Margin = Padding.Empty,
+                Padding = new Padding(0, 0, 0, 1)
+            };
+            OldDarkSkin.MarkCustomColours(_headerBar);
+            _ = _headerBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            _ = _headerBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _ = _headerBar.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _headerBar.Controls.Add(leftCluster, 0, 0);
+            _headerBar.Controls.Add(HeaderStrip, 1, 0);
+            _headerBar.Paint += (s, e) =>
+            {
+                using (Pen pen = new Pen(OldDarkSkin.Border))
+                {
+                    int y = _headerBar.ClientSize.Height - 1;
+                    e.Graphics.DrawLine(pen, 0, y, _headerBar.ClientSize.Width, y);
+                }
+            };
+            Controls.Add(_headerBar);
+
+            // Signature 3 px Signal Vermilion hardware rail bleeding across y = 0.
+            _topRail = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 3,
+                BackColor = OldDarkSkin.Accent,
+                Margin = Padding.Empty
+            };
+            OldDarkSkin.MarkCustomColours(_topRail);
+            Controls.Add(_topRail);
 
             SelectTab(HomeTab);
         }
 
-        /// <summary>
-        /// Gives every ToolStrip in the ribbon the borderless renderer again. The skin (OldDarkSkin.Attach) gives each strip its dark
-        /// renderer, which draws the outlines and the long line under the tab row (CI run 19). The ribbon is built before Attach runs,
-        /// so ShellForm calls this after Attach. UI thread only.
-        /// </summary>
+        /// <summary>Re-applies the borderless renderer across all strips after OldDarkSkin.Attach runs.</summary>
         public void UseBorderlessRenderers()
         {
             ApplyBorderlessRenderer(this);
-            // A page that is not selected is not a child of this control (SelectTab swaps it out), so its strips are reached here too.
             foreach (FlowLayoutPanel page in _tabPages.Values)
             {
                 ApplyBorderlessRenderer(page);
             }
         }
 
-        /// <summary>
-        /// Prints each ribbon strip's renderer type and each ribbon panel's border style to stdout (PAGE-CAPTURE lines in the CI log).
-        /// Used to find which control draws the outline boxes around the groups (CI run 40).
-        /// </summary>
+        /// <summary>Diagnostic helper used by PageCaptureRunner.</summary>
         public void ReportRibbonBorders()
         {
             ReportBorders(this, "ribbon");
@@ -159,7 +292,7 @@ namespace ArisenStudio.Shell
             }
         }
 
-        /// <summary>The strip on the right of the tab row (donate and update buttons).</summary>
+        /// <summary>The strip on the right of the header bar (donate and update buttons).</summary>
         public ActionStrip HeaderStrip { get; private set; }
 
         /// <summary>The tab that is shown now (HomeTab or ToolsTab).</summary>
@@ -169,10 +302,8 @@ namespace ArisenStudio.Shell
         }
 
         /// <summary>
-        /// Adds a group to a tab page and returns its command strip. The group is a column: the strip (the buttons, each with
-        /// its icon above its caption) and the group caption under it. The column is sized by the buttons (AutoSize), so the
-        /// buttons are shown at their real size. A thin separator is drawn on the group's right edge. An unknown tab gives null,
-        /// and the caller keeps its commands where they were.
+        /// Adds a horizontal command group to a tab page and returns its compact strip.
+        /// Groups are separated by a crisp 1 px machined vertical divider on the right.
         /// </summary>
         public ToolStrip AddGroup(string tab, string caption)
         {
@@ -187,60 +318,58 @@ namespace ArisenStudio.Shell
                 Dock = DockStyle.None,
                 AutoSize = true,
                 GripStyle = ToolStripGripStyle.Hidden,
-                ImageScalingSize = new Size(32, 32),
+                ImageScalingSize = new Size(18, 18),
                 Font = Font,
-                Padding = new Padding(4, 0, 4, 0),
-                BackColor = BackColor,
-                // Room for a 32 px icon above two caption lines (CI run 13: the strips were 28 px, so the icons had no space). The
-                // minimum keeps the auto-sized strip at this height; the group caption sits under it.
-                MinimumSize = new Size(0, 32 + Font.Height * 2 + 4),
+                Padding = new Padding(2, 0, 6, 0),
+                BackColor = OldDarkSkin.SubChrome,
+                ForeColor = OldDarkSkin.Text,
+                MinimumSize = new Size(0, Math.Max(30, Font.Height + 14)),
                 Renderer = new BorderlessRenderer()
             };
+            OldDarkSkin.MarkCustomColours(strip);
 
-            Label label = new Label
+            Panel wrapper = new Panel
             {
-                Text = caption ?? string.Empty,
-                AutoSize = false,
-                Height = Font.Height + 2,
-                TextAlign = ContentAlignment.MiddleCenter,
-                UseMnemonic = false,
-                Font = Font,
-                // The group titles are muted and share one y across groups (the strips have the same minimum height).
-                ForeColor = OldDarkSkin.TextMuted,
-                BackColor = BackColor
-            };
-
-            // The caption is as wide as the commands above it, so it is centred under them.
-            strip.SizeChanged += delegate { label.Width = strip.Width; };
-
-            FlowLayoutPanel column = new FlowLayoutPanel
-            {
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = Padding.Empty,
-                Padding = new Padding(0, 0, 1, 0)
+                BackColor = OldDarkSkin.SubChrome,
+                Margin = new Padding(0, 0, 6, 0),
+                Padding = new Padding(0, 0, 6, 0)
             };
-            column.Controls.Add(strip);
-            column.Controls.Add(label);
+            OldDarkSkin.MarkCustomColours(wrapper);
+            wrapper.Controls.Add(strip);
 
-            // The separator: a 1 px line on the right edge, in the padding the column keeps for it.
-            column.Paint += delegate (object sender, PaintEventArgs e)
+            wrapper.Paint += delegate (object sender, PaintEventArgs e)
             {
-                // The Windows group separator is #383838 (CI run 19 asked for it; the skin border is lighter).
-                using (Pen pen = new Pen(Color.FromArgb(0x38, 0x38, 0x38)))
+                // Draw a crisp 1 px vertical divider on the right edge of every group except the last visible one.
+                if (!IsLastVisibleGroup(page, wrapper))
                 {
-                    int x = column.ClientSize.Width - 1;
-                    e.Graphics.DrawLine(pen, x, 0, x, column.ClientSize.Height);
+                    using (Pen pen = new Pen(OldDarkSkin.Border))
+                    {
+                        int x = wrapper.ClientSize.Width - 1;
+                        e.Graphics.DrawLine(pen, x, 6, x, Math.Max(6, wrapper.ClientSize.Height - 7));
+                    }
                 }
             };
 
-            page.Controls.Add(column);
+            page.Controls.Add(wrapper);
             return strip;
         }
 
-        /// <summary>Shows one tab page and marks its tab button. An unknown tab leaves the selection as it is.</summary>
+        private static bool IsLastVisibleGroup(FlowLayoutPanel page, Control current)
+        {
+            Control last = null;
+            foreach (Control child in page.Controls)
+            {
+                if (child.Visible)
+                {
+                    last = child;
+                }
+            }
+            return ReferenceEquals(last, current);
+        }
+
+        /// <summary>Shows one tab page and updates the segmented switcher state.</summary>
         public void SelectTab(string tab)
         {
             if (tab == null || !_tabPages.ContainsKey(tab))
@@ -248,8 +377,6 @@ namespace ArisenStudio.Shell
                 return;
             }
 
-            // Swap the page in the content panel: the other tab's page is removed, not just hidden (CI run 10 showed controls of the
-            // hidden page at the left edge of the visible one).
             FlowLayoutPanel selected = _tabPages[tab];
             _content.SuspendLayout();
             _content.Controls.Clear();
@@ -257,19 +384,17 @@ namespace ArisenStudio.Shell
             _content.Controls.Add(selected);
             _content.ResumeLayout(true);
 
-            // The selected tab is bold and white; the other is muted (VISUAL-PLAN R2, windows-readme-dashboard.png).
             foreach (KeyValuePair<string, Button> button in _tabButtons)
             {
-                bool isSelectedTab = button.Key == tab;
-                button.Value.Font = isSelectedTab ? _boldFont : Font;
-                button.Value.ForeColor = isSelectedTab ? OldDarkSkin.Text : OldDarkSkin.TextMuted;
+                bool on = button.Key == tab;
+                button.Value.Font = on ? _boldFont : Font;
+                button.Value.BackColor = on ? OldDarkSkin.SurfaceRaised : OldDarkSkin.Window;
+                button.Value.ForeColor = on ? OldDarkSkin.Text : OldDarkSkin.TextMuted;
             }
 
-            // Windows: a 2 px blue (0,120,215) line under the active tab only. The strip is always 2 px tall (a colour change, not
-            // a hide), so selecting a tab does not move the tab row.
             foreach (KeyValuePair<string, Panel> underline in _tabUnderlines)
             {
-                underline.Value.BackColor = underline.Key == tab ? Color.FromArgb(0, 120, 215) : OldDarkSkin.Window;
+                underline.Value.BackColor = underline.Key == tab ? OldDarkSkin.Accent : OldDarkSkin.Window;
             }
 
             _selectedTab = tab;
@@ -282,32 +407,35 @@ namespace ArisenStudio.Shell
                 Text = tab,
                 FlatStyle = FlatStyle.Flat,
                 AutoSize = true,
+                MinimumSize = new Size(64, 24),
+                Padding = new Padding(10, 0, 10, 0),
                 Margin = Padding.Empty,
+                BackColor = OldDarkSkin.Window,
+                ForeColor = OldDarkSkin.TextMuted,
                 TabStop = false,
-                UseMnemonic = false
+                UseMnemonic = false,
+                Cursor = Cursors.Hand
             };
             button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.MouseOverBackColor = OldDarkSkin.Hover;
+            button.FlatAppearance.MouseDownBackColor = OldDarkSkin.Selection;
+            OldDarkSkin.MarkCustomColours(button);
             button.Click += (s, e) => SelectTab(tab);
             _tabButtons[tab] = button;
 
-            // The underline sits under the button and is shown only for the selected tab.
             Panel underline = new Panel { Dock = DockStyle.Bottom, Height = 2, BackColor = OldDarkSkin.Window };
+            OldDarkSkin.MarkCustomColours(underline);
             _tabUnderlines[tab] = underline;
 
-            Panel cell = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty };
+            Panel cell = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = new Padding(0, 0, 2, 0), BackColor = OldDarkSkin.Window };
+            OldDarkSkin.MarkCustomColours(cell);
             cell.Controls.Add(underline);
             cell.Controls.Add(button);
             return cell;
         }
 
-        // A plain renderer (the base ToolStripRenderer, not the professional one) with no strip border and no button outline
-        // (Windows: flat ribbon buttons). CI run 41 showed every strip's border empty and still a box the size of each strip, so
-        // the professional base class was the suspect: this class paints only the background, the active button fill, the
-        // item text and the item image, and nothing else. Shared with the status strip (ShellForm).
         /// <summary>
-        /// A ToolStrip that paints over the 1 px frame Mono draws around it inside its own paint (CI runs 41 and 43: every strip
-        /// reports no border and a renderer that paints none, yet each group still showed a light box; the capture was identical after the
-        /// renderer was replaced). After the base paint, the outer 1 px edge is filled with the strip's background.
+        /// A ToolStrip that paints over Mono's native 1 px light frame around ToolStrip controls.
         /// </summary>
         internal sealed class BorderlessStrip : ToolStrip
         {
@@ -329,8 +457,6 @@ namespace ArisenStudio.Shell
                     g.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
                 }
 
-                // CI run 48: single pixels were left at the bottom-right corner of each strip (about 2 px in from the edge). The
-                // corner is filled as a 2x2 block at the bottom, both sides, so no pixel of the frame is left.
                 using (SolidBrush brush = new SolidBrush(back))
                 {
                     int bottom = r.Bottom - 2;
@@ -344,10 +470,35 @@ namespace ArisenStudio.Shell
         {
             protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
             {
+                if (e != null && e.ToolStrip is ToolStripDropDown && e.Graphics != null)
+                {
+                    Rectangle r = e.AffectedBounds;
+                    if (r.Width > 1 && r.Height > 1)
+                    {
+                        using (Pen pen = new Pen(OldDarkSkin.BorderStrong))
+                        {
+                            e.Graphics.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
+                        }
+                    }
+                }
             }
 
             protected override void OnRenderItemBackground(ToolStripItemRenderEventArgs e)
             {
+                if (e == null || e.Item == null || e.Graphics == null)
+                {
+                    return;
+                }
+
+                if (e.ToolStrip is ToolStripDropDown)
+                {
+                    if (e.Item.Selected && e.Item.Enabled)
+                    {
+                        Rectangle r = new Rectangle(4, 1, Math.Max(1, e.Item.Width - 8), Math.Max(1, e.Item.Height - 2));
+                        SkinShapes.Fill(e.Graphics, r, 4, OldDarkSkin.Hover);
+                    }
+                    return;
+                }
             }
 
             protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
@@ -356,7 +507,35 @@ namespace ArisenStudio.Shell
                 {
                     return;
                 }
-                TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, e.TextRectangle, e.TextColor, e.TextFormat);
+
+                Color color = e.TextColor;
+                string tag = e.Item.Tag as string;
+                ToolStripButton button = e.Item as ToolStripButton;
+                bool isPrimary = string.Equals(tag, PrimaryButtonTag, StringComparison.Ordinal);
+                bool isGhost = string.Equals(tag, GhostButtonTag, StringComparison.Ordinal);
+
+                if (!e.Item.Enabled)
+                {
+                    color = OldDarkSkin.Disabled;
+                }
+                else if (isPrimary)
+                {
+                    color = OldDarkSkin.AccentInk;
+                }
+                else if (button != null && button.Checked)
+                {
+                    color = OldDarkSkin.AccentHover;
+                }
+                else if (isGhost)
+                {
+                    color = e.Item.Selected ? OldDarkSkin.Text : OldDarkSkin.TextMuted;
+                }
+                else
+                {
+                    color = OldDarkSkin.Text;
+                }
+
+                TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, e.TextRectangle, color, e.TextFormat);
             }
 
             protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e)
@@ -371,44 +550,110 @@ namespace ArisenStudio.Shell
                 }
                 else
                 {
-                    ControlPaint.DrawImageDisabled(e.Graphics, e.Image, e.ImageRectangle.X, e.ImageRectangle.Y, e.Item.BackColor);
+                    using (var attrs = new System.Drawing.Imaging.ImageAttributes())
+                    {
+                        var matrix = new System.Drawing.Imaging.ColorMatrix { Matrix33 = 0.42f };
+                        attrs.SetColorMatrix(matrix);
+                        e.Graphics.DrawImage(e.Image, e.ImageRectangle, 0, 0, e.Image.Width, e.Image.Height, GraphicsUnit.Pixel, attrs);
+                    }
                 }
             }
 
-            // Fills the strip (and its item margins) with the strip's own BackColor. The stock renderer paints its light
-            // gradient there, which showed as the cream block at the left of the status bar (CI run 16).
             protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
             {
-                using (SolidBrush brush = new SolidBrush(e.ToolStrip.BackColor))
+                Color back = e.ToolStrip is ToolStripDropDown ? OldDarkSkin.Panel : e.ToolStrip.BackColor;
+                using (SolidBrush brush = new SolidBrush(back))
                 {
                     e.Graphics.FillRectangle(brush, e.AffectedBounds);
                 }
             }
 
-            protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e)
+            protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
             {
-                ToolStripButton button = e.Item as ToolStripButton;
-                bool active = e.Item.Selected || e.Item.Pressed || (button != null && button.Checked);
-                if (!active)
+                if (e == null || e.Graphics == null || e.Item == null)
                 {
                     return;
                 }
 
-                using (SolidBrush brush = new SolidBrush(e.Item.Pressed ? OldDarkSkin.Selection : OldDarkSkin.Hover))
+                using (Pen pen = new Pen(OldDarkSkin.Border))
                 {
-                    e.Graphics.FillRectangle(brush, new Rectangle(Point.Empty, e.Item.Size));
+                    if (e.Vertical)
+                    {
+                        int x = e.Item.Width / 2;
+                        e.Graphics.DrawLine(pen, x, 5, x, Math.Max(5, e.Item.Height - 6));
+                    }
+                    else
+                    {
+                        int y = e.Item.Height / 2;
+                        e.Graphics.DrawLine(pen, 8, y, Math.Max(8, e.Item.Width - 8), y);
+                    }
+                }
+            }
+
+            protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
+            {
+                if (e == null)
+                {
+                    return;
+                }
+                e.ArrowColor = e.Item != null && e.Item.Enabled ? OldDarkSkin.TextMuted : OldDarkSkin.Disabled;
+                base.OnRenderArrow(e);
+            }
+
+            protected override void OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs e)
+            {
+                RenderPillBackground(e);
+            }
+
+            protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e)
+            {
+                RenderPillBackground(e);
+            }
+
+            private static void RenderPillBackground(ToolStripItemRenderEventArgs e)
+            {
+                if (e == null || e.Item == null || e.Graphics == null)
+                {
+                    return;
+                }
+
+                Rectangle bounds = new Rectangle(1, 2, Math.Max(1, e.Item.Width - 2), Math.Max(1, e.Item.Height - 4));
+                string tag = e.Item.Tag as string;
+                bool isPrimary = string.Equals(tag, PrimaryButtonTag, StringComparison.Ordinal);
+                ToolStripButton button = e.Item as ToolStripButton;
+                bool isChecked = button != null && button.Checked;
+
+                if (isPrimary && e.Item.Enabled)
+                {
+                    Color fill = e.Item.Pressed ? OldDarkSkin.AccentPressed : (e.Item.Selected ? OldDarkSkin.AccentHover : OldDarkSkin.Accent);
+                    SkinShapes.Fill(e.Graphics, bounds, 5, fill);
+                    return;
+                }
+
+                if (isChecked && e.Item.Enabled)
+                {
+                    SkinShapes.Fill(e.Graphics, bounds, 5, OldDarkSkin.AccentTint);
+                    SkinShapes.Outline(e.Graphics, bounds, 5, OldDarkSkin.Accent);
+                    return;
+                }
+
+                if ((e.Item.Selected || e.Item.Pressed) && e.Item.Enabled)
+                {
+                    Color fill = e.Item.Pressed ? OldDarkSkin.Selection : OldDarkSkin.SurfaceRaised;
+                    SkinShapes.Fill(e.Graphics, bounds, 5, fill);
+                    SkinShapes.Outline(e.Graphics, bounds, 5, OldDarkSkin.BorderStrong);
                 }
             }
         }
 
         protected override void Dispose(bool disposing)
         {
-            // The base disposes the child controls first; they use _boldFont, so the font goes last.
             base.Dispose(disposing);
 
             if (disposing)
             {
                 _boldFont.Dispose();
+                _brandFont.Dispose();
             }
         }
     }

@@ -21,7 +21,7 @@ namespace ArisenStudio.Shell
         {
             _owner = owner;
             Dock = DockStyle.Fill;
-            BackColor = Color.FromArgb(28, 28, 28);
+            BackColor = ArisenStudio.Controls.OldDarkSkin.Window;
             Cursor = Cursors.WaitCursor;
             _timer = new Timer { Interval = 60 };
             _timer.Tick += (s, e) => { _step = (_step + 6) % 400; Invalidate(); };
@@ -64,8 +64,8 @@ namespace ArisenStudio.Shell
             int width = Math.Max(1, ClientSize.Width / 4);
             int y = ClientSize.Height / 2;
             int x = (_step * ClientSize.Width / 400) - width / 2;
-            using (Pen track = new Pen(Color.FromArgb(60, 60, 60), 3))
-            using (Pen bar = new Pen(Color.FromArgb(0, 120, 215), 3))
+            using (Pen track = new Pen(ArisenStudio.Controls.OldDarkSkin.BorderStrong, 3))
+            using (Pen bar = new Pen(ArisenStudio.Controls.OldDarkSkin.Accent, 3))
             {
                 e.Graphics.DrawLine(track, ClientSize.Width / 8, y, ClientSize.Width * 7 / 8, y);
                 e.Graphics.DrawLine(bar, x, y, x + width, y);

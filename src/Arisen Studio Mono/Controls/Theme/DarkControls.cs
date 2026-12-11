@@ -11,12 +11,11 @@ namespace ArisenStudio.Controls
     /// </summary>
     public static class DarkControlPalette
     {
-        /// <summary>The box size of a check or radio, in pixels. Chosen to match the Windows boxes (about 13 px at 96 dpi).</summary>
-        public const int BoxSize = 13;
+        /// <summary>The box size of a check or radio, in pixels.</summary>
+        public const int BoxSize = 14;
 
-        /// <summary>The accent of the checks, the radio dot and the progress fill: the same blue as the tab underline and the tile
-        /// colour (MainWindow.Designer.cs:3158, TileItemFavoriteMods 0,120,215).</summary>
-        public static readonly Color Accent = Color.FromArgb(0, 120, 215);
+        /// <summary>Signal Vermilion accent for checks, radio dots, and progress bars (#ff5a26).</summary>
+        public static readonly Color Accent = OldDarkSkin.Accent;
 
         public static Color BoxBack(bool enabled)
         {
@@ -49,8 +48,8 @@ namespace ArisenStudio.Controls
             return enabled ? OldDarkSkin.Text : OldDarkSkin.Disabled;
         }
 
-        /// <summary>The 1 px frame of a group box: #505050 (the owner's frame colour for the File Manager groups, CI run 23).</summary>
-        public static readonly Color FrameColour = Color.FromArgb(80, 80, 80);
+        /// <summary>The 1 px machined frame of a group box (#26292e).</summary>
+        public static readonly Color FrameColour = OldDarkSkin.Border;
 
         public static Color GroupBack()
         {
@@ -113,37 +112,44 @@ namespace ArisenStudio.Controls
             g.Clear(DarkControlPalette.PaintBack(Parent == null ? Color.Empty : Parent.BackColor, BackColor));
 
             Rectangle box = DarkControlPalette.BoxRectangle(ClientSize.Height);
-            using (SolidBrush back = new SolidBrush(DarkControlPalette.BoxBack(Enabled)))
-            {
-                g.FillRectangle(back, box);
-            }
-
-            using (Pen border = new Pen(DarkControlPalette.BoxBorder(Enabled)))
-            {
-                g.DrawRectangle(border, box.X, box.Y, box.Width - 1, box.Height - 1);
-            }
+            bool filled = CheckState != CheckState.Unchecked;
+            Color fill = filled ? DarkControlPalette.Mark(Enabled) : DarkControlPalette.BoxBack(Enabled);
+            Color outline = filled ? DarkControlPalette.Mark(Enabled) : OldDarkSkin.BorderStrong;
+            SkinShapes.Fill(g, box, 3, fill);
+            SkinShapes.Outline(g, box, 3, outline);
 
             if (CheckState == CheckState.Checked)
             {
-                using (Pen mark = new Pen(DarkControlPalette.Mark(Enabled), 2F))
+                Color checkInk = Enabled ? OldDarkSkin.AccentInk : OldDarkSkin.Panel;
+                var prev = g.SmoothingMode;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                try
                 {
-                    g.DrawLines(mark, new Point[]
+                    using (Pen mark = new Pen(checkInk, 2F))
                     {
-                        new Point(box.X + 3, box.Y + 7),
-                        new Point(box.X + 6, box.Y + 10),
-                        new Point(box.X + 10, box.Y + 4)
-                    });
+                        g.DrawLines(mark, new Point[]
+                        {
+                            new Point(box.X + 3, box.Y + 7),
+                            new Point(box.X + 6, box.Y + 10),
+                            new Point(box.X + 11, box.Y + 4)
+                        });
+                    }
+                }
+                finally
+                {
+                    g.SmoothingMode = prev;
                 }
             }
             else if (CheckState == CheckState.Indeterminate)
             {
-                using (SolidBrush mark = new SolidBrush(DarkControlPalette.Mark(Enabled)))
+                Color checkInk = Enabled ? OldDarkSkin.AccentInk : OldDarkSkin.Panel;
+                using (SolidBrush mark = new SolidBrush(checkInk))
                 {
-                    g.FillRectangle(mark, box.X + 3, box.Y + 3, box.Width - 6, box.Height - 6);
+                    g.FillRectangle(mark, box.X + 3, box.Y + box.Height / 2 - 1, box.Width - 6, 2);
                 }
             }
 
-            Rectangle text = new Rectangle(box.Right + 6, 0, Math.Max(0, ClientSize.Width - box.Right - 6), ClientSize.Height);
+            Rectangle text = new Rectangle(box.Right + 8, 0, Math.Max(0, ClientSize.Width - box.Right - 8), ClientSize.Height);
             TextRenderer.DrawText(g, Text, Font, text, DarkControlPalette.Caption(Enabled),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
@@ -169,25 +175,34 @@ namespace ArisenStudio.Controls
             g.Clear(DarkControlPalette.PaintBack(Parent == null ? Color.Empty : Parent.BackColor, BackColor));
 
             Rectangle box = DarkControlPalette.BoxRectangle(ClientSize.Height);
-            using (SolidBrush back = new SolidBrush(DarkControlPalette.BoxBack(Enabled)))
+            var prev = g.SmoothingMode;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            try
             {
-                g.FillEllipse(back, box);
-            }
-
-            using (Pen border = new Pen(DarkControlPalette.BoxBorder(Enabled)))
-            {
-                g.DrawEllipse(border, box.X, box.Y, box.Width - 1, box.Height - 1);
-            }
-
-            if (Checked)
-            {
-                using (SolidBrush dot = new SolidBrush(DarkControlPalette.Mark(Enabled)))
+                using (SolidBrush back = new SolidBrush(DarkControlPalette.BoxBack(Enabled)))
                 {
-                    g.FillEllipse(dot, box.X + 3, box.Y + 3, box.Width - 6, box.Height - 6);
+                    g.FillEllipse(back, box);
+                }
+
+                using (Pen border = new Pen(Checked ? DarkControlPalette.Mark(Enabled) : OldDarkSkin.BorderStrong))
+                {
+                    g.DrawEllipse(border, box.X, box.Y, box.Width - 1, box.Height - 1);
+                }
+
+                if (Checked)
+                {
+                    using (SolidBrush dot = new SolidBrush(DarkControlPalette.Mark(Enabled)))
+                    {
+                        g.FillEllipse(dot, box.X + 3, box.Y + 3, box.Width - 6, box.Height - 6);
+                    }
                 }
             }
+            finally
+            {
+                g.SmoothingMode = prev;
+            }
 
-            Rectangle text = new Rectangle(box.Right + 6, 0, Math.Max(0, ClientSize.Width - box.Right - 6), ClientSize.Height);
+            Rectangle text = new Rectangle(box.Right + 8, 0, Math.Max(0, ClientSize.Width - box.Right - 8), ClientSize.Height);
             TextRenderer.DrawText(g, Text, Font, text, DarkControlPalette.Caption(Enabled),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
@@ -214,14 +229,16 @@ namespace ArisenStudio.Controls
 
             Size captionSize = TextRenderer.MeasureText(Text, Font);
             int top = captionSize.Height / 2;
-            Rectangle frame = new Rectangle(0, top, Math.Max(1, ClientSize.Width - 1), Math.Max(1, ClientSize.Height - top - 1));
-            using (Pen border = new Pen(DarkControlPalette.FrameColour))
-            {
-                g.DrawRectangle(border, frame);
-            }
+            Rectangle frame = new Rectangle(0, top, Math.Max(1, ClientSize.Width), Math.Max(1, ClientSize.Height - top));
+            SkinShapes.Outline(g, frame, 6, DarkControlPalette.FrameColour);
 
-            Rectangle caption = new Rectangle(8, 0, Math.Max(0, ClientSize.Width - 16), captionSize.Height);
-            TextRenderer.DrawText(g, Text, Font, caption, DarkControlPalette.Caption(Enabled),
+            int textW = Math.Min(captionSize.Width + 8, Math.Max(0, ClientSize.Width - 20));
+            using (SolidBrush mask = new SolidBrush(BackColor))
+            {
+                g.FillRectangle(mask, 10, 0, textW, captionSize.Height);
+            }
+            Rectangle caption = new Rectangle(14, 0, Math.Max(0, ClientSize.Width - 24), captionSize.Height);
+            TextRenderer.DrawText(g, Text, Font, caption, Enabled ? OldDarkSkin.TextMuted : OldDarkSkin.Disabled,
                 TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
     }
@@ -241,26 +258,16 @@ namespace ArisenStudio.Controls
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            Rectangle area = new Rectangle(0, 0, Math.Max(0, ClientSize.Width - 1), Math.Max(0, ClientSize.Height - 1));
+            Rectangle area = new Rectangle(0, 0, Math.Max(0, ClientSize.Width), Math.Max(0, ClientSize.Height));
+            SkinShapes.Fill(g, area, 4, DarkControlPalette.ProgressTrack());
 
-            using (SolidBrush track = new SolidBrush(DarkControlPalette.ProgressTrack()))
-            {
-                g.FillRectangle(track, area);
-            }
-
-            int width = DarkControlPalette.ProgressWidth(area.Width, Minimum, Maximum, Value);
+            int width = DarkControlPalette.ProgressWidth(Math.Max(0, area.Width - 2), Minimum, Maximum, Value);
             if (width > 0)
             {
-                using (SolidBrush fill = new SolidBrush(DarkControlPalette.ProgressFill(Enabled)))
-                {
-                    g.FillRectangle(fill, 0, 0, width, area.Height);
-                }
+                SkinShapes.Fill(g, new Rectangle(1, 1, width, Math.Max(1, area.Height - 2)), 3, DarkControlPalette.ProgressFill(Enabled));
             }
 
-            using (Pen border = new Pen(OldDarkSkin.Border))
-            {
-                g.DrawRectangle(border, area);
-            }
+            SkinShapes.Outline(g, area, 4, OldDarkSkin.Border);
         }
     }
 }

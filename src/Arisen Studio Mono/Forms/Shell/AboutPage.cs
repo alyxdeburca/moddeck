@@ -85,33 +85,36 @@ namespace ArisenStudio.Shell
 
         public AboutPage()
         {
-            // Old page font: Segoe UI 9pt (the form's default, MainWindow.Designer.cs PageAbout). Segoe UI is not installed on Linux;
-            // WinForms then uses its fallback family at the same size.
-            Font = AppFonts.Create(9F, FontStyle.Regular);
+            Font = AppFonts.Create(9.25F, FontStyle.Regular);
             AutoScroll = true;
             BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(this);
 
             _logo = new PictureBox
             {
                 Name = "ImageLogo",
-                Location = new Point(LeftMargin, 21),
-                Size = new Size(72, 72),
-                SizeMode = PictureBoxSizeMode.StretchImage,
-                Image = LogoBitmap(72),
+                Location = new Point(LeftMargin, 24),
+                Size = new Size(64, 64),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Image = RibbonIcons.LoadBrandMark(64) ?? LogoBitmap(64),
+                BackColor = OldDarkSkin.Window,
                 Cursor = Cursors.Hand
             };
+            OldDarkSkin.MarkCustomColours(_logo);
             _logo.Click += (s, e) => ShowEasterEgg();
 
-            _title = new Label
+            _title = new BoldLabel
             {
                 Name = "LabelAboutTitle",
                 Text = "ModDeck",
                 AutoSize = true,
-                Location = new Point(LeftMargin, 99),
-                // Old: Segoe UI Semibold 19pt bold (MainWindow.Designer.cs:10684-10710).
-                Font = AppFonts.Create(19F, FontStyle.Bold),
+                Location = new Point(LeftMargin + 80, 26),
+                Font = AppFonts.Bold(new Font(AppFonts.Family, 20F, FontStyle.Regular, GraphicsUnit.Point)),
+                ForeColor = OldDarkSkin.Text,
+                BackColor = Color.Transparent,
                 Cursor = Cursors.Hand
             };
+            OldDarkSkin.MarkCustomColours(_title);
             _title.Click += (s, e) => ShowEasterEgg();
 
             _version = new Label
@@ -119,22 +122,38 @@ namespace ArisenStudio.Shell
                 Name = "LabelAboutVersion",
                 Text = UpdateExtensions.CurrentVersionName,
                 AutoSize = true,
-                Location = new Point(LeftMargin, 140),
-                // Old: Segoe UI Semibold 11pt bold (Designer :10597, :10599).
-                Font = AppFonts.Create(11F, FontStyle.Bold)
+                Location = new Point(LeftMargin + 82, 64),
+                Font = AppFonts.Mono(9.5F),
+                ForeColor = OldDarkSkin.AccentHover,
+                BackColor = Color.Transparent
             };
+            OldDarkSkin.MarkCustomColours(_version);
 
             Label subtitle = new Label
             {
                 Name = "LabelAboutSubTitle",
-                Text = "Independent Linux/Mono port (not affiliated with Arisen Studio)",
+                Text = "Independent Linux/Mono console mod manager (not affiliated with Arisen Studio)",
                 AutoSize = true,
-                Location = new Point(LeftMargin, 177),
-                // Old: Segoe UI Semibold 10.25pt bold (Designer :10685, :10696).
-                Font = AppFonts.Create(10.25F, FontStyle.Bold)
+                Location = new Point(LeftMargin, 108),
+                Font = AppFonts.Create(10F, FontStyle.Regular),
+                ForeColor = OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent
             };
+            OldDarkSkin.MarkCustomColours(subtitle);
 
-            LinkLabel license = new LinkLabel { Name = "LabelAboutLicense", Text = "Upstream code under GNU AGPL-3.0 (LICENSE-UPSTREAM.md)", AutoSize = true, Location = new Point(LeftMargin, 199) };
+            LinkLabel license = new LinkLabel
+            {
+                Name = "LabelAboutLicense",
+                Text = "Upstream code under GNU AGPL-3.0 (LICENSE-UPSTREAM.md)",
+                AutoSize = true,
+                Location = new Point(LeftMargin, 134),
+                ForeColor = OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent,
+                LinkColor = OldDarkSkin.Link,
+                ActiveLinkColor = OldDarkSkin.Accent,
+                VisitedLinkColor = OldDarkSkin.Link
+            };
+            OldDarkSkin.MarkCustomColours(license);
             license.LinkArea = new LinkArea("Upstream code under ".Length, "GNU AGPL-3.0".Length);
             license.LinkClicked += (s, e) => Open(LicenseUrl);
 
@@ -146,33 +165,37 @@ namespace ArisenStudio.Shell
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 WrapContents = false,
                 FlowDirection = FlowDirection.LeftToRight,
+                BackColor = OldDarkSkin.Window,
                 Margin = Padding.Empty
             };
+            OldDarkSkin.MarkCustomColours(_social);
             AddSocial(_social, "ImageSocialGitHub", "ModDeck GitHub", ModDeckRepoUrl);
             AddSocial(_social, "ImageSocialWebsite", "Upstream Project", Urls.GitHubRepo);
 
-            // Old: Donate at the top right, Segoe UI 9pt bold, 106x31 (Designer :10575, :10577-10579 and the top-right anchor).
-            _donate = new Button
+            _donate = new DarkButton
             {
                 Name = "ButtonDonate",
                 Text = "Donate",
-                Size = new Size(DonateWidth, DonateHeight),
-                Font = AppFonts.Create(9F, FontStyle.Bold),
+                IsPrimary = true,
+                Radius = 6,
+                Size = new Size(DonateWidth, 34),
+                Font = AppFonts.Bold(Font),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
             _donate.Click += (s, e) => Open(Urls.DonatePatreon);
 
-            Label creditsHeader = new Label
+            Label creditsHeader = new BoldLabel
             {
                 Name = "LabelHeaderAboutCredits",
-                Text = "Credits",
+                Text = "CREDITS & ATTRIBUTION",
                 AutoSize = true,
-                Location = new Point(LeftMargin, 240),
-                // Old: Segoe UI Semibold 10.25pt bold (Designer :10581, :10587).
-                Font = AppFonts.Create(10.25F, FontStyle.Bold)
+                Location = new Point(LeftMargin, 178),
+                Font = AppFonts.Bold(new Font(AppFonts.Family, 8.5F, FontStyle.Regular, GraphicsUnit.Point)),
+                ForeColor = OldDarkSkin.TextSubtle,
+                BackColor = Color.Transparent
             };
+            OldDarkSkin.MarkCustomColours(creditsHeader);
 
-            // Old PanelCredits: (22,277) 1381x352, scrollable (Designer :10718-10720). The entries are 9.75pt (Designer :10740, :10768, :10796).
             _creditsFlow = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -180,8 +203,10 @@ namespace ArisenStudio.Shell
                 WrapContents = false,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = new Padding(0, 0, 0, 0)
+                BackColor = OldDarkSkin.Panel,
+                Padding = new Padding(16, 10, 16, 16)
             };
+            OldDarkSkin.MarkCustomColours(_creditsFlow);
             AddCredits(_creditsFlow, "Third-Party Libraries", Libraries);
             AddCredits(_creditsFlow, "Contributors", Contributors);
             AddCredits(_creditsFlow, "Translators", Translators);
@@ -189,11 +214,18 @@ namespace ArisenStudio.Shell
             _credits = new Panel
             {
                 Name = "PanelCredits",
-                Location = new Point(LeftMargin, 277),
-                Size = new Size(1381, 352),
+                Location = new Point(LeftMargin, 204),
+                Size = new Size(1381, 420),
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                BackColor = OldDarkSkin.Panel,
                 AutoScroll = true,
-                Font = AppFonts.Create(9.75F, FontStyle.Regular)
+                Padding = new Padding(1),
+                Font = AppFonts.Create(9.5F, FontStyle.Regular)
+            };
+            OldDarkSkin.MarkCustomColours(_credits);
+            _credits.Paint += (s, e) =>
+            {
+                SkinShapes.Outline(e.Graphics, _credits.ClientRectangle, 0, OldDarkSkin.Border);
             };
             _credits.Controls.Add(_creditsFlow);
 

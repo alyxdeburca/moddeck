@@ -16,6 +16,11 @@ on:
       - ".github/workflows/build-rust.yml"
   workflow_dispatch:
 
+# Cancel superseded runs on the same branch so each push isn't queued behind stale ones.
+concurrency:
+  group: build-rust-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     name: Rust (${{ matrix.os }})

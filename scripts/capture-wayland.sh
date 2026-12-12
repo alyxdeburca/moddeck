@@ -32,10 +32,39 @@ measure() {
         || echo 0
 }
 
+measure_vermilion() {
+    # Fraction of pixels near Signal Vermilion #ff5a26 (CTA + top rail).
+    # A real spike frame is ~1.2%; anything else (desktop, browser) is far below.
+    magick "$OUT" -fuzz 8% -fill white -opaque "#ff5a26" -fill black +opaque white \
+        -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null \
+        || convert "$OUT" -fuzz 8% -fill white -opaque "#ff5a26" -fill black +opaque white \
+            -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null \
+        || echo 0
+}
+
+valid() {
+    awk -v m="$(measure)" -v v="$(measure_vermilion)" \
+        'BEGIN { exit (m + 0 > 0.02 && v + 0 > 0.006) ? 0 : 1 }'
+}
+
 capture_once() {
     sleep 4
-    local geo
-    geo="$(hyprctl -j clients 2>/dev/null | python3 -c '
+    local json addr geo
+    json="$(hyprctl -j clients 2>/dev/null || true)"
+    addr="$(printf '%s' "$json" | python3 -c '
+import json, sys
+try:
+    for c in json.load(sys.stdin):
+        if "spike" in c.get("title", ""):
+            print(c["address"]); break
+except Exception:
+    pass' || true)"
+    # Raise the spike window so nothing overlaps it in the capture.
+    if [[ -n "$addr" ]]; then
+        hyprctl dispatch focuswindow "address:$addr" >/dev/null 2>&1 || true
+        sleep 0.4
+    fi
+    geo="$(printf '%s' "$json" | python3 -c '
 import json, sys
 try:
     for c in json.load(sys.stdin):
@@ -52,17 +81,17 @@ except Exception:
 }
 
 capture_once || exit 1
-if awk -v m="$(measure)" 'BEGIN { exit (m + 0 > 0.02) ? 0 : 1 }'; then
-    echo "CAPTURE-OK: $OUT ($(stat -c%s "$OUT") bytes, mean=$(measure))"
+if valid; then
+    echo "CAPTURE-OK: $OUT ($(stat -c%s "$OUT") bytes, vermilion=$(measure_vermilion))"
     exit 0
 fi
 
 # One retry in case the window mapped late.
 capture_once || exit 1
-if awk -v m="$(measure)" 'BEGIN { exit (m + 0 > 0.02) ? 0 : 1 }'; then
-    echo "CAPTURE-OK (retry): $OUT ($(stat -c%s "$OUT") bytes)"
+if valid; then
+    echo "CAPTURE-OK (retry): $OUT ($(stat -c%s "$OUT") bytes, vermilion=$(measure_vermilion))"
     exit 0
 fi
 
-echo "CAPTURE-BLACK: window did not render (mean brightness <= 0.02)"
+echo "CAPTURE-INVALID: frame does not look like the spike window (vermilion fraction too low)"
 exit 1

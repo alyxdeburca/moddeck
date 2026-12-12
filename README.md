@@ -4,11 +4,11 @@
 
 # ModDeck
 
-> **Independent Community Project (Not Affiliated with Arisen Studio)**
->
-> **ModDeck** is an independent, unofficial Linux and Mono port. It is **not** affiliated with, endorsed by, or maintained by the official Arisen Studio project or its authors. Open ModDeck bug reports and support questions on [`alyxdeburca/moddeck`](https://github.com/alyxdeburca/moddeck/issues) rather than official Arisen Studio channels.
+**ModDeck** is a native Linux and Mono desktop mod manager and console utility suite for **PlayStation 3** and **Xbox 360**, **based on [Arisen Studio](https://github.com/ohhsodead/arisen-studio)** and powered by the Arisen Studio mod database.
 
-**ModDeck** is a native Linux and Mono desktop mod manager and console utility suite for **PlayStation 3** and **Xbox 360**.
+> **Based on Arisen Studio — Independent Community Port**
+>
+> **ModDeck** is an independent, unofficial Linux and Mono port based on [`ohhsodead/arisen-studio`](https://github.com/ohhsodead/arisen-studio). It is **not** affiliated with, endorsed by, or maintained by the official Arisen Studio project or its authors. Open ModDeck bug reports and support questions on [`alyxdeburca/moddeck`](https://github.com/alyxdeburca/moddeck/issues) rather than official Arisen Studio channels.
 
 ## What it does
 

@@ -57,6 +57,7 @@ namespace ArisenStudio.Forms.Dashboard
 
         private readonly DarkScrollPanel statsScroll = new DarkScrollPanel();
         private readonly FlowLayoutPanel statsHost = new FlowLayoutPanel();
+        private readonly Label labelStatsSource = new Label();
         private readonly Label labelStatsSummary = new Label();
         private readonly DarkScrollPanel changeLogHost = new DarkScrollPanel();
 
@@ -124,10 +125,20 @@ namespace ArisenStudio.Forms.Dashboard
             statsScroll.Content.Controls.Add(statsHost);
             statsHost.SizeChanged += delegate { statsScroll.RefreshLayout(); };
 
+            labelStatsSource.AutoSize = true;
+            labelStatsSource.UseMnemonic = false;
+            labelStatsSource.Dock = DockStyle.Fill;
+            labelStatsSource.Margin = new Padding(0, 0, 0, 6);
+            labelStatsSource.Font = Font;
+            labelStatsSource.ForeColor = OldDarkSkin.TextSubtle;
+            labelStatsSource.BackColor = CardBack;
+            labelStatsSource.Text = "Source: Arisen Studio Database (db.arisen.studio)";
+            OldDarkSkin.MarkCustomColours(labelStatsSource);
+
             labelStatsSummary.AutoSize = true;
             labelStatsSummary.UseMnemonic = false;
             labelStatsSummary.Dock = DockStyle.Fill;
-            labelStatsSummary.Margin = new Padding(0, 0, 0, 8);
+            labelStatsSummary.Margin = new Padding(0, 0, 0, 6);
             labelStatsSummary.Font = headerFont;
             labelStatsSummary.ForeColor = OldDarkSkin.AccentHover;
             labelStatsSummary.BackColor = CardBack;
@@ -135,12 +146,14 @@ namespace ArisenStudio.Forms.Dashboard
 
             TableLayoutPanel statsBody = new TableLayoutPanel();
             statsBody.ColumnCount = 1;
-            statsBody.RowCount = 2;
+            statsBody.RowCount = 3;
             statsBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             statsBody.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            statsBody.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             statsBody.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            statsBody.Controls.Add(labelStatsSummary, 0, 0);
-            statsBody.Controls.Add(statsScroll, 0, 1);
+            statsBody.Controls.Add(labelStatsSource, 0, 0);
+            statsBody.Controls.Add(labelStatsSummary, 0, 1);
+            statsBody.Controls.Add(statsScroll, 0, 2);
 
             // Change log card (ModDeck releases only).
             ConfigureHeader(headerChangeLog);
@@ -425,7 +438,7 @@ namespace ArisenStudio.Forms.Dashboard
             statsHost.ResumeLayout(true);
             statsScroll.RefreshLayout();
 
-            string summary = string.Format(Localize("STATS_DOWNLOADS", "{0} Downloads"), stats.TotalDownloads.ToString("N0"));
+            string summary = string.Format(Localize("STATS_DOWNLOADS", "{0} Downloads"), stats.TotalDownloads.ToString("N0")) + " (Arisen Studio)";
             if (stats.LastUpdated.HasValue)
             {
                 summary += Environment.NewLine + Localize("LAST_UPDATED", "Last Updated") + ": " + stats.LastUpdated.Value.ToLocalTime().ToShortDateString();
@@ -576,7 +589,7 @@ namespace ArisenStudio.Forms.Dashboard
         {
             headerFavoriteGames.Text = GamesHeaderText();
             headerFavoriteMods.Text = Localize("OUR_FAVORITE_MODS", "Our Favorite Mods");
-            headerStatistics.Text = Localize("STATISTICS", "Statistics");
+            headerStatistics.Text = "Arisen Studio " + Localize("STATISTICS", "Statistics");
             headerChangeLog.Text = Localize("CHANGE_LOG", "Change Log");
             buttonPrevious.Text = Localize("LABEL_PREVIOUS", "Previous");
             buttonNext.Text = Localize("LABEL_NEXT", "Next");

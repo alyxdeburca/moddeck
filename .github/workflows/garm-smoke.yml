@@ -1,0 +1,13 @@
+name: garm-smoke
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: moddeck-x64
+    timeout-minutes: 10
+    steps:
+      - run: |
+          hostname
+          docker --version
+          echo "hello from the on-demand runner"

@@ -71,11 +71,15 @@ jobs:
           else
             export WGPU_BACKEND=gl
           fi
-          xvfb-run -a -s "-screen 0 1280x800x24" \
+          # Everything (app + capture) must run inside the same Xvfb session.
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -ec '
             target/release/moddeck --exit-after-ms 3000 &
-          sleep 4
-          import -window root captures/moddeck-spike.png || true
-          pkill -f "target/release/moddeck" || true
+            APP=$!
+            sleep 4
+            import -window root captures/moddeck-spike.png
+            pkill -P $APP 2>/dev/null || kill $APP 2>/dev/null || true
+            test -s captures/moddeck-spike.png
+          '
           test -s captures/moddeck-spike.png
           echo "Spike capture OK: $(stat -c%s captures/moddeck-spike.png) bytes"
 

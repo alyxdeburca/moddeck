@@ -1,0 +1,492 @@
+//! Database DTOs (Rust port of the C# model classes).
+//!
+//! Sources: `src/ModDeck Mono/Models/Database/*.cs`,
+//! `src/Arisen Studio/Models/Database/*.cs`, `src/Arisen Studio/Database/*.cs`,
+//! `src/Arisen Studio/Models/Dashboard/*.cs`.
+//!
+//! The db.arisen.studio JSON uses the C# property names verbatim (PascalCase,
+//! Newtonsoft default), so every type renames its fields accordingly. Defaults
+//! mirror the C# property initializers (e.g. `FirmwareType = "n/a"`), and
+//! unknown properties are ignored the way Newtonsoft ignores them.
+
+use serde::{Deserialize, Serialize};
+
+/// Library category type (port of `ArisenStudio.CategoryType` in Enums.cs).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CategoryType {
+    Game,
+    Homebrew,
+    Resource,
+    Package,
+}
+
+impl CategoryType {
+    /// Port of `CategoryItem.CategoryType`'s switch — unknown stays Game.
+    pub fn from_type_str(type_str: &str) -> Self {
+        match type_str {
+            "game" => CategoryType::Game,
+            "homebrew" => CategoryType::Homebrew,
+            "resource" => CategoryType::Resource,
+            "package" => CategoryType::Package,
+            _ => CategoryType::Game,
+        }
+    }
+}
+
+/// Port of `CategoryItem`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct CategoryItem {
+    pub id: String,
+    pub title: String,
+    #[serde(rename = "Type")]
+    pub kind: String,
+    #[serde(default)]
+    pub regions: Vec<String>,
+}
+
+impl CategoryItem {
+    pub fn category_type(&self) -> CategoryType {
+        CategoryType::from_type_str(&self.kind)
+    }
+}
+
+/// Port of `DownloadFiles` (per-download entry inside mods/saves/homebrew).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct DownloadFiles {
+    pub name: String,
+    /// C# default-populates "n/a" when the JSON omits it.
+    #[serde(default = "default_na")]
+    pub region: String,
+    #[serde(default)]
+    pub version: Option<String>,
+    #[serde(default)]
+    pub last_updated: Option<String>,
+    pub url: String,
+    #[serde(default)]
+    pub install_paths: Vec<String>,
+}
+
+fn default_na() -> String {
+    "n/a".to_string()
+}
+
+impl DownloadFiles {
+    /// Any files installed to a game folder? (`{REGION}` placeholder.)
+    pub fn requires_game_region(&self) -> bool {
+        self.install_paths.iter().any(|p| p.contains("{REGION}"))
+    }
+    /// Any files installed to a profile user's folder? (`{USERID}`)
+    pub fn requires_user_id(&self) -> bool {
+        self.install_paths.iter().any(|p| p.contains("{USERID}"))
+    }
+    /// Any files installed to a USB device? (`{USBDEV}`)
+    pub fn requires_usb_device(&self) -> bool {
+        self.install_paths.iter().any(|p| p.contains("{USBDEV}"))
+    }
+    /// Any files installed in the `dev_hdd0/game/` folder?
+    pub fn installs_to_game_folder(&self) -> bool {
+        self.install_paths
+            .iter()
+            .any(|p| p.contains("dev_hdd0/game/"))
+    }
+    /// Any files installed at the `dev_rebug` (firmware) folder?
+    pub fn installs_to_rebug_folder(&self) -> bool {
+        self.install_paths
+            .iter()
+            .any(|p| p.starts_with("/dev_rebug/"))
+    }
+}
+
+/// Port of `ModItemData` (PS3/Xbox360 game mods, homebrew, resources).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct ModItemData {
+    #[serde(default)]
+    pub platform: Option<String>,
+    pub id: i64,
+    pub category_id: String,
+    pub name: String,
+    #[serde(default = "default_na")]
+    pub firmware_type: String,
+    #[serde(default = "default_na")]
+    pub region: String,
+    #[serde(default = "default_unknown")]
+    pub created_by: String,
+    #[serde(default)]
+    pub submitted_by: Option<String>,
+    #[serde(default)]
+    pub version: Option<String>,
+    #[serde(default)]
+    pub game_mode: Option<String>,
+    #[serde(default)]
+    pub mod_type: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default, rename = "DownloadFiles")]
+    pub download_files: Vec<DownloadFiles>,
+}
+
+fn default_unknown() -> String {
+    "Unknown".to_string()
+}
+
+/// Port of `GameSaveItemData` (game saves for PS3 and Xbox 360).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct GameSaveItemData {
+    #[serde(default)]
+    pub platform: Option<String>,
+    pub id: i64,
+    pub category_id: String,
+    pub name: String,
+    #[serde(default)]
+    pub region: Option<String>,
+    #[serde(default)]
+    pub last_updated: Option<String>,
+    #[serde(default)]
+    pub created_by: Option<String>,
+    #[serde(default)]
+    pub submitted_by: Option<String>,
+    #[serde(default)]
+    pub version: Option<String>,
+    #[serde(default)]
+    pub game_mode: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default, rename = "DownloadFiles")]
+    pub download_files: Vec<DownloadFiles>,
+}
+
+/// Port of `AppItemFile` (PS4 package file entry).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct AppItemFile {
+    #[serde(default)]
+    pub last_updated: Option<String>,
+    pub name: String,
+    #[serde(default)]
+    pub version: Option<String>,
+    #[serde(default)]
+    pub playable_version: Option<String>,
+    pub install_path: String,
+}
+
+impl AppItemFile {
+    /// Port of `GetFileUrl(titleId)`.
+    pub fn file_url(&self, title_id: &str) -> String {
+        format!(
+            "https://pkg-zone.com/download/ps4/{}/{}",
+            title_id,
+            self.version.clone().unwrap_or_default()
+        )
+    }
+    /// Port of `GetFileName(titleId)`.
+    pub fn file_name(&self, title_id: &str) -> String {
+        format!("{}/{}", title_id, self.version.clone().unwrap_or_default())
+    }
+}
+
+/// Port of `AppItemData` (PS4 homebrew apps).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct AppItemData {
+    #[serde(default)]
+    pub platform: Option<String>,
+    pub id: i64,
+    pub category_id: String,
+    pub name: String,
+    #[serde(default = "default_unknown")]
+    pub created_by: String,
+    #[serde(default)]
+    pub submitted_by: Option<String>,
+    #[serde(default)]
+    pub version: Option<String>,
+    #[serde(default)]
+    pub playable_version: Option<String>,
+    #[serde(default)]
+    pub content_id: Option<String>,
+    #[serde(default)]
+    pub title_id: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default, rename = "DownloadFiles")]
+    pub download_files: Vec<AppItemFile>,
+}
+
+/// Port of `PackageItemData` (PS3 PKG store entries).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct PackageItemData {
+    /// Newtonsoft defaults a missing value-type `Id` to 0 — and most package
+    /// entries omit it entirely (7239 of the first fixture's entries).
+    #[serde(default)]
+    pub id: i64,
+    #[serde(default)]
+    pub category: Option<String>,
+    #[serde(default)]
+    pub title_id: Option<String>,
+    #[serde(default)]
+    pub region: Option<String>,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub url: Option<String>,
+    #[serde(default)]
+    pub rap: Option<String>,
+    #[serde(default)]
+    pub content_id: Option<String>,
+    #[serde(default)]
+    pub modified_date: Option<String>,
+    #[serde(default)]
+    pub download_rap: Option<String>,
+    #[serde(default)]
+    pub size: Option<String>,
+    #[serde(default)]
+    pub sha256: Option<String>,
+}
+
+impl PackageItemData {
+    /// Port of `IsNameMissing`.
+    pub fn is_name_missing(&self) -> bool {
+        self.name.as_deref().unwrap_or_default().is_empty()
+    }
+    /// Port of `IsUrlMissing` (`MISSING` sentinel or empty).
+    pub fn is_url_missing(&self) -> bool {
+        matches!(self.url.as_deref(), None | Some("") | Some("MISSING"))
+    }
+}
+
+/// Port of `TrainerItem` (one trainer file for a game).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct TrainerItem {
+    #[serde(default)]
+    pub last_updated: Option<String>,
+    pub name: String,
+    #[serde(default, rename = "Type")]
+    pub kind: Option<String>,
+    pub url: String,
+    #[serde(default)]
+    pub install_paths: Vec<String>,
+}
+
+impl TrainerItem {
+    /// Port of `TrainerItem.GetType` — Aurora else Xbdm.
+    pub fn trainer_type(&self) -> TrainerType {
+        match self
+            .kind
+            .as_deref()
+            .unwrap_or_default()
+            .to_ascii_lowercase()
+            .as_str()
+        {
+            "aurora" => TrainerType::Aurora,
+            _ => TrainerType::Xbdm,
+        }
+    }
+}
+
+/// Port of `ArisenStudio.TrainerType`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TrainerType {
+    Aurora,
+    Xbdm,
+}
+
+/// Port of `TrainerGameItem` (Xbox 360 trainers, grouped by game).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct TrainerGameItem {
+    pub title_id: String,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default, rename = "Trainers")]
+    pub trainers: Vec<TrainerItem>,
+}
+
+/// Patch entry types for the Xbox 360 game patches database (JSON uses
+/// lowercase snake_case keys — see `GamePatchItemData`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GamePatchItemData {
+    #[serde(rename = "hash")]
+    pub hash: Option<String>,
+    #[serde(rename = "title_id")]
+    pub title_id: Option<String>,
+    #[serde(rename = "title_name")]
+    pub title_name: Option<String>,
+    #[serde(rename = "patch")]
+    pub patch: Option<Vec<PatchEntry>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PatchEntry {
+    #[serde(rename = "author")]
+    pub author: Option<String>,
+    #[serde(rename = "desc", default, skip_serializing_if = "Option::is_none")]
+    pub desc: Option<String>,
+    #[serde(rename = "is_enabled")]
+    pub is_enabled: bool,
+    #[serde(rename = "name")]
+    pub name: Option<String>,
+    #[serde(rename = "be32", default, skip_serializing_if = "Option::is_none")]
+    pub be32: Option<Vec<PatchWrite<u32>>>,
+    #[serde(rename = "be16", default, skip_serializing_if = "Option::is_none")]
+    pub be16: Option<Vec<PatchWrite<u16>>>,
+    #[serde(rename = "be8", default, skip_serializing_if = "Option::is_none")]
+    pub be8: Option<Vec<PatchWrite<u8>>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PatchWrite<T> {
+    #[serde(rename = "address")]
+    pub address: u32,
+    #[serde(rename = "value")]
+    pub value: T,
+}
+
+// ---- Collection wrappers (the root objects of each endpoint JSON) ----
+
+/// Root of `categories.json` (`CategoriesData`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct CategoriesData {
+    #[serde(default)]
+    pub last_updated: Option<String>,
+    #[serde(default, rename = "Categories")]
+    pub categories: Vec<CategoryItem>,
+}
+
+/// Root of the mods endpoints (`ModsData`): game-mods, homebrew, resources.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct ModsData {
+    #[serde(default, rename = "Library")]
+    pub library: Vec<ModItemData>,
+}
+
+/// Root of the PS3 package endpoints (`PackagesData`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct PackagesData {
+    #[serde(default)]
+    pub category: Option<String>,
+    #[serde(default, rename = "Packages")]
+    pub packages: Vec<PackageItemData>,
+}
+
+/// Root of `xbox360/trainers.json` (`TrainersData`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct TrainersData {
+    #[serde(default, rename = "Library")]
+    pub library: Vec<TrainerGameItem>,
+}
+
+/// Root of `game-saves.json` (`GameSavesData`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct GameSavesData {
+    #[serde(default, rename = "GameSaves")]
+    pub game_saves: Vec<GameSaveItemData>,
+}
+
+/// Root of `ps4/homebrew.json` (`AppsData`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct AppsData {
+    #[serde(default, rename = "Library")]
+    pub library: Vec<AppItemData>,
+}
+
+/// Root of `ps3/cheats/games.json` (`GamesDataPS3`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct GamesDataPs3 {
+    #[serde(default, rename = "Games")]
+    pub games: Vec<GameItemDataPs3>,
+}
+
+/// Port of the PS3 `GameItemData` (cheats index entry).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct GameItemDataPs3 {
+    #[serde(rename = "Game")]
+    pub game: String,
+    #[serde(rename = "Region")]
+    pub region: String,
+    #[serde(rename = "Version")]
+    pub version: String,
+    #[serde(rename = "File")]
+    pub file: String,
+}
+
+/// Root of the Xbox 360 game-patches database (`GamePatchesData`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct GamePatchesData {
+    #[serde(default, rename = "GamePatches")]
+    pub game_patches: Vec<GamePatchItemData>,
+}
+
+// ---- Dashboard (favorites + stats) ----
+
+/// Root of `favorite-games.json` (`FavoriteGamesData`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct FavoriteGamesData {
+    #[serde(default, rename = "Favorites")]
+    pub favorites: Vec<FavoriteGame>,
+}
+
+/// Port of `FavoriteGamesData.Favorite`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct FavoriteGame {
+    pub category_id: String,
+    #[serde(default)]
+    pub message: Option<String>,
+    #[serde(default)]
+    pub image_url: Option<String>,
+    #[serde(default)]
+    pub platform: Option<String>,
+}
+
+/// Root of `favorite-mods.json` (`FavoriteModsData`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct FavoriteModsData {
+    #[serde(default, rename = "Favorites")]
+    pub favorites: Vec<FavoriteMod>,
+}
+
+/// Port of `FavoriteModsData.Favorite`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct FavoriteMod {
+    pub category_id: String,
+    #[serde(rename = "ModId")]
+    pub mod_id: i64,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub message: Option<String>,
+    #[serde(default)]
+    pub image_url: Option<String>,
+    #[serde(default)]
+    pub platform: Option<String>,
+}
+
+/// Port of `StatsData` — note the JSON uses camelCase here (upstream stats
+/// file), unlike the PascalCase database files.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StatsData {
+    #[serde(default)]
+    pub total_downloads: i64,
+    #[serde(default)]
+    pub total_mods: i64,
+}

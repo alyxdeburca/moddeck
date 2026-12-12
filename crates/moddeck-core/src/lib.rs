@@ -1,8 +1,13 @@
 //! ModDeck domain core (Rust port — see PLAN.md §8).
 //!
-//! Phase 0 skeleton: the workspace compiles end to end and the crate
-//! identity is pinned. The domain port (models, database client, settings,
-//! io, rules) lands in Phase 1, check-for-check against `Tests/SelfCheck`.
+//! Phase 1 slice 1: URLs, database DTOs, the `DatabaseClient`, and the
+//! fixture-driven parity tests. Settings/Io/rules and the remaining SelfCheck
+//! families follow in the next slices, check-for-check against
+//! `Tests/SelfCheck`.
+
+pub mod database;
+pub mod models;
+pub mod urls;
 
 /// Application name, matching the C# implementation's user-visible branding.
 pub const APP_NAME: &str = "ModDeck";

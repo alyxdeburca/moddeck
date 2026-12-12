@@ -1,0 +1,5302 @@
+{
+   "Games":[
+      {
+         "Game":"1942 Joint Strike US",
+         "Region":"NPUB30024",
+         "Version":"01.00",
+         "File":"1942 Joint Strike US-NPUB30024-01.00.json"
+      },
+      {
+         "Game":"2014 FIFA World Cup Brazil US",
+         "Region":"BLUS31389",
+         "Version":"01.01",
+         "File":"2014 FIFA World Cup Brazil US-BLUS31389-01.01.json"
+      },
+      {
+         "Game":"2nd Super Robot Wars Original Generation JP",
+         "Region":"BLJS10133",
+         "Version":"01.00",
+         "File":"2nd Super Robot Wars Original Generation JP-BLJS10133-01.00.json"
+      },
+      {
+         "Game":"3D Dot Game Heroes JP",
+         "Region":"BLJM60180",
+         "Version":"01.01",
+         "File":"3D Dot Game Heroes JP-BLJM60180-01.01.json"
+      },
+      {
+         "Game":"3D Dot Game Heroes EU",
+         "Region":"BLES00875",
+         "Version":"01.01",
+         "File":"3D Dot Game Heroes EU-BLES00875-01.01.json"
+      },
+      {
+         "Game":"A.C.E. Another Century\u0027s Episode R JP",
+         "Region":"BLJS10081",
+         "Version":"01.02",
+         "File":"A.C.E. Another Century\u0027s Episode R JP-BLJS10081-01.02.json"
+      },
+      {
+         "Game":"After Burner Climax US",
+         "Region":"NPUB30151",
+         "Version":"01.00",
+         "File":"After Burner Climax US-NPUB30151-01.00.json"
+      },
+      {
+         "Game":"Akibas Trip 2",
+         "Region":"BLJM61105",
+         "Version":"01.00",
+         "File":"Akibas Trip 2-BLJM61105-01.00.json"
+      },
+      {
+         "Game":"Alice Madness Returns US",
+         "Region":"BLUS30607",
+         "Version":"01.00",
+         "File":"Alice Madness Returns US-BLUS30607-01.00.json"
+      },
+      {
+         "Game":"Alien Breed 3 Descent US",
+         "Region":"NPUB30336",
+         "Version":"01.00",
+         "File":"Alien Breed 3 Descent US-NPUB30336-01.00.json"
+      },
+      {
+         "Game":"Aliens - Colonial Marines EU",
+         "Region":"BLES01455",
+         "Version":"01.05",
+         "File":"Aliens - Colonial Marines EU-BLES01455-01.05.json"
+      },
+      {
+         "Game":"Aliens - Colonial Marines EU",
+         "Region":"BLES01770",
+         "Version":"01.05",
+         "File":"Aliens - Colonial Marines EU-BLES01770-01.05.json"
+      },
+      {
+         "Game":"Aliens - Colonial Marines US",
+         "Region":"BLUS30862",
+         "Version":"01.05",
+         "File":"Aliens - Colonial Marines US-BLUS30862-01.05.json"
+      },
+      {
+         "Game":"Aliens vs. Predator US",
+         "Region":"BLUS30493",
+         "Version":"01.00",
+         "File":"Aliens vs. Predator US-BLUS30493-01.00.json"
+      },
+      {
+         "Game":"Aliens vs. Predator US",
+         "Region":"BLUS30340",
+         "Version":"01.00",
+         "File":"Aliens vs. Predator US-BLUS30340-01.00.json"
+      },
+      {
+         "Game":"Aliens vs. Predator EU",
+         "Region":"BLES00585",
+         "Version":"01.00",
+         "File":"Aliens vs. Predator EU-BLES00585-01.00.json"
+      },
+      {
+         "Game":"Ar tonelico III Knell of Ar Ciel JP",
+         "Region":"BLJS10075",
+         "Version":"01.01",
+         "File":"Ar tonelico III Knell of Ar Ciel JP-BLJS10075-01.01.json"
+      },
+      {
+         "Game":"Ar tonelico Qoga Knell of Ar Ciel US",
+         "Region":"BLUS30639",
+         "Version":"01.00",
+         "File":"Ar tonelico Qoga Knell of Ar Ciel US-BLUS30639-01.00.json"
+      },
+      {
+         "Game":"Ar tonelico Qoga Knell of Ar Ciel EU",
+         "Region":"BLES01102",
+         "Version":"01.00",
+         "File":"Ar tonelico Qoga Knell of Ar Ciel EU-BLES01102-01.00.json"
+      },
+      {
+         "Game":"Arcania The Complete Tale",
+         "Region":"BLES01783",
+         "Version":"01.00",
+         "File":"Arcania The Complete Tale-BLES01783-01.00.json"
+      },
+      {
+         "Game":"Armored Core 4 JP",
+         "Region":"BLJM60012",
+         "Version":"01.00",
+         "File":"Armored Core 4 JP-BLJM60012-01.00.json"
+      },
+      {
+         "Game":"Armored Core For Answer JP",
+         "Region":"BLJM60066",
+         "Version":"01.02",
+         "File":"Armored Core For Answer JP-BLJM60066-01.02.json"
+      },
+      {
+         "Game":"Armored Core V EU",
+         "Region":"BLES01440",
+         "Version":"01.01",
+         "File":"Armored Core V EU-BLES01440-01.01.json"
+      },
+      {
+         "Game":"Armoured Core - Verdict Day EU",
+         "Region":"BLES01898",
+         "Version":"01.00",
+         "File":"Armoured Core - Verdict Day EU-BLES01898-01.00.json"
+      },
+      {
+         "Game":"Army of Two The 40th Day EU",
+         "Region":"BLES00659",
+         "Version":"01.00",
+         "File":"Army of Two The 40th Day EU-BLES00659-01.00.json"
+      },
+      {
+         "Game":"Army of Two The Devils Cartel EU",
+         "Region":"BLES01763",
+         "Version":"01.01",
+         "File":"Army of Two The Devils Cartel EU-BLES01763-01.01.json"
+      },
+      {
+         "Game":"Army of Two The Devils Cartel EU",
+         "Region":"BLUS31069",
+         "Version":"01.01",
+         "File":"Army of Two The Devils Cartel EU-BLUS31069-01.01.json"
+      },
+      {
+         "Game":"Assassin Creed IV Black Flag JP",
+         "Region":"BLJM61056",
+         "Version":"01.03",
+         "File":"Assassin Creed IV Black Flag JP-BLJM61056-01.03.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed 1 I+II Welcome Pack",
+         "Region":"NPJB00214",
+         "Version":"01.00",
+         "File":"Assassin\u0027s Creed 1 I+II Welcome Pack-NPJB00214-01.00.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed 2 US",
+         "Region":"BLUS30364",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed 2 US-BLUS30364-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed 2 JP",
+         "Region":"BLJM60185",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed 2 JP-BLJM60185-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed 2 EU",
+         "Region":"BLES00669",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed 2 EU-BLES00669-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed 2 I+II Welcome Pack",
+         "Region":"BLJM60499",
+         "Version":"01.00",
+         "File":"Assassin\u0027s Creed 2 I+II Welcome Pack-BLJM60499-01.00.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed Brotherhood US",
+         "Region":"BLUS30537",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed Brotherhood US-BLUS30537-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed Brotherhood JP",
+         "Region":"BLJM60250",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed Brotherhood JP-BLJM60250-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed Brotherhood EU",
+         "Region":"BLES00909",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed Brotherhood EU-BLES00909-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed Brotherhood Ezio Saga",
+         "Region":"NPJB00231",
+         "Version":"01.00",
+         "File":"Assassin\u0027s Creed Brotherhood Ezio Saga-NPJB00231-01.00.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed Ezio Saga JP",
+         "Region":"BLJM67011",
+         "Version":"01.00",
+         "File":"Assassin\u0027s Creed Ezio Saga JP-BLJM67011-01.00.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed Ezio Saga JP",
+         "Region":"NPJB00230",
+         "Version":"01.00",
+         "File":"Assassin\u0027s Creed Ezio Saga JP-NPJB00230-01.00.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed II (Special Edition) JP",
+         "Region":"BLJM60233",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed II (Special Edition) JP-BLJM60233-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed III (Special Edition) EU",
+         "Region":"BLES01668",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed III (Special Edition) EU-BLES01668-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed III (Special Edition) EU",
+         "Region":"BLES01667",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed III (Special Edition) EU-BLES01667-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed IV Black Flag EU",
+         "Region":"BLES01882",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed IV Black Flag EU-BLES01882-01.01.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed IV Black Flag EU",
+         "Region":"BLES01883",
+         "Version":"01.03",
+         "File":"Assassin\u0027s Creed IV Black Flag EU-BLES01883-01.03.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed Liberation HD EU",
+         "Region":"NPEB01386",
+         "Version":"01.00",
+         "File":"Assassin\u0027s Creed Liberation HD EU-NPEB01386-01.00.json"
+      },
+      {
+         "Game":"Assassin\u0027s Creed Revelations EU",
+         "Region":"BLES01467",
+         "Version":"01.01",
+         "File":"Assassin\u0027s Creed Revelations EU-BLES01467-01.01.json"
+      },
+      {
+         "Game":"A-sya no Atorie",
+         "Region":"BLJM60486",
+         "Version":"01.03",
+         "File":"A-sya no Atorie-BLJM60486-01.03.json"
+      },
+      {
+         "Game":"Atelier Meruru The Apprentice of Arland EU",
+         "Region":"BLES01593",
+         "Version":"01.01",
+         "File":"Atelier Meruru The Apprentice of Arland EU-BLES01593-01.01.json"
+      },
+      {
+         "Game":"Atelier Rorona The Alchemist of Arland US",
+         "Region":"BLUS30465",
+         "Version":"01.00",
+         "File":"Atelier Rorona The Alchemist of Arland US-BLUS30465-01.00.json"
+      },
+      {
+         "Game":"Atelier Rorona The Alchemist of Arland JP",
+         "Region":"BLJM60154",
+         "Version":"01.03",
+         "File":"Atelier Rorona The Alchemist of Arland JP-BLJM60154-01.03.json"
+      },
+      {
+         "Game":"Atelier Rorona The Alchemist of Arland (BV) JP",
+         "Region":"BLJM55018",
+         "Version":"01.02",
+         "File":"Atelier Rorona The Alchemist of Arland (BV) JP-BLJM55018-01.02.json"
+      },
+      {
+         "Game":"Atelier Totori The Adventurer of Arland US",
+         "Region":"BLUS30735",
+         "Version":"01.00",
+         "File":"Atelier Totori The Adventurer of Arland US-BLUS30735-01.00.json"
+      },
+      {
+         "Game":"Atelier Totori The Adventurer of Arland 2 JP",
+         "Region":"BLJM60241",
+         "Version":"01.03",
+         "File":"Atelier Totori The Adventurer of Arland 2 JP-BLJM60241-01.03.json"
+      },
+      {
+         "Game":"Attouteki Yuugi Mugen Souls Z",
+         "Region":"BLJM61028",
+         "Version":"01.00",
+         "File":"Attouteki Yuugi Mugen Souls Z-BLJM61028-01.00.json"
+      },
+      {
+         "Game":"Batman - Arkham City US",
+         "Region":"BLUS30978",
+         "Version":"01.00",
+         "File":"Batman - Arkham City US-BLUS30978-01.00.json"
+      },
+      {
+         "Game":"Batman - Arkham City US",
+         "Region":"BLUS30538",
+         "Version":"01.00",
+         "File":"Batman - Arkham City US-BLUS30538-01.00.json"
+      },
+      {
+         "Game":"Batman - Arkham Origins US",
+         "Region":"BLUS31147",
+         "Version":"1.02",
+         "File":"Batman - Arkham Origins US-BLUS31147-1.02.json"
+      },
+      {
+         "Game":"Batman - Arkham Origins US",
+         "Region":"BLUS31207",
+         "Version":"01.02",
+         "File":"Batman - Arkham Origins US-BLUS31207-01.02.json"
+      },
+      {
+         "Game":"Batman - Arkham Origins EU",
+         "Region":"BLES01784",
+         "Version":"1.01",
+         "File":"Batman - Arkham Origins EU-BLES01784-1.01.json"
+      },
+      {
+         "Game":"Batman Arkham Asylum JP",
+         "Region":"BLJM60193",
+         "Version":"1.00",
+         "File":"Batman Arkham Asylum JP-BLJM60193-1.00.json"
+      },
+      {
+         "Game":"Batman Arkham Asylum (GOTY) US",
+         "Region":"BLUS30515",
+         "Version":"01.00",
+         "File":"Batman Arkham Asylum (GOTY) US-BLUS30515-01.00.json"
+      },
+      {
+         "Game":"Batman Arkham Asylum (GOTY) EU",
+         "Region":"BLES00827",
+         "Version":"01.00",
+         "File":"Batman Arkham Asylum (GOTY) EU-BLES00827-01.00.json"
+      },
+      {
+         "Game":"Batman Arkham Origins Blackgate EU",
+         "Region":"NPEB01968",
+         "Version":"01.00",
+         "File":"Batman Arkham Origins Blackgate EU-NPEB01968-01.00.json"
+      },
+      {
+         "Game":"Batman Arkham Origins US",
+         "Region":"BLUS31147",
+         "Version":"01.06",
+         "File":"Batman Arkham Origins US-BLUS31147-01.06.json"
+      },
+      {
+         "Game":"Batman Arkham Origins EU",
+         "Region":"BLES01784",
+         "Version":"01.06",
+         "File":"Batman Arkham Origins EU-BLES01784-01.06.json"
+      },
+      {
+         "Game":"Battle Fantasia JP",
+         "Region":"BLJM60077",
+         "Version":"01.01",
+         "File":"Battle Fantasia JP-BLJM60077-01.01.json"
+      },
+      {
+         "Game":"Battle Princess Of Arcadias JP",
+         "Region":"BLJS10224",
+         "Version":"01.00",
+         "File":"Battle Princess Of Arcadias JP-BLJS10224-01.00.json"
+      },
+      {
+         "Game":"Battlefield 3 US",
+         "Region":"BLUS30762",
+         "Version":"01.01",
+         "File":"Battlefield 3 US-BLUS30762-01.01.json"
+      },
+      {
+         "Game":"Battlefield 3 AS",
+         "Region":"BLAS50380",
+         "Version":"01.00",
+         "File":"Battlefield 3 AS-BLAS50380-01.00.json"
+      },
+      {
+         "Game":"Battlefield 4 US",
+         "Region":"BLUS31162",
+         "Version":"1.01",
+         "File":"Battlefield 4 US-BLUS31162-1.01.json"
+      },
+      {
+         "Game":"Bayonetta US",
+         "Region":"BLUS30367",
+         "Version":"01.01",
+         "File":"Bayonetta US-BLUS30367-01.01.json"
+      },
+      {
+         "Game":"Bayonetta JP",
+         "Region":"BLJM60174",
+         "Version":"01.00",
+         "File":"Bayonetta JP-BLJM60174-01.00.json"
+      },
+      {
+         "Game":"Bayonetta EU",
+         "Region":"BLES00599",
+         "Version":"01.01",
+         "File":"Bayonetta EU-BLES00599-01.01.json"
+      },
+      {
+         "Game":"Bayonetta EU",
+         "Region":"NPEB01134",
+         "Version":"01.00",
+         "File":"Bayonetta EU-NPEB01134-01.00.json"
+      },
+      {
+         "Game":"Binary Domain EU",
+         "Region":"BLES01211",
+         "Version":"01.02",
+         "File":"Binary Domain EU-BLES01211-01.02.json"
+      },
+      {
+         "Game":"Binary Domain EU",
+         "Region":"NPEB00915",
+         "Version":"01.02",
+         "File":"Binary Domain EU-NPEB00915-01.02.json"
+      },
+      {
+         "Game":"Biohazard 4 JP",
+         "Region":"NPJB00084",
+         "Version":"01.03",
+         "File":"Biohazard 4 JP-NPJB00084-01.03.json"
+      },
+      {
+         "Game":"Biohazard 5 JP",
+         "Region":"BLJM90001",
+         "Version":"02.00",
+         "File":"Biohazard 5 JP-BLJM90001-02.00.json"
+      },
+      {
+         "Game":"Biohazard 5 Alternative Edition JP",
+         "Region":"BLJM60199",
+         "Version":"01.01",
+         "File":"Biohazard 5 Alternative Edition JP-BLJM60199-01.01.json"
+      },
+      {
+         "Game":"Biohazard Code Veronica JP",
+         "Region":"NPJB00135",
+         "Version":"01.01",
+         "File":"Biohazard Code Veronica JP-NPJB00135-01.01.json"
+      },
+      {
+         "Game":"BioHazard Revival Selection JP",
+         "Region":"BLJM60372",
+         "Version":"01.01",
+         "File":"BioHazard Revival Selection JP-BLJM60372-01.01.json"
+      },
+      {
+         "Game":"Bionic Commando Rearmed 2 US",
+         "Region":"NPUB30131",
+         "Version":"01.00",
+         "File":"Bionic Commando Rearmed 2 US-NPUB30131-01.00.json"
+      },
+      {
+         "Game":"Bioshock US",
+         "Region":"BLUS30166",
+         "Version":"01.00",
+         "File":"Bioshock US-BLUS30166-01.00.json"
+      },
+      {
+         "Game":"Bioshock EU",
+         "Region":"BLES00316",
+         "Version":"01.00",
+         "File":"Bioshock EU-BLES00316-01.00.json"
+      },
+      {
+         "Game":"Bioshock JP",
+         "Region":"BLJS10041",
+         "Version":"01.10",
+         "File":"Bioshock JP-BLJS10041-01.10.json"
+      },
+      {
+         "Game":"Bioshock 2 US",
+         "Region":"BLUS30420",
+         "Version":"01.01",
+         "File":"Bioshock 2 US-BLUS30420-01.01.json"
+      },
+      {
+         "Game":"Bioshock 2 JP",
+         "Region":"BLJS10078",
+         "Version":"01.03",
+         "File":"Bioshock 2 JP-BLJS10078-01.03.json"
+      },
+      {
+         "Game":"Bioshock 2 EU",
+         "Region":"BLES00728",
+         "Version":"01.01",
+         "File":"Bioshock 2 EU-BLES00728-01.01.json"
+      },
+      {
+         "Game":"Bioshock Infinite EU",
+         "Region":"BLES01705",
+         "Version":"01.02",
+         "File":"Bioshock Infinite EU-BLES01705-01.02.json"
+      },
+      {
+         "Game":"Bioshock Infinite US",
+         "Region":"BLUS30629",
+         "Version":"01.02",
+         "File":"Bioshock Infinite US-BLUS30629-01.02.json"
+      },
+      {
+         "Game":"Bioshock Infinite JP",
+         "Region":"BLJS10207",
+         "Version":"01.01",
+         "File":"Bioshock Infinite JP-BLJS10207-01.01.json"
+      },
+      {
+         "Game":"Bladestorm The Hundred Years\u0027 War US",
+         "Region":"BLUS30070",
+         "Version":"01.00",
+         "File":"Bladestorm The Hundred Years\u0027 War US-BLUS30070-01.00.json"
+      },
+      {
+         "Game":"Bladestorm The Hundred Years\u0027 War JP",
+         "Region":"BLJM60009",
+         "Version":"01.00",
+         "File":"Bladestorm The Hundred Years\u0027 War JP-BLJM60009-01.00.json"
+      },
+      {
+         "Game":"Bladestorm The Hundred Years\u0027 War EU",
+         "Region":"BLES00113",
+         "Version":"01.00",
+         "File":"Bladestorm The Hundred Years\u0027 War EU-BLES00113-01.00.json"
+      },
+      {
+         "Game":"BlazBlue JP",
+         "Region":"BLJM60157",
+         "Version":"01.02",
+         "File":"BlazBlue JP-BLJM60157-01.02.json"
+      },
+      {
+         "Game":"BlazBlue Chronophantasma US",
+         "Region":"BLUS31213",
+         "Version":"01.00",
+         "File":"BlazBlue Chronophantasma US-BLUS31213-01.00.json"
+      },
+      {
+         "Game":"BlazBlue Continuum Shift US",
+         "Region":"BLUS30576",
+         "Version":"01.01",
+         "File":"BlazBlue Continuum Shift US-BLUS30576-01.01.json"
+      },
+      {
+         "Game":"BlazBlue Continuum Shift JP",
+         "Region":"BLJM60238",
+         "Version":"01.03",
+         "File":"BlazBlue Continuum Shift JP-BLJM60238-01.03.json"
+      },
+      {
+         "Game":"BLEACH Soul Ignition",
+         "Region":"BCJS30077",
+         "Version":"01.00",
+         "File":"BLEACH Soul Ignition-BCJS30077-01.00.json"
+      },
+      {
+         "Game":"Bleach Soul Resurreccion US",
+         "Region":"BLUS30769",
+         "Version":"01.02",
+         "File":"Bleach Soul Resurreccion US-BLUS30769-01.02.json"
+      },
+      {
+         "Game":"Borderlands 2 EU",
+         "Region":"BLES01684",
+         "Version":"01.02",
+         "File":"Borderlands 2 EU-BLES01684-01.02.json"
+      },
+      {
+         "Game":"Bullet Storm US",
+         "Region":"BLUS30651",
+         "Version":"01.01",
+         "File":"Bullet Storm US-BLUS30651-01.01.json"
+      },
+      {
+         "Game":"Bullet Storm EU",
+         "Region":"BLES01134",
+         "Version":"01.01",
+         "File":"Bullet Storm EU-BLES01134-01.01.json"
+      },
+      {
+         "Game":"Cabela´s Big Game Hunter Pro Hunting",
+         "Region":"BLUS31274",
+         "Version":"01.01",
+         "File":"Cabela´s Big Game Hunter Pro Hunting-BLUS31274-01.01.json"
+      },
+      {
+         "Game":"Call of Duty - Ghosts US",
+         "Region":"BLUS31270",
+         "Version":"01.03",
+         "File":"Call of Duty - Ghosts US-BLUS31270-01.03.json"
+      },
+      {
+         "Game":"Call of Duty - Ghosts EU",
+         "Region":"BLES01945",
+         "Version":"01.03",
+         "File":"Call of Duty - Ghosts EU-BLES01945-01.03.json"
+      },
+      {
+         "Game":"Call of Duty 3 JP",
+         "Region":"BLUS30012",
+         "Version":"01.00",
+         "File":"Call of Duty 3 JP-BLUS30012-01.00.json"
+      },
+      {
+         "Game":"Call of Duty 4 Modern Warfare EU",
+         "Region":"BLES00148",
+         "Version":"01.00",
+         "File":"Call of Duty 4 Modern Warfare EU-BLES00148-01.00.json"
+      },
+      {
+         "Game":"Call of Duty 4 Modern Warfare JP",
+         "Region":"BLJS10013",
+         "Version":"01.00",
+         "File":"Call of Duty 4 Modern Warfare JP-BLJS10013-01.00.json"
+      },
+      {
+         "Game":"Call of Duty Black Ops US",
+         "Region":"BLUS30591",
+         "Version":"01.00",
+         "File":"Call of Duty Black Ops US-BLUS30591-01.00.json"
+      },
+      {
+         "Game":"Call of Duty Black Ops EU",
+         "Region":"BLES01031",
+         "Version":"01.00",
+         "File":"Call of Duty Black Ops EU-BLES01031-01.00.json"
+      },
+      {
+         "Game":"Call of Duty Black Ops EU",
+         "Region":"BLES01032",
+         "Version":"01.00",
+         "File":"Call of Duty Black Ops EU-BLES01032-01.00.json"
+      },
+      {
+         "Game":"Call of Duty Black Ops (Dubbed Edition) JP",
+         "Region":"BLJM60287",
+         "Version":"01.00",
+         "File":"Call of Duty Black Ops (Dubbed Edition) JP-BLJM60287-01.00.json"
+      },
+      {
+         "Game":"Call of Duty Black Ops (Subtitle)",
+         "Region":"BLJM60286",
+         "Version":"01.13",
+         "File":"Call of Duty Black Ops (Subtitle)-BLJM60286-01.13.json"
+      },
+      {
+         "Game":"Call of Duty Black Ops II EU",
+         "Region":"BLES01717",
+         "Version":"01.00",
+         "File":"Call of Duty Black Ops II EU-BLES01717-01.00.json"
+      },
+      {
+         "Game":"Call of Duty Modern Warfare 2 US",
+         "Region":"BLUS30377",
+         "Version":"01.00",
+         "File":"Call of Duty Modern Warfare 2 US-BLUS30377-01.00.json"
+      },
+      {
+         "Game":"Call of Duty Modern Warfare 3 US",
+         "Region":"BLUS30838",
+         "Version":"01.21",
+         "File":"Call of Duty Modern Warfare 3 US-BLUS30838-01.21.json"
+      },
+      {
+         "Game":"Call of Duty Modern Warfare 3 EU",
+         "Region":"BLES01428",
+         "Version":"01.21",
+         "File":"Call of Duty Modern Warfare 3 EU-BLES01428-01.21.json"
+      },
+      {
+         "Game":"Call of Duty World at War US",
+         "Region":"BLUS30192",
+         "Version":"01.01",
+         "File":"Call of Duty World at War US-BLUS30192-01.01.json"
+      },
+      {
+         "Game":"Call of Duty World at War EU",
+         "Region":"BLES00354",
+         "Version":"01.01",
+         "File":"Call of Duty World at War EU-BLES00354-01.01.json"
+      },
+      {
+         "Game":"Call of Duty® Ghosts EU",
+         "Region":"BLES01948",
+         "Version":"1.02",
+         "File":"Call of Duty® Ghosts EU-BLES01948-1.02.json"
+      },
+      {
+         "Game":"Castle Crashers US",
+         "Region":"NPUB30181",
+         "Version":"01.00",
+         "File":"Castle Crashers US-NPUB30181-01.00.json"
+      },
+      {
+         "Game":"Castle of Illusion Starring Mickey Mouse US",
+         "Region":"NPUB31099",
+         "Version":"01.0",
+         "File":"Castle of Illusion Starring Mickey Mouse US-NPUB31099-01.0.json"
+      },
+      {
+         "Game":"Castlevania - Lords of Shadow - Mirror of Fate HD",
+         "Region":"NPEB01441",
+         "Version":"01.03",
+         "File":"Castlevania - Lords of Shadow - Mirror of Fate HD-NPEB01441-01.03.json"
+      },
+      {
+         "Game":"Castlevania - Lords Of Shadow 2 US",
+         "Region":"BLUS30999",
+         "Version":"01.01",
+         "File":"Castlevania - Lords Of Shadow 2 US-BLUS30999-01.01.json"
+      },
+      {
+         "Game":"Castlevania - Lords Of Shadow 2 EU",
+         "Region":"BLES01644",
+         "Version":"01.01",
+         "File":"Castlevania - Lords Of Shadow 2 EU-BLES01644-01.01.json"
+      },
+      {
+         "Game":"Castlevania Harmony of Despair EU",
+         "Region":"NPEB00563",
+         "Version":"01.00",
+         "File":"Castlevania Harmony of Despair EU-NPEB00563-01.00.json"
+      },
+      {
+         "Game":"Castlevania Lords of Shadow US",
+         "Region":"BLUS30339",
+         "Version":"01.03",
+         "File":"Castlevania Lords of Shadow US-BLUS30339-01.03.json"
+      },
+      {
+         "Game":"Castlevania Lords of Shadow JP",
+         "Region":"BLJM60284",
+         "Version":"01.01",
+         "File":"Castlevania Lords of Shadow JP-BLJM60284-01.01.json"
+      },
+      {
+         "Game":"Castlevania Lords of Shadow EU",
+         "Region":"BLES01047",
+         "Version":"01.03",
+         "File":"Castlevania Lords of Shadow EU-BLES01047-01.03.json"
+      },
+      {
+         "Game":"Catherine JP",
+         "Region":"BLJM60215",
+         "Version":"01.00",
+         "File":"Catherine JP-BLJM60215-01.00.json"
+      },
+      {
+         "Game":"Chikyuu Boueigun 4 JP",
+         "Region":"BLJS10209",
+         "Version":"01.02",
+         "File":"Chikyuu Boueigun 4 JP-BLJS10209-01.02.json"
+      },
+      {
+         "Game":"Child of Light US",
+         "Region":"NPUB31371",
+         "Version":"01.00",
+         "File":"Child of Light US-NPUB31371-01.00.json"
+      },
+      {
+         "Game":"Chou Jigen Game Neptune JP",
+         "Region":"BLJM60247",
+         "Version":"01.04",
+         "File":"Chou Jigen Game Neptune JP-BLJM60247-01.04.json"
+      },
+      {
+         "Game":"Chou Jigen Game Neptune mk2 JP",
+         "Region":"BLJM60992",
+         "Version":"01.00",
+         "File":"Chou Jigen Game Neptune mk2 JP-BLJM60992-01.00.json"
+      },
+      {
+         "Game":"Clash of the Titans EU",
+         "Region":"BLES00841",
+         "Version":"01.00",
+         "File":"Clash of the Titans EU-BLES00841-01.00.json"
+      },
+      {
+         "Game":"Command \u0026 Conquer : Alerte Rouge 3 : Ultimate Edition",
+         "Region":"BLES00508",
+         "Version":"01.00",
+         "File":"Command \u0026 Conquer - Alerte Rouge 3 - Ultimate Edition-BLES00508-01.00.json"
+      },
+      {
+         "Game":"Conan EU",
+         "Region":"BLES00076",
+         "Version":"01.00",
+         "File":"Conan EU-BLES00076-01.00.json"
+      },
+      {
+         "Game":"Condemned 2 EU",
+         "Region":"BLES00219",
+         "Version":"01.00",
+         "File":"Condemned 2 EU-BLES00219-01.00.json"
+      },
+      {
+         "Game":"Condemned 2 Bloodshot US",
+         "Region":"BLUS30115",
+         "Version":"01.01",
+         "File":"Condemned 2 Bloodshot US-BLUS30115-01.01.json"
+      },
+      {
+         "Game":"Crescent Pale Mist US",
+         "Region":"NPUA30032",
+         "Version":"01.00",
+         "File":"Crescent Pale Mist US-NPUA30032-01.00.json"
+      },
+      {
+         "Game":"Cross Edge US",
+         "Region":"BLUS30348",
+         "Version":"01.00",
+         "File":"Cross Edge US-BLUS30348-01.00.json"
+      },
+      {
+         "Game":"Cross Edge EU",
+         "Region":"BLES00650",
+         "Version":"01.00",
+         "File":"Cross Edge EU-BLES00650-01.00.json"
+      },
+      {
+         "Game":"Crysis 2 US",
+         "Region":"BLUS30631",
+         "Version":"01.00",
+         "File":"Crysis 2 US-BLUS30631-01.00.json"
+      },
+      {
+         "Game":"Crysis 2 EU",
+         "Region":"BLES01060",
+         "Version":"01.00",
+         "File":"Crysis 2 EU-BLES01060-01.00.json"
+      },
+      {
+         "Game":"Crysis 3 JP",
+         "Region":"BLJM60530",
+         "Version":"01.03",
+         "File":"Crysis 3 JP-BLJM60530-01.03.json"
+      },
+      {
+         "Game":"Crystal Defenders US",
+         "Region":"NPUB30092",
+         "Version":"01.00",
+         "File":"Crystal Defenders US-NPUB30092-01.00.json"
+      },
+      {
+         "Game":"Dante\u0027s Inferno US",
+         "Region":"BLUS30405",
+         "Version":"01.04",
+         "File":"Dante\u0027s Inferno US-BLUS30405-01.04.json"
+      },
+      {
+         "Game":"Dante\u0027s Inferno EU",
+         "Region":"BLES00713",
+         "Version":"01.04",
+         "File":"Dante\u0027s Inferno EU-BLES00713-01.04.json"
+      },
+      {
+         "Game":"Dark Souls US",
+         "Region":"BLUS30782",
+         "Version":"01.05",
+         "File":"Dark Souls US-BLUS30782-01.05.json"
+      },
+      {
+         "Game":"Dark Souls AS",
+         "Region":"BLJM60993",
+         "Version":"01.05",
+         "File":"Dark Souls AS-BLJM60993-01.05.json"
+      },
+      {
+         "Game":"Dark Souls EU",
+         "Region":"BLES01402",
+         "Version":"01.00",
+         "File":"Dark Souls EU-BLES01402-01.00.json"
+      },
+      {
+         "Game":"Dark Souls EU",
+         "Region":"BLES01396",
+         "Version":"01.05",
+         "File":"Dark Souls EU-BLES01396-01.05.json"
+      },
+      {
+         "Game":"Dark Souls",
+         "Region":"BLJM60517",
+         "Version":"01.08",
+         "File":"Dark Souls-BLJM60517-01.08.json"
+      },
+      {
+         "Game":"Dark Souls II EU",
+         "Region":"BLES01959",
+         "Version":"01.01",
+         "File":"Dark Souls II EU-BLES01959-01.01.json"
+      },
+      {
+         "Game":"Dark Souls II US",
+         "Region":"BLUS41045",
+         "Version":"01.01",
+         "File":"Dark Souls II US-BLUS41045-01.01.json"
+      },
+      {
+         "Game":"Dark Souls Prepare to Die Edition EU",
+         "Region":"BLES01765",
+         "Version":"01.01",
+         "File":"Dark Souls Prepare to Die Edition EU-BLES01765-01.01.json"
+      },
+      {
+         "Game":"Darksiders II EU",
+         "Region":"BLES01597",
+         "Version":"01.02",
+         "File":"Darksiders II EU-BLES01597-01.02.json"
+      },
+      {
+         "Game":"Darksiders II US",
+         "Region":"BLUS30829",
+         "Version":"01.02",
+         "File":"Darksiders II US-BLUS30829-01.02.json"
+      },
+      {
+         "Game":"Darksiders Wrath of War US",
+         "Region":"BLUS30320",
+         "Version":"01.00",
+         "File":"Darksiders Wrath of War US-BLUS30320-01.00.json"
+      },
+      {
+         "Game":"Darksiders Wrath of War JP",
+         "Region":"BLJM60204",
+         "Version":"01.01",
+         "File":"Darksiders Wrath of War JP-BLJM60204-01.01.json"
+      },
+      {
+         "Game":"Darksiders Wrath of War EU",
+         "Region":"BLES00705",
+         "Version":"01.00",
+         "File":"Darksiders Wrath of War EU-BLES00705-01.00.json"
+      },
+      {
+         "Game":"de Blob 2 US",
+         "Region":"BLUS30559",
+         "Version":"01.00",
+         "File":"de Blob 2 US-BLUS30559-01.00.json"
+      },
+      {
+         "Game":"Dead Island US",
+         "Region":"BLUS30790",
+         "Version":"01.04",
+         "File":"Dead Island US-BLUS30790-01.04.json"
+      },
+      {
+         "Game":"Dead Island JP",
+         "Region":"BLJS10148",
+         "Version":"01.02",
+         "File":"Dead Island JP-BLJS10148-01.02.json"
+      },
+      {
+         "Game":"Dead Island EU",
+         "Region":"BLES00749",
+         "Version":"01.04",
+         "File":"Dead Island EU-BLES00749-01.04.json"
+      },
+      {
+         "Game":"Dead Island EU",
+         "Region":"NPEB00721",
+         "Version":"01.00",
+         "File":"Dead Island EU-NPEB00721-01.00.json"
+      },
+      {
+         "Game":"Dead Island (GOTY) US",
+         "Region":"BLUS31026",
+         "Version":"01.04",
+         "File":"Dead Island (GOTY) US-BLUS31026-01.04.json"
+      },
+      {
+         "Game":"Dead Island Riptide US",
+         "Region":"BLUS31052",
+         "Version":"01.00",
+         "File":"Dead Island Riptide US-BLUS31052-01.00.json"
+      },
+      {
+         "Game":"Dead Island Riptide EU",
+         "Region":"BLES01739",
+         "Version":"01.00",
+         "File":"Dead Island Riptide EU-BLES01739-01.00.json"
+      },
+      {
+         "Game":"Dead Island Riptide US",
+         "Region":"NPUB31145",
+         "Version":"01.00",
+         "File":"Dead Island Riptide US-NPUB31145-01.00.json"
+      },
+      {
+         "Game":"Dead Island Riptide US",
+         "Region":"BLUS31025",
+         "Version":"01.01",
+         "File":"Dead Island Riptide US-BLUS31025-01.01.json"
+      },
+      {
+         "Game":"Dead Island Riptide JP",
+         "Region":"PSN BLJS10228",
+         "Version":"01.00",
+         "File":"Dead Island Riptide JP-PSN BLJS10228-01.00.json"
+      },
+      {
+         "Game":"Dead Nation EU",
+         "Region":"NPEA00143",
+         "Version":"01.00",
+         "File":"Dead Nation EU-NPEA00143-01.00.json"
+      },
+      {
+         "Game":"Dead Nation US",
+         "Region":"NPUA80358",
+         "Version":"01.03",
+         "File":"Dead Nation US-NPUA80358-01.03.json"
+      },
+      {
+         "Game":"Dead Or Alive 5 JP",
+         "Region":"BLJM60513",
+         "Version":"01.00",
+         "File":"Dead Or Alive 5 JP-BLJM60513-01.00.json"
+      },
+      {
+         "Game":"Dead Or Alive 5 Ultimate EU",
+         "Region":"BLES01907",
+         "Version":"01.00",
+         "File":"Dead Or Alive 5 Ultimate EU-BLES01907-01.00.json"
+      },
+      {
+         "Game":"Dead Rising 2 US",
+         "Region":"BLUS30439",
+         "Version":"01.02",
+         "File":"Dead Rising 2 US-BLUS30439-01.02.json"
+      },
+      {
+         "Game":"Dead Rising 2 JP",
+         "Region":"BLJM60221",
+         "Version":"01.00",
+         "File":"Dead Rising 2 JP-BLJM60221-01.00.json"
+      },
+      {
+         "Game":"Dead Rising 2 EU",
+         "Region":"BLES00948",
+         "Version":"01.00",
+         "File":"Dead Rising 2 EU-BLES00948-01.00.json"
+      },
+      {
+         "Game":"Dead Rising 2 Off The Record US",
+         "Region":"BLUS30763",
+         "Version":"01.01",
+         "File":"Dead Rising 2 Off The Record US-BLUS30763-01.01.json"
+      },
+      {
+         "Game":"Dead Rising 2 Off The Record US",
+         "Region":"NPUB30862",
+         "Version":"01.01",
+         "File":"Dead Rising 2 Off The Record US-NPUB30862-01.01.json"
+      },
+      {
+         "Game":"Dead Rising 2 Off The Record EU",
+         "Region":"BLES01302",
+         "Version":"01.01",
+         "File":"Dead Rising 2 Off The Record EU-BLES01302-01.01.json"
+      },
+      {
+         "Game":"Dead Rising 2 Off The Record JP",
+         "Region":"BLJM60341",
+         "Version":"01.01",
+         "File":"Dead Rising 2 Off The Record JP-BLJM60341-01.01.json"
+      },
+      {
+         "Game":"Dead Space US",
+         "Region":"BLUS30177",
+         "Version":"01.00",
+         "File":"Dead Space US-BLUS30177-01.00.json"
+      },
+      {
+         "Game":"Dead Space EU",
+         "Region":"BLES00308",
+         "Version":"01.00",
+         "File":"Dead Space EU-BLES00308-01.00.json"
+      },
+      {
+         "Game":"Dead Space (PlayStation 3 The Best) EU",
+         "Region":"BLES00309",
+         "Version":"01.00",
+         "File":"Dead Space (PlayStation 3 The Best) EU-BLES00309-01.00.json"
+      },
+      {
+         "Game":"Dead Space 2 US",
+         "Region":"BLUS30624",
+         "Version":"01.01",
+         "File":"Dead Space 2 US-BLUS30624-01.01.json"
+      },
+      {
+         "Game":"Dead Space 2 EU",
+         "Region":"BLES01040",
+         "Version":"01.00",
+         "File":"Dead Space 2 EU-BLES01040-01.00.json"
+      },
+      {
+         "Game":"Dead Space 2 (LE) US",
+         "Region":"BLUS30680",
+         "Version":"01.00",
+         "File":"Dead Space 2 (LE) US-BLUS30680-01.00.json"
+      },
+      {
+         "Game":"Dead Space 3 US",
+         "Region":"BLUS31053",
+         "Version":"01.02",
+         "File":"Dead Space 3 US-BLUS31053-01.02.json"
+      },
+      {
+         "Game":"Dead Space 3 EU",
+         "Region":"BLES01733",
+         "Version":"01.02",
+         "File":"Dead Space 3 EU-BLES01733-01.02.json"
+      },
+      {
+         "Game":"Dead Space Extraction US",
+         "Region":"NPUB30314",
+         "Version":"01.00",
+         "File":"Dead Space Extraction US-NPUB30314-01.00.json"
+      },
+      {
+         "Game":"Dead Space Extraction US",
+         "Region":"NPUB30337",
+         "Version":"01.00",
+         "File":"Dead Space Extraction US-NPUB30337-01.00.json"
+      },
+      {
+         "Game":"Dead Space Ignition US",
+         "Region":"NPUB30269",
+         "Version":"01.00",
+         "File":"Dead Space Ignition US-NPUB30269-01.00.json"
+      },
+      {
+         "Game":"Deadly Premonition The Director\u0027s Cut EU",
+         "Region":"BLES01776",
+         "Version":"01.00",
+         "File":"Deadly Premonition The Director\u0027s Cut EU-BLES01776-01.00.json"
+      },
+      {
+         "Game":"Deadly Premonition The Director\u0027s Cut US",
+         "Region":"NPUB31179",
+         "Version":"01.00",
+         "File":"Deadly Premonition The Director\u0027s Cut US-NPUB31179-01.00.json"
+      },
+      {
+         "Game":"Deadpool EU",
+         "Region":"BLES01789",
+         "Version":"01.00",
+         "File":"Deadpool EU-BLES01789-01.00.json"
+      },
+      {
+         "Game":"Deadpool US",
+         "Region":"BLUS31146",
+         "Version":"01.00",
+         "File":"Deadpool US-BLUS31146-01.00.json"
+      },
+      {
+         "Game":"Demon\u0027s Souls US",
+         "Region":"BLUS30443",
+         "Version":"01.00",
+         "File":"Demon\u0027s Souls US-BLUS30443-01.00.json"
+      },
+      {
+         "Game":"Demon\u0027s Souls EU",
+         "Region":"BLES00932",
+         "Version":"01.00",
+         "File":"Demon\u0027s Souls EU-BLES00932-01.00.json"
+      },
+      {
+         "Game":"Demon\u0027s Souls JP",
+         "Region":"BCJS30022",
+         "Version":"01.04",
+         "File":"Demon\u0027s Souls JP-BCJS30022-01.04.json"
+      },
+      {
+         "Game":"Demon\u0027s Souls AS",
+         "Region":"BCAS20071",
+         "Version":"01.00",
+         "File":"Demon\u0027s Souls AS-BCAS20071-01.00.json"
+      },
+      {
+         "Game":"Deus Ex Human Revolution US",
+         "Region":"BLUS30476",
+         "Version":"1.00",
+         "File":"Deus Ex Human Revolution US-BLUS30476-1.00.json"
+      },
+      {
+         "Game":"Deus Ex Human Revolution EU",
+         "Region":"BLES01152",
+         "Version":"1.00",
+         "File":"Deus Ex Human Revolution EU-BLES01152-1.00.json"
+      },
+      {
+         "Game":"Deus Ex Human Revolution EU",
+         "Region":"BLES01151",
+         "Version":"1.00",
+         "File":"Deus Ex Human Revolution EU-BLES01151-1.00.json"
+      },
+      {
+         "Game":"Deus Ex Human Revolution Limited Edition EU",
+         "Region":"BLES01150",
+         "Version":"01.00",
+         "File":"Deus Ex Human Revolution Limited Edition EU-BLES01150-01.00.json"
+      },
+      {
+         "Game":"Devil May Cry 4 US",
+         "Region":"BLUS30092",
+         "Version":"01.01",
+         "File":"Devil May Cry 4 US-BLUS30092-01.01.json"
+      },
+      {
+         "Game":"Devil May Cry 4 EU",
+         "Region":"BLES00186",
+         "Version":"01.01",
+         "File":"Devil May Cry 4 EU-BLES00186-01.01.json"
+      },
+      {
+         "Game":"Devil May Cry 4 (Collection) US",
+         "Region":"BLUS30124",
+         "Version":"01.00",
+         "File":"Devil May Cry 4 (Collection) US-BLUS30124-01.00.json"
+      },
+      {
+         "Game":"Devil May Cry HD Collection US",
+         "Region":"BLUS30764",
+         "Version":"01.00",
+         "File":"Devil May Cry HD Collection US-BLUS30764-01.00.json"
+      },
+      {
+         "Game":"Devil May Cry HD Collection EU",
+         "Region":"BLES01228",
+         "Version":"01.00",
+         "File":"Devil May Cry HD Collection EU-BLES01228-01.00.json"
+      },
+      {
+         "Game":"Diablo 3 EU",
+         "Region":"BLES01921",
+         "Version":"01.02",
+         "File":"Diablo 3 EU-BLES01921-01.02.json"
+      },
+      {
+         "Game":"Disgaea 3 Absence Of Justice US",
+         "Region":"BLUS30181",
+         "Version":"02.30",
+         "File":"Disgaea 3 Absence Of Justice US-BLUS30181-02.30.json"
+      },
+      {
+         "Game":"Disgaea 3 Absence Of Justice EU",
+         "Region":"BLES00452",
+         "Version":"01.00",
+         "File":"Disgaea 3 Absence Of Justice EU-BLES00452-01.00.json"
+      },
+      {
+         "Game":"Disgaea 4 A Promise Unforgotten US",
+         "Region":"BLUS30727",
+         "Version":"01.13",
+         "File":"Disgaea 4 A Promise Unforgotten US-BLUS30727-01.13.json"
+      },
+      {
+         "Game":"Disgaea D2 - A Brighter Darkness JP",
+         "Region":"BLJS10206",
+         "Version":"01.10",
+         "File":"Disgaea D2 - A Brighter Darkness JP-BLJS10206-01.10.json"
+      },
+      {
+         "Game":"Disgaea D2 - A Brighter Darkness EU",
+         "Region":"BLES01939",
+         "Version":"01.40",
+         "File":"Disgaea D2 - A Brighter Darkness EU-BLES01939-01.40.json"
+      },
+      {
+         "Game":"Dishonored EU",
+         "Region":"BLES01674",
+         "Version":"01.03",
+         "File":"Dishonored EU-BLES01674-01.03.json"
+      },
+      {
+         "Game":"Dishonored JP",
+         "Region":"BLJM60520",
+         "Version":"01.02",
+         "File":"Dishonored JP-BLJM60520-01.02.json"
+      },
+      {
+         "Game":"DmC Devil May Cry EU",
+         "Region":"BLES01698",
+         "Version":"01.00",
+         "File":"DmC Devil May Cry EU-BLES01698-01.00.json"
+      },
+      {
+         "Game":"DmC Devil May Cry EU",
+         "Region":"NPUB30830",
+         "Version":"01.00",
+         "File":"DmC Devil May Cry EU-NPUB30830-01.00.json"
+      },
+      {
+         "Game":"Double Dragon Neon US",
+         "Region":"NPUB30764",
+         "Version":"01.01",
+         "File":"Double Dragon Neon US-NPUB30764-01.01.json"
+      },
+      {
+         "Game":"Dragon Ball Raging Blast US",
+         "Region":"BLUS30431",
+         "Version":"01.00",
+         "File":"Dragon Ball Raging Blast US-BLUS30431-01.00.json"
+      },
+      {
+         "Game":"Dragon Ball Raging Blast JP",
+         "Region":"BLJS10066",
+         "Version":"01.00",
+         "File":"Dragon Ball Raging Blast JP-BLJS10066-01.00.json"
+      },
+      {
+         "Game":"Dragon Ball Raging Blast EU",
+         "Region":"BLES00693",
+         "Version":"01.00",
+         "File":"Dragon Ball Raging Blast EU-BLES00693-01.00.json"
+      },
+      {
+         "Game":"Dragon Ball Raging Blast 2 EU",
+         "Region":"BLES00978",
+         "Version":"01.00",
+         "File":"Dragon Ball Raging Blast 2 EU-BLES00978-01.00.json"
+      },
+      {
+         "Game":"Dragon Ball Z - Battle Of Z EU",
+         "Region":"BLES01941",
+         "Version":"01.00",
+         "File":"Dragon Ball Z - Battle Of Z EU-BLES01941-01.00.json"
+      },
+      {
+         "Game":"Dragon Ball Z - Battle Of Z JP",
+         "Region":"BLJS10234",
+         "Version":"01.01",
+         "File":"Dragon Ball Z - Battle Of Z JP-BLJS10234-01.01.json"
+      },
+      {
+         "Game":"Dragon Ball Z Burst Limit JP",
+         "Region":"BLJS10020",
+         "Version":"01.00",
+         "File":"Dragon Ball Z Burst Limit JP-BLJS10020-01.00.json"
+      },
+      {
+         "Game":"Drag-On Dragoon 3 JP",
+         "Region":"BLJM61043",
+         "Version":"01.01",
+         "File":"Drag-On Dragoon 3 JP-BLJM61043-01.01.json"
+      },
+      {
+         "Game":"Dragon’s Crown",
+         "Region":"BLUS30767",
+         "Version":"01.00",
+         "File":"Dragon’s Crown-BLUS30767-01.00.json"
+      },
+      {
+         "Game":"Dragons Crown JP",
+         "Region":"BLJM61041",
+         "Version":"01.00",
+         "File":"Dragons Crown JP-BLJM61041-01.00.json"
+      },
+      {
+         "Game":"Dragon\u0027s Dogma US",
+         "Region":"BLUS30720",
+         "Version":"01.03",
+         "File":"Dragon\u0027s Dogma US-BLUS30720-01.03.json"
+      },
+      {
+         "Game":"Dragon\u0027s Dogma EU",
+         "Region":"BLES01356",
+         "Version":"01.03",
+         "File":"Dragon\u0027s Dogma EU-BLES01356-01.03.json"
+      },
+      {
+         "Game":"Dragons Dogma Dark Arisen EU",
+         "Region":"BLES01794",
+         "Version":"01.00",
+         "File":"Dragons Dogma Dark Arisen EU-BLES01794-01.00.json"
+      },
+      {
+         "Game":"Dragons Dogma Dark Arisen US",
+         "Region":"NPUB31117",
+         "Version":"01.00",
+         "File":"Dragons Dogma Dark Arisen US-NPUB31117-01.00.json"
+      },
+      {
+         "Game":"Dragons Dogma Dark Arisen JP",
+         "Region":"BLJM61012",
+         "Version":"01.01",
+         "File":"Dragons Dogma Dark Arisen JP-BLJM61012-01.01.json"
+      },
+      {
+         "Game":"Dragons Dogma Dark Arisen JP",
+         "Region":"BLJM31155",
+         "Version":"01.01",
+         "File":"Dragons Dogma Dark Arisen JP-BLJM31155-01.01.json"
+      },
+      {
+         "Game":"Drakengard 3 US",
+         "Region":"BLUS31197",
+         "Version":"01.00",
+         "File":"Drakengard 3 US-BLUS31197-01.00.json"
+      },
+      {
+         "Game":"DuckTales Remastered EU",
+         "Region":"NPEB01287",
+         "Version":"01.01",
+         "File":"DuckTales Remastered EU-NPEB01287-01.01.json"
+      },
+      {
+         "Game":"Duke Nukem Forever EU",
+         "Region":"BLES01147",
+         "Version":"01.01",
+         "File":"Duke Nukem Forever EU-BLES01147-01.01.json"
+      },
+      {
+         "Game":"Dynasty Warriors 7 Empires EU",
+         "Region":"BLES01795",
+         "Version":"01.00",
+         "File":"Dynasty Warriors 7 Empires EU-BLES01795-01.00.json"
+      },
+      {
+         "Game":"Dynasty Warriors 7 Xtreme Legends EU",
+         "Region":"BLES01496",
+         "Version":"01.01",
+         "File":"Dynasty Warriors 7 Xtreme Legends EU-BLES01496-01.01.json"
+      },
+      {
+         "Game":"Dynasty Warriors 7 Xtreme Legends US",
+         "Region":"BLUS30690",
+         "Version":"01.00",
+         "File":"Dynasty Warriors 7 Xtreme Legends US-BLUS30690-01.00.json"
+      },
+      {
+         "Game":"Dynasty Warriors 8 US",
+         "Region":"BLUS31185",
+         "Version":"01.00",
+         "File":"Dynasty Warriors 8 US-BLUS31185-01.00.json"
+      },
+      {
+         "Game":"Dynasty Warriors Gundam 2 EU",
+         "Region":"BLES00528",
+         "Version":"01.00",
+         "File":"Dynasty Warriors Gundam 2 EU-BLES00528-01.00.json"
+      },
+      {
+         "Game":"Dynasty Warriors Gundam 3 US",
+         "Region":"BLUS30703",
+         "Version":"01.00",
+         "File":"Dynasty Warriors Gundam 3 US-BLUS30703-01.00.json"
+      },
+      {
+         "Game":"Dynasty Warriors Gundam 3 EU",
+         "Region":"BLES01301",
+         "Version":"01.00",
+         "File":"Dynasty Warriors Gundam 3 EU-BLES01301-01.00.json"
+      },
+      {
+         "Game":"Dynasty Warriors Gundam 4 JP",
+         "Region":"BLJM61140",
+         "Version":"01.00",
+         "File":"Dynasty Warriors Gundam 4 JP-BLJM61140-01.00.json"
+      },
+      {
+         "Game":"Earthworm Jim HD US",
+         "Region":"NPUB30120",
+         "Version":"01.00",
+         "File":"Earthworm Jim HD US-NPUB30120-01.00.json"
+      },
+      {
+         "Game":"El Shaddai Ascension of the Metatron JP",
+         "Region":"BLJS10117",
+         "Version":"01.01",
+         "File":"El Shaddai Ascension of the Metatron JP-BLJS10117-01.01.json"
+      },
+      {
+         "Game":"Elevator Action Deluxe US",
+         "Region":"NPUB30428",
+         "Version":"01.00",
+         "File":"Elevator Action Deluxe US-NPUB30428-01.00.json"
+      },
+      {
+         "Game":"Enchanted Arms JP",
+         "Region":"BLJS10003",
+         "Version":"01.04",
+         "File":"Enchanted Arms JP-BLJS10003-01.04.json"
+      },
+      {
+         "Game":"Enchanted Arms EU",
+         "Region":"BLES00049",
+         "Version":"01.00",
+         "File":"Enchanted Arms EU-BLES00049-01.00.json"
+      },
+      {
+         "Game":"Enemy Front US",
+         "Region":"BLUS30996",
+         "Version":"01.00",
+         "File":"Enemy Front US-BLUS30996-01.00.json"
+      },
+      {
+         "Game":"Enslaved Odyssey to the West EU",
+         "Region":"BLES00989",
+         "Version":"01.00",
+         "File":"Enslaved Odyssey to the West EU-BLES00989-01.00.json"
+      },
+      {
+         "Game":"Escha Logy no Atelier JP",
+         "Region":"BLJM61050",
+         "Version":"01.01",
+         "File":"Escha Logy no Atelier JP-BLJM61050-01.01.json"
+      },
+      {
+         "Game":"Eternal Sonata US",
+         "Region":"BLUS30161",
+         "Version":"01.00",
+         "File":"Eternal Sonata US-BLUS30161-01.00.json"
+      },
+      {
+         "Game":"F.E.A.R. US",
+         "Region":"BLUS30003",
+         "Version":"01.00",
+         "File":"F.E.A.R. US-BLUS30003-01.00.json"
+      },
+      {
+         "Game":"F.E.A.R. EU",
+         "Region":"BLES00035",
+         "Version":"01.00",
+         "File":"F.E.A.R. EU-BLES00035-01.00.json"
+      },
+      {
+         "Game":"F.E.A.R. 2 Project Origin US",
+         "Region":"BLUS30251",
+         "Version":"01.03",
+         "File":"F.E.A.R. 2 Project Origin US-BLUS30251-01.03.json"
+      },
+      {
+         "Game":"F.E.A.R. 3 US",
+         "Region":"BLUS30511",
+         "Version":"01.01",
+         "File":"F.E.A.R. 3 US-BLUS30511-01.01.json"
+      },
+      {
+         "Game":"Fairy Fencer F",
+         "Region":"BLJM61090",
+         "Version":"01.00",
+         "File":"Fairy Fencer F-BLJM61090-01.00.json"
+      },
+      {
+         "Game":"Fallout 3 Game Of The Year Edition US",
+         "Region":"BLUS30451",
+         "Version":"01.00",
+         "File":"Fallout 3 Game Of The Year Edition US-BLUS30451-01.00.json"
+      },
+      {
+         "Game":"Fallout New Vegas Ultimate Edition EU",
+         "Region":"BLES01475",
+         "Version":"01.00",
+         "File":"Fallout New Vegas Ultimate Edition EU-BLES01475-01.00.json"
+      },
+      {
+         "Game":"Family Guy Back To The Multiverse EU",
+         "Region":"BLES01625",
+         "Version":"01.00",
+         "File":"Family Guy Back To The Multiverse EU-BLES01625-01.00.json"
+      },
+      {
+         "Game":"Far Cry 2 US",
+         "Region":"BLUS30178",
+         "Version":"01.00",
+         "File":"Far Cry 2 US-BLUS30178-01.00.json"
+      },
+      {
+         "Game":"Far Cry 3 EU",
+         "Region":"NPEB01096",
+         "Version":"01.01",
+         "File":"Far Cry 3 EU-NPEB01096-01.01.json"
+      },
+      {
+         "Game":"Far Cry 3 JP",
+         "Region":"BLJM60532",
+         "Version":"01.01",
+         "File":"Far Cry 3 JP-BLJM60532-01.01.json"
+      },
+      {
+         "Game":"FIFA Soccer 12 EU",
+         "Region":"NPEB00688",
+         "Version":"01.01",
+         "File":"FIFA Soccer 12 EU-NPEB00688-01.01.json"
+      },
+      {
+         "Game":"Final Fantasy X \u0026 X-2 HD Remaster JP",
+         "Region":"BLJM61093",
+         "Version":"01.00",
+         "File":"Final Fantasy X \u0026 X-2 HD Remaster JP-BLJM61093-01.00.json"
+      },
+      {
+         "Game":"Final Fantasy XIII US",
+         "Region":"MRTC00003",
+         "Version":"01.00",
+         "File":"Final Fantasy XIII US-MRTC00003-01.00.json"
+      },
+      {
+         "Game":"Final Fantasy XIII JP",
+         "Region":"BLJM67005",
+         "Version":"01.04",
+         "File":"Final Fantasy XIII JP-BLJM67005-01.04.json"
+      },
+      {
+         "Game":"Final Fantasy XIII AS",
+         "Region":"BCAS25005",
+         "Version":"01.00",
+         "File":"Final Fantasy XIII AS-BCAS25005-01.00.json"
+      },
+      {
+         "Game":"Final Fantasy XIII-2 US",
+         "Region":"BLUS30776",
+         "Version":"01.06",
+         "File":"Final Fantasy XIII-2 US-BLUS30776-01.06.json"
+      },
+      {
+         "Game":"Final Fantasy XIII-2 EU",
+         "Region":"BLES01269",
+         "Version":"01.06",
+         "File":"Final Fantasy XIII-2 EU-BLES01269-01.06.json"
+      },
+      {
+         "Game":"Final Fantasy XIII-2 JP",
+         "Region":"BLJM60382",
+         "Version":"01.07",
+         "File":"Final Fantasy XIII-2 JP-BLJM60382-01.07.json"
+      },
+      {
+         "Game":"Final Fight Double Impact EU",
+         "Region":"NPUB30087",
+         "Version":"01.00",
+         "File":"Final Fight Double Impact EU-NPUB30087-01.00.json"
+      },
+      {
+         "Game":"Fist of the North Star Ken\u0027s Rage 2 EU",
+         "Region":"BLES01801",
+         "Version":"01.00",
+         "File":"Fist of the North Star Ken\u0027s Rage 2 EU-BLES01801-01.00.json"
+      },
+      {
+         "Game":"Folklore US",
+         "Region":"BCUS98147",
+         "Version":"01.00",
+         "File":"Folklore US-BCUS98147-01.00.json"
+      },
+      {
+         "Game":"Folklore EU",
+         "Region":"BCES00050",
+         "Version":"01.00",
+         "File":"Folklore EU-BCES00050-01.00.json"
+      },
+      {
+         "Game":"Folklore AS",
+         "Region":"BCAS20013",
+         "Version":"01.00",
+         "File":"Folklore AS-BCAS20013-01.00.json"
+      },
+      {
+         "Game":"Fracture EUR",
+         "Region":"BLES00329",
+         "Version":"1.01",
+         "File":"Fracture EUR-BLES00329-1.01.json"
+      },
+      {
+         "Game":"From Dust US",
+         "Region":"NPUB30418",
+         "Version":"01.00",
+         "File":"From Dust US-NPUB30418-01.00.json"
+      },
+      {
+         "Game":"Front Mission Evolved US",
+         "Region":"BLUS30395",
+         "Version":"01.00",
+         "File":"Front Mission Evolved US-BLUS30395-01.00.json"
+      },
+      {
+         "Game":"Front Mission Evolved JP",
+         "Region":"BLJM60206",
+         "Version":"01.02",
+         "File":"Front Mission Evolved JP-BLJM60206-01.02.json"
+      },
+      {
+         "Game":"Front Mission Evolved EU",
+         "Region":"BLES00788",
+         "Version":"01.00",
+         "File":"Front Mission Evolved EU-BLES00788-01.00.json"
+      },
+      {
+         "Game":"Fuse EU",
+         "Region":"BLES01724",
+         "Version":"01.00",
+         "File":"Fuse EU-BLES01724-01.00.json"
+      },
+      {
+         "Game":"G.I. Joe The Rise of Cobra AS",
+         "Region":"BLAS50133",
+         "Version":"01.00",
+         "File":"G.I. Joe The Rise of Cobra AS-BLAS50133-01.00.json"
+      },
+      {
+         "Game":"Galaga Legions DX US",
+         "Region":"NPUB30321",
+         "Version":"01.00",
+         "File":"Galaga Legions DX US-NPUB30321-01.00.json"
+      },
+      {
+         "Game":"Genji Days of the Blade US",
+         "Region":"BCUS98131",
+         "Version":"01.00",
+         "File":"Genji Days of the Blade US-BCUS98131-01.00.json"
+      },
+      {
+         "Game":"Genji Days of the Blade EU",
+         "Region":"BCES00002",
+         "Version":"01.00",
+         "File":"Genji Days of the Blade EU-BCES00002-01.00.json"
+      },
+      {
+         "Game":"Genji Kamui Souran AS",
+         "Region":"BCAS20002",
+         "Version":"01.01",
+         "File":"Genji Kamui Souran AS-BCAS20002-01.01.json"
+      },
+      {
+         "Game":"Genji Kamui Souran JP",
+         "Region":"BCJS30002",
+         "Version":"01.00",
+         "File":"Genji Kamui Souran JP-BCJS30002-01.00.json"
+      },
+      {
+         "Game":"GhostBusters:The Video Game EU",
+         "Region":"BCES00642",
+         "Version":"v1.03",
+         "File":"GhostBusters-The Video Game EU-BCES00642-v1.03.json"
+      },
+      {
+         "Game":"GhostBusters:The Video Game EU",
+         "Region":"BLUS30307",
+         "Version":"v1.03",
+         "File":"GhostBusters-The Video Game EU-BLUS30307-v1.03.json"
+      },
+      {
+         "Game":"God of War 3 US",
+         "Region":"BCUS98111",
+         "Version":"01.00",
+         "File":"God of War 3 US-BCUS98111-01.00.json"
+      },
+      {
+         "Game":"God of War 3 JP",
+         "Region":"BCJS37001",
+         "Version":"01.00",
+         "File":"God of War 3 JP-BCJS37001-01.00.json"
+      },
+      {
+         "Game":"God of War 3 EU",
+         "Region":"BCES00510",
+         "Version":"01.00",
+         "File":"God of War 3 EU-BCES00510-01.00.json"
+      },
+      {
+         "Game":"God of War 3 EU",
+         "Region":"BCES00799",
+         "Version":"01.00",
+         "File":"God of War 3 EU-BCES00799-01.00.json"
+      },
+      {
+         "Game":"God of War 3 AS",
+         "Region":"BCAS25003",
+         "Version":"01.03",
+         "File":"God of War 3 AS-BCAS25003-01.03.json"
+      },
+      {
+         "Game":"God Of War Ascension AS",
+         "Region":"BCAS25016",
+         "Version":"01.00",
+         "File":"God Of War Ascension AS-BCAS25016-01.00.json"
+      },
+      {
+         "Game":"God Of War Ascension US",
+         "Region":"BCUS98232",
+         "Version":"01.00",
+         "File":"God Of War Ascension US-BCUS98232-01.00.json"
+      },
+      {
+         "Game":"God Of War Ascension EU",
+         "Region":"BCES01741",
+         "Version":"01.00",
+         "File":"God Of War Ascension EU-BCES01741-01.00.json"
+      },
+      {
+         "Game":"God of War Chains of Olympus US",
+         "Region":"NPUA80637",
+         "Version":"01.00",
+         "File":"God of War Chains of Olympus US-NPUA80637-01.00.json"
+      },
+      {
+         "Game":"God of War Collection US",
+         "Region":"BCUS98229",
+         "Version":"01.00",
+         "File":"God of War Collection US-BCUS98229-01.00.json"
+      },
+      {
+         "Game":"God of War Collection EU",
+         "Region":"BCES00800",
+         "Version":"01.00",
+         "File":"God of War Collection EU-BCES00800-01.00.json"
+      },
+      {
+         "Game":"God of War Ghost of Sparta HD US",
+         "Region":"NPUA80636",
+         "Version":"01.00",
+         "File":"God of War Ghost of Sparta HD US-NPUA80636-01.00.json"
+      },
+      {
+         "Game":"God of War III (Ultimate Edition) US",
+         "Region":"BCUS98231",
+         "Version":"01.00",
+         "File":"God of War III (Ultimate Edition) US-BCUS98231-01.00.json"
+      },
+      {
+         "Game":"Golden Axe Beast Rider US",
+         "Region":"BLUS30209",
+         "Version":"01.00",
+         "File":"Golden Axe Beast Rider US-BLUS30209-01.00.json"
+      },
+      {
+         "Game":"Gran Turismo 5 US",
+         "Region":"BCUS98114",
+         "Version":"01.09",
+         "File":"Gran Turismo 5 US-BCUS98114-01.09.json"
+      },
+      {
+         "Game":"Gran Turismo 5 EU",
+         "Region":"BCES00569",
+         "Version":"01.09",
+         "File":"Gran Turismo 5 EU-BCES00569-01.09.json"
+      },
+      {
+         "Game":"Gran Turismo 5 AS",
+         "Region":"BCAS20108",
+         "Version":"01.09",
+         "File":"Gran Turismo 5 AS-BCAS20108-01.09.json"
+      },
+      {
+         "Game":"Gran Turismo 5 Prologue JP",
+         "Region":"BCJS30017",
+         "Version":"03.00",
+         "File":"Gran Turismo 5 Prologue JP-BCJS30017-03.00.json"
+      },
+      {
+         "Game":"Gran Turismo 6 EU",
+         "Region":"BCES01893",
+         "Version":"01.08",
+         "File":"Gran Turismo 6 EU-BCES01893-01.08.json"
+      },
+      {
+         "Game":"Grand Theft Auto IV US",
+         "Region":"BLUS30127",
+         "Version":"01.01",
+         "File":"Grand Theft Auto IV US-BLUS30127-01.01.json"
+      },
+      {
+         "Game":"Grand Theft Auto IV EU",
+         "Region":"BLES00229",
+         "Version":"01.01",
+         "File":"Grand Theft Auto IV EU-BLES00229-01.01.json"
+      },
+      {
+         "Game":"Grand Theft Auto IV Complete Edition JP",
+         "Region":"BLJM60346",
+         "Version":"01.00",
+         "File":"Grand Theft Auto IV Complete Edition JP-BLJM60346-01.00.json"
+      },
+      {
+         "Game":"Grand Theft Auto IV Complete Edition EU",
+         "Region":"BLES01128",
+         "Version":"01.00",
+         "File":"Grand Theft Auto IV Complete Edition EU-BLES01128-01.00.json"
+      },
+      {
+         "Game":"Grand Theft Auto IV Episodes From Liberty City JP",
+         "Region":"BLJM60235",
+         "Version":"01",
+         "File":"Grand Theft Auto IV Episodes From Liberty City JP-BLJM60235-01.json"
+      },
+      {
+         "Game":"Grand Theft Auto IV Episodes From Liberty City EU",
+         "Region":"NPEB00907",
+         "Version":"",
+         "File":"Grand Theft Auto IV Episodes From Liberty City EU-NPEB00907-.json"
+      },
+      {
+         "Game":"Grand Theft Auto IV Episodes From Liberty City EU",
+         "Region":"BLES00887",
+         "Version":"01",
+         "File":"Grand Theft Auto IV Episodes From Liberty City EU-BLES00887-01.json"
+      },
+      {
+         "Game":"Grand Theft Auto IV Episodes From Liberty City US",
+         "Region":"BLUS30524",
+         "Version":"01",
+         "File":"Grand Theft Auto IV Episodes From Liberty City US-BLUS30524-01.json"
+      },
+      {
+         "Game":"Grand Theft Auto V US",
+         "Region":"BLUS31156",
+         "Version":"01.05",
+         "File":"Grand Theft Auto V US-BLUS31156-01.05.json"
+      },
+      {
+         "Game":"Grand Theft Auto V EU",
+         "Region":"BLES01807",
+         "Version":"01.06",
+         "File":"Grand Theft Auto V EU-BLES01807-01.06.json"
+      },
+      {
+         "Game":"Grand Theft Auto V JP",
+         "Region":"BLJM61019",
+         "Version":"01.00",
+         "File":"Grand Theft Auto V JP-BLJM61019-01.00.json"
+      },
+      {
+         "Game":"Gundam Breaker",
+         "Region":"BLJS10197",
+         "Version":"01.00",
+         "File":"Gundam Breaker-BLJS10197-01.00.json"
+      },
+      {
+         "Game":"Gundam Musou JP",
+         "Region":"BLJM60018",
+         "Version":"01.01",
+         "File":"Gundam Musou JP-BLJM60018-01.01.json"
+      },
+      {
+         "Game":"Gundam Musou 2 JP",
+         "Region":"BLJM60111",
+         "Version":"01.03",
+         "File":"Gundam Musou 2 JP-BLJM60111-01.03.json"
+      },
+      {
+         "Game":"Gundam Musou 3 JP",
+         "Region":"BLJM60300",
+         "Version":"01.02",
+         "File":"Gundam Musou 3 JP-BLJM60300-01.02.json"
+      },
+      {
+         "Game":"Hard Corps Uprising US",
+         "Region":"NPUB30096",
+         "Version":"01.00",
+         "File":"Hard Corps Uprising US-NPUB30096-01.00.json"
+      },
+      {
+         "Game":"Hard Corps Uprising JP",
+         "Region":"NPJB00081",
+         "Version":"01.00",
+         "File":"Hard Corps Uprising JP-NPJB00081-01.00.json"
+      },
+      {
+         "Game":"Hard Corps Uprising EU",
+         "Region":"NPEB00332",
+         "Version":"01.00",
+         "File":"Hard Corps Uprising EU-NPEB00332-01.00.json"
+      },
+      {
+         "Game":"Hatsune Miku Project Diva F",
+         "Region":"BLJM60527",
+         "Version":"01.00",
+         "File":"Hatsune Miku Project Diva F-BLJM60527-01.00.json"
+      },
+      {
+         "Game":"Hatsune Miku Project Diva F 2nd JP",
+         "Region":"BLJM61079",
+         "Version":"01.00",
+         "File":"Hatsune Miku Project Diva F 2nd JP-BLJM61079-01.00.json"
+      },
+      {
+         "Game":"Haze EU",
+         "Region":"BLES00169",
+         "Version":"1.36",
+         "File":"Haze EU-BLES00169-1.36.json"
+      },
+      {
+         "Game":"Heavenly Sword AS",
+         "Region":"BCAS20016",
+         "Version":"01.00",
+         "File":"Heavenly Sword AS-BCAS20016-01.00.json"
+      },
+      {
+         "Game":"Heavy Weapon US",
+         "Region":"NPUA30004",
+         "Version":"01.00",
+         "File":"Heavy Weapon US-NPUA30004-01.00.json"
+      },
+      {
+         "Game":"Hellboy The Science of Evil EU",
+         "Region":"BLES00090",
+         "Version":"01.01",
+         "File":"Hellboy The Science of Evil EU-BLES00090-01.01.json"
+      },
+      {
+         "Game":"Hitman Absolution EU",
+         "Region":"BLES01403",
+         "Version":"01.01",
+         "File":"Hitman Absolution EU-BLES01403-01.01.json"
+      },
+      {
+         "Game":"Hitman Absolution EU",
+         "Region":"BLES01641",
+         "Version":"01.00",
+         "File":"Hitman Absolution EU-BLES01641-01.00.json"
+      },
+      {
+         "Game":"Hitman Absolution JP",
+         "Region":"BLJM61003",
+         "Version":"01.00",
+         "File":"Hitman Absolution JP-BLJM61003-01.00.json"
+      },
+      {
+         "Game":"Hitman Absolution US",
+         "Region":"NPUB30744",
+         "Version":"01.00",
+         "File":"Hitman Absolution US-NPUB30744-01.00.json"
+      },
+      {
+         "Game":"Hokuto Musou JP",
+         "Region":"BLJM60196",
+         "Version":"01.02",
+         "File":"Hokuto Musou JP-BLJM60196-01.02.json"
+      },
+      {
+         "Game":"Hokuto Musou International JP",
+         "Region":"BLJM60303",
+         "Version":"01.00",
+         "File":"Hokuto Musou International JP-BLJM60303-01.00.json"
+      },
+      {
+         "Game":"Homefront US",
+         "Region":"NPUB30572",
+         "Version":"01.04",
+         "File":"Homefront US-NPUB30572-01.04.json"
+      },
+      {
+         "Game":"Homefront EU",
+         "Region":"BLES00962",
+         "Version":"01.00",
+         "File":"Homefront EU-BLES00962-01.00.json"
+      },
+      {
+         "Game":"Hunted The Demon\u0027s Forge EU",
+         "Region":"BLES01310",
+         "Version":"01.01",
+         "File":"Hunted The Demon\u0027s Forge EU-BLES01310-01.01.json"
+      },
+      {
+         "Game":"Hyperdimension Neptunia US",
+         "Region":"BLUS30701",
+         "Version":"01.00",
+         "File":"Hyperdimension Neptunia US-BLUS30701-01.00.json"
+      },
+      {
+         "Game":"Hyperdimension Neptunia mk2 US",
+         "Region":"BLUS30901",
+         "Version":"01.00",
+         "File":"Hyperdimension Neptunia mk2 US-BLUS30901-01.00.json"
+      },
+      {
+         "Game":"Hyperdimension Neptunia Victory JP",
+         "Region":"BLJM60492",
+         "Version":"01.02",
+         "File":"Hyperdimension Neptunia Victory JP-BLJM60492-01.02.json"
+      },
+      {
+         "Game":"Hyperdimension Neptunia Victory EU",
+         "Region":"BLES01788",
+         "Version":"01.00",
+         "File":"Hyperdimension Neptunia Victory EU-BLES01788-01.00.json"
+      },
+      {
+         "Game":"ICO JP",
+         "Region":"BCJS30070",
+         "Version":"01.00",
+         "File":"ICO JP-BCJS30070-01.00.json"
+      },
+      {
+         "Game":"ICO \u0026 Shadow of the Colossus Collection EU",
+         "Region":"BCES01097",
+         "Version":"01.01",
+         "File":"ICO \u0026 Shadow of the Colossus Collection EU-BCES01097-01.01.json"
+      },
+      {
+         "Game":"inFamous EU",
+         "Region":"BCES00220",
+         "Version":"01.01",
+         "File":"inFamous EU-BCES00220-01.01.json"
+      },
+      {
+         "Game":"inFamous AS",
+         "Region":"BCAS20074",
+         "Version":"01.00",
+         "File":"inFamous AS-BCAS20074-01.00.json"
+      },
+      {
+         "Game":"inFamous US",
+         "Region":"BCUS98119",
+         "Version":"01.00",
+         "File":"inFamous US-BCUS98119-01.00.json"
+      },
+      {
+         "Game":"inFamous 2 US",
+         "Region":"BCUS98125",
+         "Version":"01.00",
+         "File":"inFamous 2 US-BCUS98125-01.00.json"
+      },
+      {
+         "Game":"inFamous 2 EU",
+         "Region":"BCES01143",
+         "Version":"01.01",
+         "File":"inFamous 2 EU-BCES01143-01.01.json"
+      },
+      {
+         "Game":"inFamous 2 AS",
+         "Region":"BCAS20181",
+         "Version":"01.00",
+         "File":"inFamous 2 AS-BCAS20181-01.00.json"
+      },
+      {
+         "Game":"inFamous 2 Festival of Blood US",
+         "Region":"NPUA80657",
+         "Version":"01.00",
+         "File":"inFamous 2 Festival of Blood US-NPUA80657-01.00.json"
+      },
+      {
+         "Game":"Initial D Extreme Stage JP",
+         "Region":"BLJM60055",
+         "Version":"01.01",
+         "File":"Initial D Extreme Stage JP-BLJM60055-01.01.json"
+      },
+      {
+         "Game":"Inversion US",
+         "Region":"BLUS30360",
+         "Version":"01.00",
+         "File":"Inversion US-BLUS30360-01.00.json"
+      },
+      {
+         "Game":"Iron Man EU",
+         "Region":"BLES00247",
+         "Version":"01.00",
+         "File":"Iron Man EU-BLES00247-01.00.json"
+      },
+      {
+         "Game":"Jikkyou Powerful Pro Yakyuu 2013 JP",
+         "Region":"BLJM61083",
+         "Version":"01.01",
+         "File":"Jikkyou Powerful Pro Yakyuu 2013 JP-BLJM61083-01.01.json"
+      },
+      {
+         "Game":"JoJo\u0027s Bizarre Adventure All-Star Battle JP",
+         "Region":"BLJS10217",
+         "Version":"01.01",
+         "File":"JoJo\u0027s Bizarre Adventure All-Star Battle JP-BLJS10217-01.01.json"
+      },
+      {
+         "Game":"J-STAR Victory VS JP",
+         "Region":"BLJS10258",
+         "Version":"01.01",
+         "File":"J-STAR Victory VS JP-BLJS10258-01.01.json"
+      },
+      {
+         "Game":"Just Cause 2 EU",
+         "Region":"BLES00517",
+         "Version":"01.02",
+         "File":"Just Cause 2 EU-BLES00517-01.02.json"
+      },
+      {
+         "Game":"Just Cause 2 US",
+         "Region":"BLUS30400",
+         "Version":"01.02",
+         "File":"Just Cause 2 US-BLUS30400-01.02.json"
+      },
+      {
+         "Game":"Kamen Rider Battlide War",
+         "Region":"BLJS10220",
+         "Version":"01.01",
+         "File":"Kamen Rider Battlide War-BLJS10220-01.01.json"
+      },
+      {
+         "Game":"Kamisama To Unnmeikakumei No Paradox",
+         "Region":"BLJS10202",
+         "Version":"01.00",
+         "File":"Kamisama To Unnmeikakumei No Paradox-BLJS10202-01.00.json"
+      },
+      {
+         "Game":"Katamari Forever US",
+         "Region":"BLUS30336",
+         "Version":"01.00",
+         "File":"Katamari Forever US-BLUS30336-01.00.json"
+      },
+      {
+         "Game":"Katamari Forever EU",
+         "Region":"BLES00658",
+         "Version":"01.00",
+         "File":"Katamari Forever EU-BLES00658-01.00.json"
+      },
+      {
+         "Game":"Ken to Mahou to Gakuen Mono 2G JP",
+         "Region":"BLJM60278",
+         "Version":"01.02",
+         "File":"Ken to Mahou to Gakuen Mono 2G JP-BLJM60278-01.02.json"
+      },
+      {
+         "Game":"Ken to Mahou to Gakuen Mono 3 JP",
+         "Region":"BLJM60258",
+         "Version":"01.03",
+         "File":"Ken to Mahou to Gakuen Mono 3 JP-BLJM60258-01.03.json"
+      },
+      {
+         "Game":"Kidou Senshi Gundam JP",
+         "Region":"BLJS10154",
+         "Version":"01.01",
+         "File":"Kidou Senshi Gundam JP-BLJS10154-01.01.json"
+      },
+      {
+         "Game":"Killer Is Dead US",
+         "Region":"BLUS31186",
+         "Version":"01.00",
+         "File":"Killer Is Dead US-BLUS31186-01.00.json"
+      },
+      {
+         "Game":"Killer is Dead JP",
+         "Region":"BLJS10215",
+         "Version":"01.00",
+         "File":"Killer is Dead JP-BLJS10215-01.00.json"
+      },
+      {
+         "Game":"Killzone 2 US",
+         "Region":"BCUS98116",
+         "Version":"01.29",
+         "File":"Killzone 2 US-BCUS98116-01.29.json"
+      },
+      {
+         "Game":"Killzone 2 EU",
+         "Region":"BCES00081",
+         "Version":"01.29",
+         "File":"Killzone 2 EU-BCES00081-01.29.json"
+      },
+      {
+         "Game":"Killzone 2 AS",
+         "Region":"BCAS20066",
+         "Version":"01.02",
+         "File":"Killzone 2 AS-BCAS20066-01.02.json"
+      },
+      {
+         "Game":"Killzone 3 EU",
+         "Region":"BCES01007",
+         "Version":"01.14",
+         "File":"Killzone 3 EU-BCES01007-01.14.json"
+      },
+      {
+         "Game":"Killzone 3 US",
+         "Region":"BCUS98234",
+         "Version":"01.14",
+         "File":"Killzone 3 US-BCUS98234-01.14.json"
+      },
+      {
+         "Game":"Kingdom Hearts HD 1.5 ReMIX US",
+         "Region":"BLUS31212",
+         "Version":"01.00",
+         "File":"Kingdom Hearts HD 1.5 ReMIX US-BLUS31212-01.00.json"
+      },
+      {
+         "Game":"Kingdom Hearts HD 1.5 ReMIX JP",
+         "Region":"BLJM60589",
+         "Version":"01.00",
+         "File":"Kingdom Hearts HD 1.5 ReMIX JP-BLJM60589-01.00.json"
+      },
+      {
+         "Game":"Kingdoms of Amalur Reckoning US",
+         "Region":"BLUS30710",
+         "Version":"01.02",
+         "File":"Kingdoms of Amalur Reckoning US-BLUS30710-01.02.json"
+      },
+      {
+         "Game":"Kingdoms of Amalur Reckoning EU",
+         "Region":"BLES01251",
+         "Version":"01.02",
+         "File":"Kingdoms of Amalur Reckoning EU-BLES01251-01.02.json"
+      },
+      {
+         "Game":"Knights Contract JP",
+         "Region":"BLJS10088",
+         "Version":"01.01",
+         "File":"Knights Contract JP-BLJS10088-01.01.json"
+      },
+      {
+         "Game":"Knights Contract EU",
+         "Region":"BLES01001",
+         "Version":"01.00",
+         "File":"Knights Contract EU-BLES01001-01.00.json"
+      },
+      {
+         "Game":"L.A Noire EU",
+         "Region":"BLES00933",
+         "Version":"01.00",
+         "File":"L.A Noire EU-BLES00933-01.00.json"
+      },
+      {
+         "Game":"L.A Noire US",
+         "Region":"BLUS30554",
+         "Version":"01.00",
+         "File":"L.A Noire US-BLUS30554-01.00.json"
+      },
+      {
+         "Game":"Lair AS",
+         "Region":"BCAS20014",
+         "Version":"01.00",
+         "File":"Lair AS-BCAS20014-01.00.json"
+      },
+      {
+         "Game":"Lara Croft and The Guardian of Light US\u003e01.00",
+         "Region":"NPUB30225",
+         "Version":"",
+         "File":"Lara Croft and The Guardian of Light US-01.00-NPUB30225-.json"
+      },
+      {
+         "Game":"Last Rebellion JP",
+         "Region":"BLJS10070",
+         "Version":"01.02",
+         "File":"Last Rebellion JP-BLJS10070-01.02.json"
+      },
+      {
+         "Game":"Last Rebellion EU",
+         "Region":"BLES00861",
+         "Version":"01.02",
+         "File":"Last Rebellion EU-BLES00861-01.02.json"
+      },
+      {
+         "Game":"LEGO Batman The Videogame US",
+         "Region":"BLUS30175",
+         "Version":"01.01",
+         "File":"LEGO Batman The Videogame US-BLUS30175-01.01.json"
+      },
+      {
+         "Game":"LEGO Marvel Super Heroes EU",
+         "Region":"BLES01831",
+         "Version":"01.02",
+         "File":"LEGO Marvel Super Heroes EU-BLES01831-01.02.json"
+      },
+      {
+         "Game":"LEGO Marvel Super Heroes US",
+         "Region":"BLUS31161",
+         "Version":"01.03",
+         "File":"LEGO Marvel Super Heroes US-BLUS31161-01.03.json"
+      },
+      {
+         "Game":"LEGO Star Wars III The Clone Wars US",
+         "Region":"BLUS30540",
+         "Version":"01.01",
+         "File":"LEGO Star Wars III The Clone Wars US-BLUS30540-01.01.json"
+      },
+      {
+         "Game":"LEGO Star Wars III The Clone Wars EU",
+         "Region":"BLES00934",
+         "Version":"01.01",
+         "File":"LEGO Star Wars III The Clone Wars EU-BLES00934-01.01.json"
+      },
+      {
+         "Game":"LEGO The Hobbit US",
+         "Region":"BLUS31392",
+         "Version":"01.00",
+         "File":"LEGO The Hobbit US-BLUS31392-01.00.json"
+      },
+      {
+         "Game":"Lightning Returns - Final Fantasy XIII JP",
+         "Region":"BLJM60558",
+         "Version":"01.01",
+         "File":"Lightning Returns - Final Fantasy XIII JP-BLJM60558-01.01.json"
+      },
+      {
+         "Game":"Lightning Returns - Final Fantasy XIII JP",
+         "Region":"NPJB00326",
+         "Version":"01.01",
+         "File":"Lightning Returns - Final Fantasy XIII JP-NPJB00326-01.01.json"
+      },
+      {
+         "Game":"Lightning Returns - Final Fantasy XIII AS",
+         "Region":"BCAS20279",
+         "Version":"01.01",
+         "File":"Lightning Returns - Final Fantasy XIII AS-BCAS20279-01.01.json"
+      },
+      {
+         "Game":"Lightning Returns - Final Fantasy XIII EU",
+         "Region":"BLES01811",
+         "Version":"01.01",
+         "File":"Lightning Returns - Final Fantasy XIII EU-BLES01811-01.01.json"
+      },
+      {
+         "Game":"Little Big Planet AS",
+         "Region":"BCAS20078",
+         "Version":"01.30",
+         "File":"Little Big Planet AS-BCAS20078-01.30.json"
+      },
+      {
+         "Game":"Little Big Planet AS",
+         "Region":"BCAS20058",
+         "Version":"02.00",
+         "File":"Little Big Planet AS-BCAS20058-02.00.json"
+      },
+      {
+         "Game":"Little Big Planet 2 AS",
+         "Region":"BCAS20113",
+         "Version":"01.00",
+         "File":"Little Big Planet 2 AS-BCAS20113-01.00.json"
+      },
+      {
+         "Game":"Little Big Planet 2 EU",
+         "Region":"BCES00850",
+         "Version":"01.00",
+         "File":"Little Big Planet 2 EU-BCES00850-01.00.json"
+      },
+      {
+         "Game":"Lollipop Chainsaw EU",
+         "Region":"BLES01525",
+         "Version":"01.00",
+         "File":"Lollipop Chainsaw EU-BLES01525-01.00.json"
+      },
+      {
+         "Game":"Lollipop Chainsaw (PE) JP",
+         "Region":"BLJS10125",
+         "Version":"01.00",
+         "File":"Lollipop Chainsaw (PE) JP-BLJS10125-01.00.json"
+      },
+      {
+         "Game":"Lollipop Chainsaw (PE) US",
+         "Region":"BLUS30917",
+         "Version":"01.00",
+         "File":"Lollipop Chainsaw (PE) US-BLUS30917-01.00.json"
+      },
+      {
+         "Game":"Lost Planet 2 JP",
+         "Region":"MRTC00002",
+         "Version":"01.01",
+         "File":"Lost Planet 2 JP-MRTC00002-01.01.json"
+      },
+      {
+         "Game":"Macross 30 Ginga o Tsunagu Utagoe JP",
+         "Region":"BLJS10184",
+         "Version":"01.00",
+         "File":"Macross 30 Ginga o Tsunagu Utagoe JP-BLJS10184-01.00.json"
+      },
+      {
+         "Game":"Macross Frontier Theatrical Movie \u0027Itsuwari No Uta Hi\u0027",
+         "Region":"BLJS93001",
+         "Version":"",
+         "File":"Macross Frontier Theatrical Movie \u0027Itsuwari No Uta Hi\u0027-BLJS93001-.json"
+      },
+      {
+         "Game":"Mafia 2 EU",
+         "Region":"BLES00521",
+         "Version":"01.01",
+         "File":"Mafia 2 EU-BLES00521-01.01.json"
+      },
+      {
+         "Game":"Makai Senki Disgaea 3",
+         "Region":"BLJS10011",
+         "Version":"05.10",
+         "File":"Makai Senki Disgaea 3-BLJS10011-05.10.json"
+      },
+      {
+         "Game":"Makai Senki Disgaea 3 Append Disc JP",
+         "Region":"BLJS10063",
+         "Version":"01.00",
+         "File":"Makai Senki Disgaea 3 Append Disc JP-BLJS10063-01.00.json"
+      },
+      {
+         "Game":"Makai Senki Disgaea 4 JP",
+         "Region":"BLJS10095",
+         "Version":"02.10",
+         "File":"Makai Senki Disgaea 4 JP-BLJS10095-02.10.json"
+      },
+      {
+         "Game":"Malicious JP",
+         "Region":"NPJB00070",
+         "Version":"01.00",
+         "File":"Malicious JP-NPJB00070-01.00.json"
+      },
+      {
+         "Game":"Malicious EU",
+         "Region":"NPEA00366",
+         "Version":"01.00",
+         "File":"Malicious EU-NPEA00366-01.00.json"
+      },
+      {
+         "Game":"Marvel Ultimate Alliance 2 US",
+         "Region":"BLUS30294",
+         "Version":"01.00",
+         "File":"Marvel Ultimate Alliance 2 US-BLUS30294-01.00.json"
+      },
+      {
+         "Game":"Marvel Ultimate Alliance 2 EU",
+         "Region":"BLES00546",
+         "Version":"01.00",
+         "File":"Marvel Ultimate Alliance 2 EU-BLES00546-01.00.json"
+      },
+      {
+         "Game":"Marvel vs. Capcom 2 US",
+         "Region":"NPUB30068",
+         "Version":"01.00",
+         "File":"Marvel vs. Capcom 2 US-NPUB30068-01.00.json"
+      },
+      {
+         "Game":"Marvel vs. Capcom 3 US",
+         "Region":"BLUS30410",
+         "Version":"01.02",
+         "File":"Marvel vs. Capcom 3 US-BLUS30410-01.02.json"
+      },
+      {
+         "Game":"Marvel vs. Capcom 3 JP",
+         "Region":"BLJM60256",
+         "Version":"01.02",
+         "File":"Marvel vs. Capcom 3 JP-BLJM60256-01.02.json"
+      },
+      {
+         "Game":"Marvel vs. Capcom 3 EU",
+         "Region":"BLES01026",
+         "Version":"01.02",
+         "File":"Marvel vs. Capcom 3 EU-BLES01026-01.02.json"
+      },
+      {
+         "Game":"Marvel vs. Capcom 3 (SE) US",
+         "Region":"BLUS30714",
+         "Version":"01.00",
+         "File":"Marvel vs. Capcom 3 (SE) US-BLUS30714-01.00.json"
+      },
+      {
+         "Game":"Mass Effect 3 US",
+         "Region":"BLUS30853",
+         "Version":"01.00",
+         "File":"Mass Effect 3 US-BLUS30853-01.00.json"
+      },
+      {
+         "Game":"Mass Effect 3 EU",
+         "Region":"BLES01462",
+         "Version":"01.00",
+         "File":"Mass Effect 3 EU-BLES01462-01.00.json"
+      },
+      {
+         "Game":"Max Anarchy JP",
+         "Region":"BLJM60305",
+         "Version":"01.00",
+         "File":"Max Anarchy JP-BLJM60305-01.00.json"
+      },
+      {
+         "Game":"Max Payne 3 JP",
+         "Region":"BLJM60463",
+         "Version":"01.05",
+         "File":"Max Payne 3 JP-BLJM60463-01.05.json"
+      },
+      {
+         "Game":"Max Payne 3 EU",
+         "Region":"BLES01656",
+         "Version":"01.05",
+         "File":"Max Payne 3 EU-BLES01656-01.05.json"
+      },
+      {
+         "Game":"Max Payne 3 EU",
+         "Region":"BLES00942",
+         "Version":"01.05",
+         "File":"Max Payne 3 EU-BLES00942-01.05.json"
+      },
+      {
+         "Game":"Max Payne 3 US",
+         "Region":"BLUS30557",
+         "Version":"01.09",
+         "File":"Max Payne 3 US-BLUS30557-01.09.json"
+      },
+      {
+         "Game":"Medal of Honor AS",
+         "Region":"BLAS50238",
+         "Version":"01.01",
+         "File":"Medal of Honor AS-BLAS50238-01.01.json"
+      },
+      {
+         "Game":"Medal of Honor Warfighter US",
+         "Region":"BLUS30990",
+         "Version":"01.00",
+         "File":"Medal of Honor Warfighter US-BLUS30990-01.00.json"
+      },
+      {
+         "Game":"Mega Man 10 US",
+         "Region":"NPUB30114",
+         "Version":"01.00",
+         "File":"Mega Man 10 US-NPUB30114-01.00.json"
+      },
+      {
+         "Game":"Mega Man 9 US",
+         "Region":"NPUB30036",
+         "Version":"01.00",
+         "File":"Mega Man 9 US-NPUB30036-01.00.json"
+      },
+      {
+         "Game":"Mercenaries 2 World in Flames US",
+         "Region":"BLUS30056",
+         "Version":"01.00",
+         "File":"Mercenaries 2 World in Flames US-BLUS30056-01.00.json"
+      },
+      {
+         "Game":"Metal Gear Rising Revengeance EU",
+         "Region":"BLES01750",
+         "Version":"01.01",
+         "File":"Metal Gear Rising Revengeance EU-BLES01750-01.01.json"
+      },
+      {
+         "Game":"Metal Gear Rising Revengeance",
+         "Region":"BLJM60554",
+         "Version":"01.03",
+         "File":"Metal Gear Rising Revengeance-BLJM60554-01.03.json"
+      },
+      {
+         "Game":"Metal Gear Solid 4 Guns of the Patriots US",
+         "Region":"BLUS30109",
+         "Version":"01.01",
+         "File":"Metal Gear Solid 4 Guns of the Patriots US-BLUS30109-01.01.json"
+      },
+      {
+         "Game":"Metal Gear Solid 4 Guns of the Patriots EU",
+         "Region":"BLES00246",
+         "Version":"01.01",
+         "File":"Metal Gear Solid 4 Guns of the Patriots EU-BLES00246-01.01.json"
+      },
+      {
+         "Game":"Metal Gear Solid 4 Guns of the Patriots JP",
+         "Region":"BLJM67001",
+         "Version":"01.03",
+         "File":"Metal Gear Solid 4 Guns of the Patriots JP-BLJM67001-01.03.json"
+      },
+      {
+         "Game":"Metal Gear Solid HD JP",
+         "Region":"BLJM61001",
+         "Version":"01.04",
+         "File":"Metal Gear Solid HD JP-BLJM61001-01.04.json"
+      },
+      {
+         "Game":"Metal Gear Solid HD Collection EU",
+         "Region":"BLES01419",
+         "Version":"01.00",
+         "File":"Metal Gear Solid HD Collection EU-BLES01419-01.00.json"
+      },
+      {
+         "Game":"Metal Gear Solid The Legacy Collection JP",
+         "Region":"BLJM91001",
+         "Version":"01.00",
+         "File":"Metal Gear Solid The Legacy Collection JP-BLJM91001-01.00.json"
+      },
+      {
+         "Game":"Metal Gear Solid The Legacy Collection US",
+         "Region":"BLUS30847",
+         "Version":"01.03",
+         "File":"Metal Gear Solid The Legacy Collection US-BLUS30847-01.03.json"
+      },
+      {
+         "Game":"Metal Gear Solid V - Ground Zeroes US",
+         "Region":"BLUS31369",
+         "Version":"01.01",
+         "File":"Metal Gear Solid V - Ground Zeroes US-BLUS31369-01.01.json"
+      },
+      {
+         "Game":"Metal Gear Solid V - Ground Zeroes US",
+         "Region":"NPUB31318",
+         "Version":"01.01",
+         "File":"Metal Gear Solid V - Ground Zeroes US-NPUB31318-01.01.json"
+      },
+      {
+         "Game":"Metal Gear Solid V - Ground Zeroes EU",
+         "Region":"BLES01971",
+         "Version":"01.01",
+         "File":"Metal Gear Solid V - Ground Zeroes EU-BLES01971-01.01.json"
+      },
+      {
+         "Game":"Metro Last Light US",
+         "Region":"BLUS31184",
+         "Version":"01.02",
+         "File":"Metro Last Light US-BLUS31184-01.02.json"
+      },
+      {
+         "Game":"MGS - Peace Walker HD EU",
+         "Region":"NPEB00686",
+         "Version":"01.00",
+         "File":"MGS - Peace Walker HD EU-NPEB00686-01.00.json"
+      },
+      {
+         "Game":"MGS 2 - Sons of Liberty HD EU",
+         "Region":"NPEB00685",
+         "Version":"01.00",
+         "File":"MGS 2 - Sons of Liberty HD EU-NPEB00685-01.00.json"
+      },
+      {
+         "Game":"MGS 3 - Snake Eater HD EU",
+         "Region":"NPEB00684",
+         "Version":"01.00",
+         "File":"MGS 3 - Snake Eater HD EU-NPEB00684-01.00.json"
+      },
+      {
+         "Game":"Midnight Club Los Angeles Complete Edition US",
+         "Region":"BLUS30442",
+         "Version":"01.00",
+         "File":"Midnight Club Los Angeles Complete Edition US-BLUS30442-01.00.json"
+      },
+      {
+         "Game":"Minecraft US",
+         "Region":"NPUB31419",
+         "Version":"01.04",
+         "File":"Minecraft US-NPUB31419-01.04.json"
+      },
+      {
+         "Game":"Mini Ninjas US",
+         "Region":"BLUS30284",
+         "Version":"01.00",
+         "File":"Mini Ninjas US-BLUS30284-01.00.json"
+      },
+      {
+         "Game":"Mist Of Chaos JP",
+         "Region":"BLJM60022",
+         "Version":"01.05",
+         "File":"Mist Of Chaos JP-BLJM60022-01.05.json"
+      },
+      {
+         "Game":"MLB 14: The Show",
+         "Region":"BCUS99195",
+         "Version":"01.11",
+         "File":"MLB 14- The Show-BCUS99195-01.11.json"
+      },
+      {
+         "Game":"Mobile Suit Gundam Battlefield Record JP",
+         "Region":"BLJS10050",
+         "Version":"01.02",
+         "File":"Mobile Suit Gundam Battlefield Record JP-BLJS10050-01.02.json"
+      },
+      {
+         "Game":"Mobile Suit Gundam Crossfire JP",
+         "Region":"BLJS10002",
+         "Version":"01.00",
+         "File":"Mobile Suit Gundam Crossfire JP-BLJS10002-01.00.json"
+      },
+      {
+         "Game":"Modern Combat Domination EU",
+         "Region":"NPEB00290",
+         "Version":"01.00",
+         "File":"Modern Combat Domination EU-NPEB00290-01.00.json"
+      },
+      {
+         "Game":"Moon Diver US",
+         "Region":"NPUB30345",
+         "Version":"01.00",
+         "File":"Moon Diver US-NPUB30345-01.00.json"
+      },
+      {
+         "Game":"Mortal Kombat US",
+         "Region":"NPUB30668",
+         "Version":"01.02",
+         "File":"Mortal Kombat US-NPUB30668-01.02.json"
+      },
+      {
+         "Game":"Mortal Kombat US",
+         "Region":"BLUS30522",
+         "Version":"01.05",
+         "File":"Mortal Kombat US-BLUS30522-01.05.json"
+      },
+      {
+         "Game":"Mortal Kombat EU",
+         "Region":"BLES01132",
+         "Version":"01.02",
+         "File":"Mortal Kombat EU-BLES01132-01.02.json"
+      },
+      {
+         "Game":"Mortal Kombat Arcade Kollection US",
+         "Region":"NPUB30468",
+         "Version":"01.02",
+         "File":"Mortal Kombat Arcade Kollection US-NPUB30468-01.02.json"
+      },
+      {
+         "Game":"Mortal Kombat II EU",
+         "Region":"NPEB00002",
+         "Version":"01.00",
+         "File":"Mortal Kombat II EU-NPEB00002-01.00.json"
+      },
+      {
+         "Game":"Mortal Kombat Komplete Edition EU",
+         "Region":"BLES01508",
+         "Version":"01.05",
+         "File":"Mortal Kombat Komplete Edition EU-BLES01508-01.05.json"
+      },
+      {
+         "Game":"Mortal Kombat vs DC Universe US",
+         "Region":"BLUS30246",
+         "Version":"01.02",
+         "File":"Mortal Kombat vs DC Universe US-BLUS30246-01.02.json"
+      },
+      {
+         "Game":"Mortal Kombat vs DC Universe EU",
+         "Region":"BLES00441",
+         "Version":"01.01",
+         "File":"Mortal Kombat vs DC Universe EU-BLES00441-01.01.json"
+      },
+      {
+         "Game":"MotorStorm Apocalypse US",
+         "Region":"BCUS98242",
+         "Version":"01.02",
+         "File":"MotorStorm Apocalypse US-BCUS98242-01.02.json"
+      },
+      {
+         "Game":"MotorStorm Apocalypse EU",
+         "Region":"BCES01104",
+         "Version":"01.04",
+         "File":"MotorStorm Apocalypse EU-BCES01104-01.04.json"
+      },
+      {
+         "Game":"MotorStorm Apocalypse EU",
+         "Region":"BCES00484",
+         "Version":"01.02",
+         "File":"MotorStorm Apocalypse EU-BCES00484-01.02.json"
+      },
+      {
+         "Game":"MotorStorm Pacific Rift US",
+         "Region":"BCUS98155",
+         "Version":"01.02",
+         "File":"MotorStorm Pacific Rift US-BCUS98155-01.02.json"
+      },
+      {
+         "Game":"Mugen Souls JP",
+         "Region":"BLJM60456",
+         "Version":"01.00",
+         "File":"Mugen Souls JP-BLJM60456-01.00.json"
+      },
+      {
+         "Game":"Mugen Souls EU",
+         "Region":"BLES01723",
+         "Version":"01.00",
+         "File":"Mugen Souls EU-BLES01723-01.00.json"
+      },
+      {
+         "Game":"Musou Orochi 2 Ultimate JP",
+         "Region":"BLJM61084",
+         "Version":"01.02",
+         "File":"Musou Orochi 2 Ultimate JP-BLJM61084-01.02.json"
+      },
+      {
+         "Game":"Musou Orochi Z JP",
+         "Region":"BLJM60139",
+         "Version":"01.01",
+         "File":"Musou Orochi Z JP-BLJM60139-01.01.json"
+      },
+      {
+         "Game":"Musou Orochi Z AS",
+         "Region":"BLAS50130",
+         "Version":"01.01",
+         "File":"Musou Orochi Z AS-BLAS50130-01.01.json"
+      },
+      {
+         "Game":"Narco Terror EU",
+         "Region":"NPEB01373",
+         "Version":"01.00",
+         "File":"Narco Terror EU-NPEB01373-01.00.json"
+      },
+      {
+         "Game":"Naruto Shippuden Storm Révolution",
+         "Region":"BLES02014",
+         "Version":"01.00",
+         "File":"Naruto Shippuden Storm Révolution-BLES02014-01.00.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm JP",
+         "Region":"BLJS10043",
+         "Version":"01.01",
+         "File":"Naruto Shippuden Ultimate Ninja Storm JP-BLJS10043-01.01.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm EU",
+         "Region":"BLES00371",
+         "Version":"01.00",
+         "File":"Naruto Shippuden Ultimate Ninja Storm EU-BLES00371-01.00.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm 2 US",
+         "Region":"BLUS30495",
+         "Version":"01.00",
+         "File":"Naruto Shippuden Ultimate Ninja Storm 2 US-BLUS30495-01.00.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm 2 JP",
+         "Region":"BLJS10084",
+         "Version":"01.00",
+         "File":"Naruto Shippuden Ultimate Ninja Storm 2 JP-BLJS10084-01.00.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm 2 EU",
+         "Region":"BLES00952",
+         "Version":"01.00",
+         "File":"Naruto Shippuden Ultimate Ninja Storm 2 EU-BLES00952-01.00.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm 3 US",
+         "Region":"BLUS31066",
+         "Version":"01.01",
+         "File":"Naruto Shippuden Ultimate Ninja Storm 3 US-BLUS31066-01.01.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm 3 JP",
+         "Region":"BLJS10200",
+         "Version":"01.01",
+         "File":"Naruto Shippuden Ultimate Ninja Storm 3 JP-BLJS10200-01.01.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm 3 - Full Burst",
+         "Region":"BLUS31350",
+         "Version":"",
+         "File":"Naruto Shippuden Ultimate Ninja Storm 3 - Full Burst-BLUS31350-.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm Generations JP\u003e",
+         "Region":"BLJS10156",
+         "Version":"",
+         "File":"Naruto Shippuden Ultimate Ninja Storm Generations JP--BLJS10156-.json"
+      },
+      {
+         "Game":"Naruto Shippuden Ultimate Ninja Storm Generations EU\u003e",
+         "Region":"BLES01481",
+         "Version":"",
+         "File":"Naruto Shippuden Ultimate Ninja Storm Generations EU--BLES01481-.json"
+      },
+      {
+         "Game":"NBA 2K10 EU",
+         "Region":"BLES00655",
+         "Version":"01.00",
+         "File":"NBA 2K10 EU-BLES00655-01.00.json"
+      },
+      {
+         "Game":"NBA 2K11 US",
+         "Region":"BLUS30574",
+         "Version":"01.01",
+         "File":"NBA 2K11 US-BLUS30574-01.01.json"
+      },
+      {
+         "Game":"Need for Speed Hot Pursuit AS",
+         "Region":"BLAS50266",
+         "Version":"01.00",
+         "File":"Need for Speed Hot Pursuit AS-BLAS50266-01.00.json"
+      },
+      {
+         "Game":"Need for Speed Hot Pursuit EU",
+         "Region":"BLES00949",
+         "Version":"01.00",
+         "File":"Need for Speed Hot Pursuit EU-BLES00949-01.00.json"
+      },
+      {
+         "Game":"Need for Speed Most Rival US",
+         "Region":"BLUS31201",
+         "Version":"01.00",
+         "File":"Need for Speed Most Rival US-BLUS31201-01.00.json"
+      },
+      {
+         "Game":"Need for Speed Most Wanted EU",
+         "Region":"BLES01659",
+         "Version":"01.00",
+         "File":"Need for Speed Most Wanted EU-BLES01659-01.00.json"
+      },
+      {
+         "Game":"Need for Speed Most Wanted US",
+         "Region":"BLUS31010",
+         "Version":"01.00",
+         "File":"Need for Speed Most Wanted US-BLUS31010-01.00.json"
+      },
+      {
+         "Game":"Need for Speed ProStreet JP",
+         "Region":"BLJM60059",
+         "Version":"01.00",
+         "File":"Need for Speed ProStreet JP-BLJM60059-01.00.json"
+      },
+      {
+         "Game":"Need for Speed Shift 2 Unleashed EU",
+         "Region":"BLES01066",
+         "Version":"01.01",
+         "File":"Need for Speed Shift 2 Unleashed EU-BLES01066-01.01.json"
+      },
+      {
+         "Game":"Never Dead US",
+         "Region":"BLUS30654",
+         "Version":"01.00",
+         "File":"Never Dead US-BLUS30654-01.00.json"
+      },
+      {
+         "Game":"Never Dead EU",
+         "Region":"BLES01303",
+         "Version":"01.00",
+         "File":"Never Dead EU-BLES01303-01.00.json"
+      },
+      {
+         "Game":"Ni no Kuni Wrath of the White Witch JP",
+         "Region":"BLJS10150",
+         "Version":"01.01",
+         "File":"Ni no Kuni Wrath of the White Witch JP-BLJS10150-01.01.json"
+      },
+      {
+         "Game":"Ni no Kuni Wrath of the White Witch EU",
+         "Region":"BLES01555",
+         "Version":"01.01",
+         "File":"Ni no Kuni Wrath of the White Witch EU-BLES01555-01.01.json"
+      },
+      {
+         "Game":"Ni no Kuni Wrath of the White Witch US",
+         "Region":"NPUB30932",
+         "Version":"01.00",
+         "File":"Ni no Kuni Wrath of the White Witch US-NPUB30932-01.00.json"
+      },
+      {
+         "Game":"Nier US",
+         "Region":"BLUS30481",
+         "Version":"01.01",
+         "File":"Nier US-BLUS30481-01.01.json"
+      },
+      {
+         "Game":"Nier Replicant JP",
+         "Region":"BLJM60223",
+         "Version":"01.00",
+         "File":"Nier Replicant JP-BLJM60223-01.00.json"
+      },
+      {
+         "Game":"Ninja Gaiden 3 JP",
+         "Region":"BLJM60447",
+         "Version":"01.03",
+         "File":"Ninja Gaiden 3 JP-BLJM60447-01.03.json"
+      },
+      {
+         "Game":"Ninja Gaiden 3 Razors Edge JP",
+         "Region":"BLJM61010",
+         "Version":"01.00",
+         "File":"Ninja Gaiden 3 Razors Edge JP-BLJM61010-01.00.json"
+      },
+      {
+         "Game":"Ninja Gaiden 3 Razor\u0027s Edge US",
+         "Region":"NPUB31184",
+         "Version":"01.00",
+         "File":"Ninja Gaiden 3 Razor\u0027s Edge US-NPUB31184-01.00.json"
+      },
+      {
+         "Game":"Ninja Gaiden 3 Razor\u0027s Edge US",
+         "Region":"BLUS31175",
+         "Version":"01.00",
+         "File":"Ninja Gaiden 3 Razor\u0027s Edge US-BLUS31175-01.00.json"
+      },
+      {
+         "Game":"Ninja Gaiden 3 Razor\u0027s Edge EU",
+         "Region":"BLES01524",
+         "Version":"01.01",
+         "File":"Ninja Gaiden 3 Razor\u0027s Edge EU-BLES01524-01.01.json"
+      },
+      {
+         "Game":"Ninja Gaiden Sigma US",
+         "Region":"BLUS30036",
+         "Version":"01.01",
+         "File":"Ninja Gaiden Sigma US-BLUS30036-01.01.json"
+      },
+      {
+         "Game":"Ninja Gaiden Sigma JP",
+         "Region":"BLJS10005",
+         "Version":"01.02",
+         "File":"Ninja Gaiden Sigma JP-BLJS10005-01.02.json"
+      },
+      {
+         "Game":"Ninja Gaiden Sigma EU",
+         "Region":"BLES00072",
+         "Version":"01.00",
+         "File":"Ninja Gaiden Sigma EU-BLES00072-01.00.json"
+      },
+      {
+         "Game":"Ninja Gaiden Sigma 2 US",
+         "Region":"NPUB30852",
+         "Version":"01.00",
+         "File":"Ninja Gaiden Sigma 2 US-NPUB30852-01.00.json"
+      },
+      {
+         "Game":"Ninja Gaiden Sigma 2 US",
+         "Region":"BLUS30380",
+         "Version":"01.02",
+         "File":"Ninja Gaiden Sigma 2 US-BLUS30380-01.02.json"
+      },
+      {
+         "Game":"Ninja Gaiden Sigma 2 JP",
+         "Region":"BLJM60168",
+         "Version":"01.01-01.03",
+         "File":"Ninja Gaiden Sigma 2 JP-BLJM60168-01.01-01.03.json"
+      },
+      {
+         "Game":"Ninja Gaiden Sigma 2 EU",
+         "Region":"BLES00736",
+         "Version":"01.03",
+         "File":"Ninja Gaiden Sigma 2 EU-BLES00736-01.03.json"
+      },
+      {
+         "Game":"Ninja Gaiden Sigma 2 AS",
+         "Region":"BLAS50160",
+         "Version":"01.00",
+         "File":"Ninja Gaiden Sigma 2 AS-BLAS50160-01.00.json"
+      },
+      {
+         "Game":"No More Heroes Heroes Paradise JP",
+         "Region":"BLJS10072",
+         "Version":"01.01-01.04",
+         "File":"No More Heroes Heroes Paradise JP-BLJS10072-01.01-01.04.json"
+      },
+      {
+         "Game":"No More Heroes Heroes Paradise EU",
+         "Region":"BLES01101",
+         "Version":"01.01",
+         "File":"No More Heroes Heroes Paradise EU-BLES01101-01.01.json"
+      },
+      {
+         "Game":"Nobunaga No Yabou Souzou",
+         "Region":"BLJM61121",
+         "Version":"01.01",
+         "File":"Nobunaga No Yabou Souzou-BLJM61121-01.01.json"
+      },
+      {
+         "Game":"One Piece – Unlimited World R",
+         "Region":"BLJS10272",
+         "Version":"01.00",
+         "File":"One Piece – Unlimited World R-BLJS10272-01.00.json"
+      },
+      {
+         "Game":"One Piece – Unlimited World R",
+         "Region":"BLES02020",
+         "Version":"01.00",
+         "File":"One Piece – Unlimited World R-BLES02020-01.00.json"
+      },
+      {
+         "Game":"One Piece Kaizoku Musou JP",
+         "Region":"BLJM60416",
+         "Version":"01.00",
+         "File":"One Piece Kaizoku Musou JP-BLJM60416-01.00.json"
+      },
+      {
+         "Game":"One Piece Kaizoku Musou 2 JP",
+         "Region":"BLJM60572",
+         "Version":"01.00",
+         "File":"One Piece Kaizoku Musou 2 JP-BLJM60572-01.00.json"
+      },
+      {
+         "Game":"One Piece Pirate Warriors EU",
+         "Region":"BLES01672",
+         "Version":"01.01",
+         "File":"One Piece Pirate Warriors EU-BLES01672-01.01.json"
+      },
+      {
+         "Game":"One Piece Pirate Warriors 2 EU",
+         "Region":"BLES01913",
+         "Version":"01.00",
+         "File":"One Piece Pirate Warriors 2 EU-BLES01913-01.00.json"
+      },
+      {
+         "Game":"Onechanbara Z Kagura With No No No JP",
+         "Region":"BLJS10221",
+         "Version":"01.00",
+         "File":"Onechanbara Z Kagura With No No No JP-BLJS10221-01.00.json"
+      },
+      {
+         "Game":"Ore no Imouto ga Konnani Kawaii Wake ga Nai. Happy En",
+         "Region":"BLJS10238",
+         "Version":"01.00",
+         "File":"Ore no Imouto ga Konnani Kawaii Wake ga Nai. Happy En-BLJS10238-01.00.json"
+      },
+      {
+         "Game":"Overlord II US",
+         "Region":"BLUS30317",
+         "Version":"01.00",
+         "File":"Overlord II US-BLUS30317-01.00.json"
+      },
+      {
+         "Game":"Overlord Raising Hell EU",
+         "Region":"BLES00257",
+         "Version":"01.00",
+         "File":"Overlord Raising Hell EU-BLES00257-01.00.json"
+      },
+      {
+         "Game":"PachiPara 15 JP",
+         "Region":"BLJS10079",
+         "Version":"01.00",
+         "File":"PachiPara 15 JP-BLJS10079-01.00.json"
+      },
+      {
+         "Game":"Pay Day The Heist US",
+         "Region":"NPUA30073",
+         "Version":"01.00",
+         "File":"Pay Day The Heist US-NPUA30073-01.00.json"
+      },
+      {
+         "Game":"Plants vs. Zombies US",
+         "Region":"NPUA30059",
+         "Version":"01.01",
+         "File":"Plants vs. Zombies US-NPUA30059-01.01.json"
+      },
+      {
+         "Game":"Plants vs. Zombies EU",
+         "Region":"NPEA00271",
+         "Version":"01.01",
+         "File":"Plants vs. Zombies EU-NPEA00271-01.01.json"
+      },
+      {
+         "Game":"Power Smash 3 JP",
+         "Region":"BLJM60017",
+         "Version":"01.02",
+         "File":"Power Smash 3 JP-BLJM60017-01.02.json"
+      },
+      {
+         "Game":"Prince of Persia Classic Trilogy HD EU",
+         "Region":"BLES01092",
+         "Version":"01.01",
+         "File":"Prince of Persia Classic Trilogy HD EU-BLES01092-01.01.json"
+      },
+      {
+         "Game":"Prince of Persia Forgotten Sands US",
+         "Region":"BLUS30401",
+         "Version":"01.00",
+         "File":"Prince of Persia Forgotten Sands US-BLUS30401-01.00.json"
+      },
+      {
+         "Game":"Prince of Persia The Forgotten Sands EU",
+         "Region":"BLES00840",
+         "Version":"01.00",
+         "File":"Prince of Persia The Forgotten Sands EU-BLES00840-01.00.json"
+      },
+      {
+         "Game":"Pro Evolution Soccer 2014 US",
+         "Region":"BLUS31322",
+         "Version":"01.01",
+         "File":"Pro Evolution Soccer 2014 US-BLUS31322-01.01.json"
+      },
+      {
+         "Game":"Pro Yakyuu Spirits 2011 JP",
+         "Region":"BLJM60281",
+         "Version":"01.01",
+         "File":"Pro Yakyuu Spirits 2011 JP-BLJM60281-01.01.json"
+      },
+      {
+         "Game":"Pro Yakyuu Spirits 2013 AS",
+         "Region":"BLAS50575",
+         "Version":"01.00",
+         "File":"Pro Yakyuu Spirits 2013 AS-BLAS50575-01.00.json"
+      },
+      {
+         "Game":"Prototype US",
+         "Region":"BLUS30145",
+         "Version":"01.00",
+         "File":"Prototype US-BLUS30145-01.00.json"
+      },
+      {
+         "Game":"Prototype EU",
+         "Region":"BLES00269",
+         "Version":"01.01",
+         "File":"Prototype EU-BLES00269-01.01.json"
+      },
+      {
+         "Game":"Prototype 2 US",
+         "Region":"BLUS30756",
+         "Version":"01.00",
+         "File":"Prototype 2 US-BLUS30756-01.00.json"
+      },
+      {
+         "Game":"Prototype 2 EU",
+         "Region":"BLES01532",
+         "Version":"01.00",
+         "File":"Prototype 2 EU-BLES01532-01.00.json"
+      },
+      {
+         "Game":"Quantum Theory EU",
+         "Region":"BLES00868",
+         "Version":"01.02",
+         "File":"Quantum Theory EU-BLES00868-01.02.json"
+      },
+      {
+         "Game":"Rage US",
+         "Region":"BLUS30485",
+         "Version":"01.00",
+         "File":"Rage US-BLUS30485-01.00.json"
+      },
+      {
+         "Game":"Rage EU",
+         "Region":"BLES01426",
+         "Version":"01.00",
+         "File":"Rage EU-BLES01426-01.00.json"
+      },
+      {
+         "Game":"Ragnarok Odyssey ACE US",
+         "Region":"BLUS31386",
+         "Version":"01.01",
+         "File":"Ragnarok Odyssey ACE US-BLUS31386-01.01.json"
+      },
+      {
+         "Game":"Rambo EU",
+         "Region":"BLES01963",
+         "Version":"01.00",
+         "File":"Rambo EU-BLES01963-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank All 4 One US",
+         "Region":"BCUS98175",
+         "Version":"01.03",
+         "File":"Ratchet \u0026 Clank All 4 One US-BCUS98175-01.03.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank All 4 One EU",
+         "Region":"BCES01141",
+         "Version":"01.03",
+         "File":"Ratchet \u0026 Clank All 4 One EU-BCES01141-01.03.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank All 4 One JP",
+         "Region":"BCJS30081",
+         "Version":"01.03",
+         "File":"Ratchet \u0026 Clank All 4 One JP-BCJS30081-01.03.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank All 4 One AS",
+         "Region":"BCAS20200",
+         "Version":"01.03",
+         "File":"Ratchet \u0026 Clank All 4 One AS-BCAS20200-01.03.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank All 4 One EU",
+         "Region":"NPEA00356",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank All 4 One EU-NPEA00356-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Collection US",
+         "Region":"BCUS98282",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Collection US-BCUS98282-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Collection JP",
+         "Region":"BCJS30084",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Collection JP-BCJS30084-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Collection EU",
+         "Region":"BCES01503",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Collection EU-BCES01503-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Full Frontal Assault US",
+         "Region":"BCUS98380",
+         "Version":"01.04",
+         "File":"Ratchet \u0026 Clank Full Frontal Assault US-BCUS98380-01.04.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Full Frontal Assault US",
+         "Region":"NPUA80642",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Full Frontal Assault US-NPUA80642-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Full Frontal Assault JP",
+         "Region":"NPJA00089",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Full Frontal Assault JP-NPJA00089-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Future 2 JP",
+         "Region":"BCJS30038",
+         "Version":"01.20",
+         "File":"Ratchet \u0026 Clank Future 2 JP-BCJS30038-01.20.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Future A Crack in Time US",
+         "Region":"BCUS98124",
+         "Version":"01.02",
+         "File":"Ratchet \u0026 Clank Future A Crack in Time US-BCUS98124-01.02.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Future A Crack in Time EU",
+         "Region":"BCES00726",
+         "Version":"01.20",
+         "File":"Ratchet \u0026 Clank Future A Crack in Time EU-BCES00726-01.20.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Future A Crack in Time AS",
+         "Region":"BCAS20098",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Future A Crack in Time AS-BCAS20098-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Future Tools of Destruction US",
+         "Region":"BCUS98127",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Future Tools of Destruction US-BCUS98127-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Future Tools of Destruction JP",
+         "Region":"BCJS30014",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Future Tools of Destruction JP-BCJS30014-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Future Tools of Destruction AS",
+         "Region":"BCAS20023",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Future Tools of Destruction AS-BCAS20023-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Future Tools of Destruction EU",
+         "Region":"BCES00052",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Future Tools of Destruction EU-BCES00052-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Into The Nexus US",
+         "Region":"BCUS99245",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Into The Nexus US-BCUS99245-01.00.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Into The Nexus EU",
+         "Region":"BCES01908",
+         "Version":"01.01",
+         "File":"Ratchet \u0026 Clank Into The Nexus EU-BCES01908-01.01.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank QForce EU",
+         "Region":"BCES01594",
+         "Version":"01.04",
+         "File":"Ratchet \u0026 Clank QForce EU-BCES01594-01.04.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Quest for Booty EU",
+         "Region":"BCES00301",
+         "Version":"01.01",
+         "File":"Ratchet \u0026 Clank Quest for Booty EU-BCES00301-01.01.json"
+      },
+      {
+         "Game":"Ratchet \u0026 Clank Quest for Booty AS",
+         "Region":"BCAS20052",
+         "Version":"01.00",
+         "File":"Ratchet \u0026 Clank Quest for Booty AS-BCAS20052-01.00.json"
+      },
+      {
+         "Game":"Ratchet Deadlocked HD US",
+         "Region":"NPUA80646",
+         "Version":"01.00",
+         "File":"Ratchet Deadlocked HD US-NPUA80646-01.00.json"
+      },
+      {
+         "Game":"Rayman Legends EU",
+         "Region":"BLES01863",
+         "Version":"01.00",
+         "File":"Rayman Legends EU-BLES01863-01.00.json"
+      },
+      {
+         "Game":"Rayman Origins EU",
+         "Region":"NPEB00818",
+         "Version":"01.01",
+         "File":"Rayman Origins EU-NPEB00818-01.01.json"
+      },
+      {
+         "Game":"Rayman Origins US",
+         "Region":"BLUS30836",
+         "Version":"01.01",
+         "File":"Rayman Origins US-BLUS30836-01.01.json"
+      },
+      {
+         "Game":"Rayman Origins EU",
+         "Region":"BLES01386",
+         "Version":"01.01",
+         "File":"Rayman Origins EU-BLES01386-01.01.json"
+      },
+      {
+         "Game":"Rayman Origins EU",
+         "Region":"BLES01387",
+         "Version":"01.01",
+         "File":"Rayman Origins EU-BLES01387-01.01.json"
+      },
+      {
+         "Game":"RayStorm HD JP",
+         "Region":"NPJB00034",
+         "Version":"01.00",
+         "File":"RayStorm HD JP-NPJB00034-01.00.json"
+      },
+      {
+         "Game":"Record of Agarest War JP",
+         "Region":"BLJM60038",
+         "Version":"01.02",
+         "File":"Record of Agarest War JP-BLJM60038-01.02.json"
+      },
+      {
+         "Game":"Record of Agarest War EU",
+         "Region":"BLES00594",
+         "Version":"01.00",
+         "File":"Record of Agarest War EU-BLES00594-01.00.json"
+      },
+      {
+         "Game":"Record of Agarest War 2 US",
+         "Region":"BLUS30881",
+         "Version":"01.04",
+         "File":"Record of Agarest War 2 US-BLUS30881-01.04.json"
+      },
+      {
+         "Game":"Record of Agarest War 2 JP",
+         "Region":"BLJM60273",
+         "Version":"01.04",
+         "File":"Record of Agarest War 2 JP-BLJM60273-01.04.json"
+      },
+      {
+         "Game":"Record of Agarest War Zero US",
+         "Region":"BLUS30686",
+         "Version":"01.00",
+         "File":"Record of Agarest War Zero US-BLUS30686-01.00.json"
+      },
+      {
+         "Game":"Record of Agarest War Zero EU",
+         "Region":"BLES01305",
+         "Version":"01.01",
+         "File":"Record of Agarest War Zero EU-BLES01305-01.01.json"
+      },
+      {
+         "Game":"Record of Agarest War Zero JP",
+         "Region":"BLJM60156",
+         "Version":"01.03",
+         "File":"Record of Agarest War Zero JP-BLJM60156-01.03.json"
+      },
+      {
+         "Game":"Red Dead Redemption US",
+         "Region":"BLUS30418",
+         "Version":"01.07",
+         "File":"Red Dead Redemption US-BLUS30418-01.07.json"
+      },
+      {
+         "Game":"Red Dead Redemption EU",
+         "Region":"BLES00680",
+         "Version":"01.04",
+         "File":"Red Dead Redemption EU-BLES00680-01.04.json"
+      },
+      {
+         "Game":"Red Dead Redemption GOTY Edition EU",
+         "Region":"BLES01294",
+         "Version":"01.00",
+         "File":"Red Dead Redemption GOTY Edition EU-BLES01294-01.00.json"
+      },
+      {
+         "Game":"Red Dead Redemption Undead Nightmare EU",
+         "Region":"BLES01179",
+         "Version":"01.00",
+         "File":"Red Dead Redemption Undead Nightmare EU-BLES01179-01.00.json"
+      },
+      {
+         "Game":"Red Faction Armageddon US",
+         "Region":"BLUS30585",
+         "Version":"01.00",
+         "File":"Red Faction Armageddon US-BLUS30585-01.00.json"
+      },
+      {
+         "Game":"Remember Me",
+         "Region":"BLES01701",
+         "Version":"01.00",
+         "File":"Remember Me-BLES01701-01.00.json"
+      },
+      {
+         "Game":"Resident Evil 4 HD EU",
+         "Region":"NPEB00342",
+         "Version":"01.00",
+         "File":"Resident Evil 4 HD EU-NPEB00342-01.00.json"
+      },
+      {
+         "Game":"Resident Evil 5 Gold Edition US",
+         "Region":"BLUS30491",
+         "Version":"02.00",
+         "File":"Resident Evil 5 Gold Edition US-BLUS30491-02.00.json"
+      },
+      {
+         "Game":"Resident Evil 5 Gold Edition EU",
+         "Region":"BLES00816",
+         "Version":"01.01",
+         "File":"Resident Evil 5 Gold Edition EU-BLES00816-01.01.json"
+      },
+      {
+         "Game":"Resident Evil 5 Gold Edition EU",
+         "Region":"BLES00485",
+         "Version":"02.00",
+         "File":"Resident Evil 5 Gold Edition EU-BLES00485-02.00.json"
+      },
+      {
+         "Game":"Resident Evil 6 US",
+         "Region":"BLUS30855",
+         "Version":"01.03",
+         "File":"Resident Evil 6 US-BLUS30855-01.03.json"
+      },
+      {
+         "Game":"Resident Evil 6 EU",
+         "Region":"BLES01465",
+         "Version":"01.04",
+         "File":"Resident Evil 6 EU-BLES01465-01.04.json"
+      },
+      {
+         "Game":"Resident Evil 6 JP",
+         "Region":"BLJM60405",
+         "Version":"01.03",
+         "File":"Resident Evil 6 JP-BLJM60405-01.03.json"
+      },
+      {
+         "Game":"Resident Evil 6 US",
+         "Region":"NPUB30984",
+         "Version":"01.03",
+         "File":"Resident Evil 6 US-NPUB30984-01.03.json"
+      },
+      {
+         "Game":"Resident Evil Code Veronica X HD US",
+         "Region":"NPUB30467",
+         "Version":"01.01",
+         "File":"Resident Evil Code Veronica X HD US-NPUB30467-01.01.json"
+      },
+      {
+         "Game":"Resident Evil Operation Raccoon City EU",
+         "Region":"BLES01288",
+         "Version":"01.03",
+         "File":"Resident Evil Operation Raccoon City EU-BLES01288-01.03.json"
+      },
+      {
+         "Game":"Resident Evil Operation Raccoon City US",
+         "Region":"BLUS30750",
+         "Version":"01.00",
+         "File":"Resident Evil Operation Raccoon City US-BLUS30750-01.00.json"
+      },
+      {
+         "Game":"Resident Evil Revelations EU",
+         "Region":"BLES01773",
+         "Version":"01.01",
+         "File":"Resident Evil Revelations EU-BLES01773-01.01.json"
+      },
+      {
+         "Game":"Resident Evil Revelations US",
+         "Region":"BLUS31051",
+         "Version":"01.01",
+         "File":"Resident Evil Revelations US-BLUS31051-01.01.json"
+      },
+      {
+         "Game":"Resident Evil Revelations US",
+         "Region":"NPUB30991",
+         "Version":"01.01",
+         "File":"Resident Evil Revelations US-NPUB30991-01.01.json"
+      },
+      {
+         "Game":"Resident Evil Revelations JP",
+         "Region":"BLJM60518",
+         "Version":"01.00",
+         "File":"Resident Evil Revelations JP-BLJM60518-01.00.json"
+      },
+      {
+         "Game":"Resident Evil The Darkside Chronicles HD",
+         "Region":"NPUB30648",
+         "Version":"01.00",
+         "File":"Resident Evil The Darkside Chronicles HD-NPUB30648-01.00.json"
+      },
+      {
+         "Game":"RESIDENT EVIL™ THE UMBRELLA CHRONICLES US",
+         "Region":"NPUB30650",
+         "Version":"01.00",
+         "File":"RESIDENT EVIL™ THE UMBRELLA CHRONICLES US-NPUB30650-01.00.json"
+      },
+      {
+         "Game":"Resistance 2 US",
+         "Region":"BCUS98120",
+         "Version":"01.00",
+         "File":"Resistance 2 US-BCUS98120-01.00.json"
+      },
+      {
+         "Game":"Resistance 2 AS",
+         "Region":"BCAS20055",
+         "Version":"01.00",
+         "File":"Resistance 2 AS-BCAS20055-01.00.json"
+      },
+      {
+         "Game":"Resistance 3 US",
+         "Region":"BCUS98176",
+         "Version":"01.00",
+         "File":"Resistance 3 US-BCUS98176-01.00.json"
+      },
+      {
+         "Game":"Resistance 3 EU",
+         "Region":"BCES01118",
+         "Version":"01.00",
+         "File":"Resistance 3 EU-BCES01118-01.00.json"
+      },
+      {
+         "Game":"Resistance Fall Of Man US",
+         "Region":"BCUS98107",
+         "Version":"01.00",
+         "File":"Resistance Fall Of Man US-BCUS98107-01.00.json"
+      },
+      {
+         "Game":"Resonance of Fate US",
+         "Region":"BLUS30484",
+         "Version":"01.00",
+         "File":"Resonance of Fate US-BLUS30484-01.00.json"
+      },
+      {
+         "Game":"Resonance of Fate EU",
+         "Region":"BLES00789",
+         "Version":"01.00",
+         "File":"Resonance of Fate EU-BLES00789-01.00.json"
+      },
+      {
+         "Game":"Resonance of Fate JP",
+         "Region":"BLJM60187",
+         "Version":"01.00",
+         "File":"Resonance of Fate JP-BLJM60187-01.00.json"
+      },
+      {
+         "Game":"Ridge Racer 7 US",
+         "Region":"BLUS30001",
+         "Version":"01.02",
+         "File":"Ridge Racer 7 US-BLUS30001-01.02.json"
+      },
+      {
+         "Game":"Ridge Racer 7 JP",
+         "Region":"BLJS10001",
+         "Version":"01.00",
+         "File":"Ridge Racer 7 JP-BLJS10001-01.00.json"
+      },
+      {
+         "Game":"Ridge Racer 7 AS",
+         "Region":"BCAS20001",
+         "Version":"01.00",
+         "File":"Ridge Racer 7 AS-BCAS20001-01.00.json"
+      },
+      {
+         "Game":"Ridge Racer 7 EU",
+         "Region":"BCES00009",
+         "Version":"01.00",
+         "File":"Ridge Racer 7 EU-BCES00009-01.00.json"
+      },
+      {
+         "Game":"Ridge Racer 7 3D Version US",
+         "Region":"NPUB30457",
+         "Version":"01.00",
+         "File":"Ridge Racer 7 3D Version US-NPUB30457-01.00.json"
+      },
+      {
+         "Game":"Rocket Knight US",
+         "Region":"NPUB30123",
+         "Version":"01.00",
+         "File":"Rocket Knight US-NPUB30123-01.00.json"
+      },
+      {
+         "Game":"Rocket Knight EU",
+         "Region":"NPEB00186",
+         "Version":"01.00",
+         "File":"Rocket Knight EU-NPEB00186-01.00.json"
+      },
+      {
+         "Game":"Rune Factory Oceans EU",
+         "Region":"BLES01550",
+         "Version":"01.00",
+         "File":"Rune Factory Oceans EU-BLES01550-01.00.json"
+      },
+      {
+         "Game":"Rune Factory Tides of Destiny US",
+         "Region":"BLUS30759",
+         "Version":"01.00",
+         "File":"Rune Factory Tides of Destiny US-BLUS30759-01.00.json"
+      },
+      {
+         "Game":"Rush\u0027N Attack Ex-Patriot",
+         "Region":"NPUB30112",
+         "Version":"01.00",
+         "File":"Rush\u0027N Attack Ex-Patriot-NPUB30112-01.00.json"
+      },
+      {
+         "Game":"Rush\u0027N Attack Ex-Patriot",
+         "Region":"NPEB00299",
+         "Version":"01.01",
+         "File":"Rush\u0027N Attack Ex-Patriot-NPEB00299-01.01.json"
+      },
+      {
+         "Game":"Ryu ga Gotoku 3 JP",
+         "Region":"BLJM60132",
+         "Version":"01.08",
+         "File":"Ryu ga Gotoku 3 JP-BLJM60132-01.08.json"
+      },
+      {
+         "Game":"Ryu ga Gotoku 3 (PlayStation 3 The Best) JP",
+         "Region":"BLJM55012",
+         "Version":"02.00",
+         "File":"Ryu ga Gotoku 3 (PlayStation 3 The Best) JP-BLJM55012-02.00.json"
+      },
+      {
+         "Game":"Ryu ga Gotoku 4 Densetsu o Tsugumono JP",
+         "Region":"BLJM60208",
+         "Version":"01.01",
+         "File":"Ryu ga Gotoku 4 Densetsu o Tsugumono JP-BLJM60208-01.01.json"
+      },
+      {
+         "Game":"Ryu ga Gotoku 5 JP",
+         "Region":"BLJM60489",
+         "Version":"01.00",
+         "File":"Ryu ga Gotoku 5 JP-BLJM60489-01.00.json"
+      },
+      {
+         "Game":"Ryu ga Gotoku Kenzan JP",
+         "Region":"BLJM60064",
+         "Version":"01.01",
+         "File":"Ryu ga Gotoku Kenzan JP-BLJM60064-01.01.json"
+      },
+      {
+         "Game":"Ryu ga Gotoku Of the End JP",
+         "Region":"BLJM60316",
+         "Version":"01.02",
+         "File":"Ryu ga Gotoku Of the End JP-BLJM60316-01.02.json"
+      },
+      {
+         "Game":"Saint Seiya Brave Soldiers JP",
+         "Region":"BLJS10236",
+         "Version":"01.01",
+         "File":"Saint Seiya Brave Soldiers JP-BLJS10236-01.01.json"
+      },
+      {
+         "Game":"Saint Seiya Senki JP",
+         "Region":"BLJS10152",
+         "Version":"01.00",
+         "File":"Saint Seiya Senki JP-BLJS10152-01.00.json"
+      },
+      {
+         "Game":"Saint Seya Sanctuary Battle EU",
+         "Region":"BLES01421",
+         "Version":"01.00",
+         "File":"Saint Seya Sanctuary Battle EU-BLES01421-01.00.json"
+      },
+      {
+         "Game":"Saints Row 2 US",
+         "Region":"BLUS30201",
+         "Version":"01.00",
+         "File":"Saints Row 2 US-BLUS30201-01.00.json"
+      },
+      {
+         "Game":"Saints Row 2 EU",
+         "Region":"BLES00373",
+         "Version":"01.00",
+         "File":"Saints Row 2 EU-BLES00373-01.00.json"
+      },
+      {
+         "Game":"Saints Row IV US",
+         "Region":"BLUS31205",
+         "Version":"01.01",
+         "File":"Saints Row IV US-BLUS31205-01.01.json"
+      },
+      {
+         "Game":"Saints Row The 3rd EU",
+         "Region":"BLES01342",
+         "Version":"01.00",
+         "File":"Saints Row The 3rd EU-BLES01342-01.00.json"
+      },
+      {
+         "Game":"Samurai Dou 3 Plus JP",
+         "Region":"BLJS50009",
+         "Version":"01.01",
+         "File":"Samurai Dou 3 Plus JP-BLJS50009-01.01.json"
+      },
+      {
+         "Game":"Sangokushi 12 with Powerup Kit JP",
+         "Region":"BLJM61078",
+         "Version":"01.00",
+         "File":"Sangokushi 12 with Powerup Kit JP-BLJM61078-01.00.json"
+      },
+      {
+         "Game":"Scott Pilgrim Vs The World US",
+         "Region":"NPUB30162",
+         "Version":"01.00",
+         "File":"Scott Pilgrim Vs The World US-NPUB30162-01.00.json"
+      },
+      {
+         "Game":"Sengoku Basara 3 JP",
+         "Region":"BLJM60218",
+         "Version":"01.00",
+         "File":"Sengoku Basara 3 JP-BLJM60218-01.00.json"
+      },
+      {
+         "Game":"Sengoku Basara 3 Samurai Heroes AS",
+         "Region":"MRTC00005",
+         "Version":"01.00",
+         "File":"Sengoku Basara 3 Samurai Heroes AS-MRTC00005-01.00.json"
+      },
+      {
+         "Game":"Sengoku Basara 3 Utage JP",
+         "Region":"BLJM60389",
+         "Version":"01.00",
+         "File":"Sengoku Basara 3 Utage JP-BLJM60389-01.00.json"
+      },
+      {
+         "Game":"Sengoku Basara 4 JP",
+         "Region":"BLJM61063",
+         "Version":"01.00",
+         "File":"Sengoku Basara 4 JP-BLJM61063-01.00.json"
+      },
+      {
+         "Game":"Sengoku Musou 3 Z JP",
+         "Region":"BLJM60313",
+         "Version":"01.03",
+         "File":"Sengoku Musou 3 Z JP-BLJM60313-01.03.json"
+      },
+      {
+         "Game":"Senjou no Valkyria JP",
+         "Region":"BLJM60063",
+         "Version":"01.20",
+         "File":"Senjou no Valkyria JP-BLJM60063-01.20.json"
+      },
+      {
+         "Game":"Senjou no Valkyria (The Best) JP",
+         "Region":"BLJM55008",
+         "Version":"01.00",
+         "File":"Senjou no Valkyria (The Best) JP-BLJM55008-01.00.json"
+      },
+      {
+         "Game":"Shadows of the Damned US",
+         "Region":"BLUS30653",
+         "Version":"01.00",
+         "File":"Shadows of the Damned US-BLUS30653-01.00.json"
+      },
+      {
+         "Game":"Shadows of the Damned EU",
+         "Region":"BLES01276",
+         "Version":"01.00",
+         "File":"Shadows of the Damned EU-BLES01276-01.00.json"
+      },
+      {
+         "Game":"Shin Hokuto Musou JP",
+         "Region":"BLJM60553",
+         "Version":"01.00",
+         "File":"Shin Hokuto Musou JP-BLJM60553-01.00.json"
+      },
+      {
+         "Game":"Shin Rorona no Atelier - Hajimari no Monogatari - Arl",
+         "Region":"BLJM61127",
+         "Version":"",
+         "File":"Shin Rorona no Atelier - Hajimari no Monogatari - Arl-BLJM61127-.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 5 AS",
+         "Region":"BLAS50068",
+         "Version":"01.00",
+         "File":"Shin Sangoku Musou 5 AS-BLAS50068-01.00.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 5 Empires JP",
+         "Region":"BLJM60126",
+         "Version":"01.01",
+         "File":"Shin Sangoku Musou 5 Empires JP-BLJM60126-01.01.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 5 Empires AS",
+         "Region":"BLAS50115",
+         "Version":"01.00",
+         "File":"Shin Sangoku Musou 5 Empires AS-BLAS50115-01.00.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 6 AS",
+         "Region":"BLAS50308",
+         "Version":"01.00",
+         "File":"Shin Sangoku Musou 6 AS-BLAS50308-01.00.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 6 Moushouden AS",
+         "Region":"BLAS50413",
+         "Version":"01.00",
+         "File":"Shin Sangoku Musou 6 Moushouden AS-BLAS50413-01.00.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 6 Moushouden JP",
+         "Region":"BLJM61000",
+         "Version":"01.00",
+         "File":"Shin Sangoku Musou 6 Moushouden JP-BLJM61000-01.00.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 7 AS",
+         "Region":"BLAS50582",
+         "Version":"01.01",
+         "File":"Shin Sangoku Musou 7 AS-BLAS50582-01.01.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 7",
+         "Region":"BLJM60586",
+         "Version":"01.01",
+         "File":"Shin Sangoku Musou 7-BLJM60586-01.01.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 7 Moushouden JP",
+         "Region":"BLJM61128",
+         "Version":"01.00",
+         "File":"Shin Sangoku Musou 7 Moushouden JP-BLJM61128-01.00.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou 7 Moushouden AS",
+         "Region":"BLAS50672",
+         "Version":"01.00",
+         "File":"Shin Sangoku Musou 7 Moushouden AS-BLAS50672-01.00.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou MultiRaid Special JP",
+         "Region":"BLJM60172",
+         "Version":"01.04",
+         "File":"Shin Sangoku Musou MultiRaid Special JP-BLJM60172-01.04.json"
+      },
+      {
+         "Game":"Shin Sangoku Musou MultiRaid Special AS",
+         "Region":"BLAS50163",
+         "Version":"01.01",
+         "File":"Shin Sangoku Musou MultiRaid Special AS-BLAS50163-01.01.json"
+      },
+      {
+         "Game":"Shoot Many Robots EU",
+         "Region":"NPEB00767",
+         "Version":"01.00",
+         "File":"Shoot Many Robots EU-NPEB00767-01.00.json"
+      },
+      {
+         "Game":"Shoot Many Robots US",
+         "Region":"NPUB30600",
+         "Version":"01.00",
+         "File":"Shoot Many Robots US-NPUB30600-01.00.json"
+      },
+      {
+         "Game":"Silent Hill Downpour US",
+         "Region":"BLUS30565",
+         "Version":"01.01",
+         "File":"Silent Hill Downpour US-BLUS30565-01.01.json"
+      },
+      {
+         "Game":"Silent Hill Downpour JP",
+         "Region":"BLJM60391",
+         "Version":"01.01",
+         "File":"Silent Hill Downpour JP-BLJM60391-01.01.json"
+      },
+      {
+         "Game":"Silent Hill HD Collection US",
+         "Region":"BLUS30810",
+         "Version":"01.02",
+         "File":"Silent Hill HD Collection US-BLUS30810-01.02.json"
+      },
+      {
+         "Game":"Silent Hill HD Collection EU",
+         "Region":"BLES01504",
+         "Version":"01.01",
+         "File":"Silent Hill HD Collection EU-BLES01504-01.01.json"
+      },
+      {
+         "Game":"Silent Hill HD Collection JP",
+         "Region":"BLJM60425",
+         "Version":"01.01",
+         "File":"Silent Hill HD Collection JP-BLJM60425-01.01.json"
+      },
+      {
+         "Game":"Silent Hill Homecoming US",
+         "Region":"BLUS30169",
+         "Version":"01.00",
+         "File":"Silent Hill Homecoming US-BLUS30169-01.00.json"
+      },
+      {
+         "Game":"Singularity US",
+         "Region":"BLUS30296",
+         "Version":"01.00",
+         "File":"Singularity US-BLUS30296-01.00.json"
+      },
+      {
+         "Game":"Singularity EU",
+         "Region":"BLES00560",
+         "Version":"01.00",
+         "File":"Singularity EU-BLES00560-01.00.json"
+      },
+      {
+         "Game":"Siren Blood Curse EU",
+         "Region":"BCES00294",
+         "Version":"01.00",
+         "File":"Siren Blood Curse EU-BCES00294-01.00.json"
+      },
+      {
+         "Game":"Siren New Translation JP",
+         "Region":"BCJS30020",
+         "Version":"01.00",
+         "File":"Siren New Translation JP-BCJS30020-01.00.json"
+      },
+      {
+         "Game":"Siren New Translation AS",
+         "Region":"BCAS20047",
+         "Version":"01.01",
+         "File":"Siren New Translation AS-BCAS20047-01.01.json"
+      },
+      {
+         "Game":"Siren New Translation US",
+         "Region":"NPUA80136",
+         "Version":"01.00",
+         "File":"Siren New Translation US-NPUA80136-01.00.json"
+      },
+      {
+         "Game":"Sleeping Dogs EU",
+         "Region":"BLES01661",
+         "Version":"01.01",
+         "File":"Sleeping Dogs EU-BLES01661-01.01.json"
+      },
+      {
+         "Game":"Smash Cars US",
+         "Region":"NPUB30097",
+         "Version":"01.00",
+         "File":"Smash Cars US-NPUB30097-01.00.json"
+      },
+      {
+         "Game":"Sniper Elite V2 JP",
+         "Region":"BLES01290",
+         "Version":"01.00",
+         "File":"Sniper Elite V2 JP-BLES01290-01.00.json"
+      },
+      {
+         "Game":"Sniper Elite V2 JP",
+         "Region":"BLJM60503",
+         "Version":"01.00",
+         "File":"Sniper Elite V2 JP-BLJM60503-01.00.json"
+      },
+      {
+         "Game":"Sniper Elite V3",
+         "Region":"BLES01981",
+         "Version":"01.00",
+         "File":"Sniper Elite V3-BLES01981-01.00.json"
+      },
+      {
+         "Game":"Sniper Ghost Warrior 2 JP",
+         "Region":"BLJM60539",
+         "Version":"01.00",
+         "File":"Sniper Ghost Warrior 2 JP-BLJM60539-01.00.json"
+      },
+      {
+         "Game":"Sniper Ghost Warrior 2 US",
+         "Region":"BLUS30919",
+         "Version":"01.01",
+         "File":"Sniper Ghost Warrior 2 US-BLUS30919-01.01.json"
+      },
+      {
+         "Game":"Soccer Tsuku Pro Soccer Club o Tsukurou JP",
+         "Region":"BLJM61064",
+         "Version":"01.00",
+         "File":"Soccer Tsuku Pro Soccer Club o Tsukurou JP-BLJM61064-01.00.json"
+      },
+      {
+         "Game":"SOCOM 4 U.S. Navy SEALs US",
+         "Region":"BCUS98135",
+         "Version":"01.00",
+         "File":"SOCOM 4 U.S. Navy SEALs US-BCUS98135-01.00.json"
+      },
+      {
+         "Game":"SOCOM 4 U.S. Navy SEALs JP",
+         "Region":"BCJS30052",
+         "Version":"01.00",
+         "File":"SOCOM 4 U.S. Navy SEALs JP-BCJS30052-01.00.json"
+      },
+      {
+         "Game":"SOCOM 4 U.S. Navy SEALs EU",
+         "Region":"BCES00938",
+         "Version":"01.00",
+         "File":"SOCOM 4 U.S. Navy SEALs EU-BCES00938-01.00.json"
+      },
+      {
+         "Game":"SOCOM 4 U.S. Navy SEALs AS",
+         "Region":"BCAS20121",
+         "Version":"01.00",
+         "File":"SOCOM 4 U.S. Navy SEALs AS-BCAS20121-01.00.json"
+      },
+      {
+         "Game":"Soldier of Fortune Payback EU",
+         "Region":"BLES00190",
+         "Version":"01.01",
+         "File":"Soldier of Fortune Payback EU-BLES00190-01.01.json"
+      },
+      {
+         "Game":"Sonic Adventure 2 HD JP",
+         "Region":"NPJB00188",
+         "Version":"01.00",
+         "File":"Sonic Adventure 2 HD JP-NPJB00188-01.00.json"
+      },
+      {
+         "Game":"Sonic Generations EU",
+         "Region":"BLES01236",
+         "Version":"01.01",
+         "File":"Sonic Generations EU-BLES01236-01.01.json"
+      },
+      {
+         "Game":"Sonic Generations US",
+         "Region":"NPUB30715",
+         "Version":"01.01",
+         "File":"Sonic Generations US-NPUB30715-01.01.json"
+      },
+      {
+         "Game":"Sonic The Hedgehog 4 Episode 1 US",
+         "Region":"NPUB30127",
+         "Version":"01.00",
+         "File":"Sonic The Hedgehog 4 Episode 1 US-NPUB30127-01.00.json"
+      },
+      {
+         "Game":"Sonic The Hedgehog 4 Episode 2 US",
+         "Region":"NPUB30581",
+         "Version":"01.00",
+         "File":"Sonic The Hedgehog 4 Episode 2 US-NPUB30581-01.00.json"
+      },
+      {
+         "Game":"Sonic Unleashed US",
+         "Region":"BLUS30244",
+         "Version":"01.02",
+         "File":"Sonic Unleashed US-BLUS30244-01.02.json"
+      },
+      {
+         "Game":"Soulcalibur IV US",
+         "Region":"BLUS30160",
+         "Version":"01.01",
+         "File":"Soulcalibur IV US-BLUS30160-01.01.json"
+      },
+      {
+         "Game":"Soulcalibur IV JP",
+         "Region":"BLJS10026",
+         "Version":"01.03",
+         "File":"Soulcalibur IV JP-BLJS10026-01.03.json"
+      },
+      {
+         "Game":"Soulcalibur IV EU",
+         "Region":"BLES00296",
+         "Version":"01.01",
+         "File":"Soulcalibur IV EU-BLES00296-01.01.json"
+      },
+      {
+         "Game":"Soulcalibur V US",
+         "Region":"BLUS30736",
+         "Version":"01.00",
+         "File":"Soulcalibur V US-BLUS30736-01.00.json"
+      },
+      {
+         "Game":"Soulcalibur V EU",
+         "Region":"BLES01250",
+         "Version":"01.00",
+         "File":"Soulcalibur V EU-BLES01250-01.00.json"
+      },
+      {
+         "Game":"Soulcalibur V JP",
+         "Region":"BLJS10115",
+         "Version":"01.03",
+         "File":"Soulcalibur V JP-BLJS10115-01.03.json"
+      },
+      {
+         "Game":"South Park The Stick Of Truth US",
+         "Region":"BLUS31191",
+         "Version":"01.01",
+         "File":"South Park The Stick Of Truth US-BLUS31191-01.01.json"
+      },
+      {
+         "Game":"Spec Ops The Line US",
+         "Region":"BLUS30531",
+         "Version":"01.00",
+         "File":"Spec Ops The Line US-BLUS30531-01.00.json"
+      },
+      {
+         "Game":"Spider-Man Shattered Dimensions US",
+         "Region":"BLUS30499",
+         "Version":"01.01",
+         "File":"Spider-Man Shattered Dimensions US-BLUS30499-01.01.json"
+      },
+      {
+         "Game":"Splatterhouse",
+         "Region":"BLES01120",
+         "Version":"01.00",
+         "File":"Splatterhouse-BLES01120-01.00.json"
+      },
+      {
+         "Game":"Splinter Cell Pandora Tomorrow HD EU",
+         "Region":"NPEB00528",
+         "Version":"01.00",
+         "File":"Splinter Cell Pandora Tomorrow HD EU-NPEB00528-01.00.json"
+      },
+      {
+         "Game":"Star Ocean 4 The Last Hope International",
+         "Region":"MRTC00001",
+         "Version":"01.00",
+         "File":"Star Ocean 4 The Last Hope International-MRTC00001-01.00.json"
+      },
+      {
+         "Game":"Star Ocean 4 The Last Hope International US",
+         "Region":"BLUS30462",
+         "Version":"01.00",
+         "File":"Star Ocean 4 The Last Hope International US-BLUS30462-01.00.json"
+      },
+      {
+         "Game":"Star Wars The Force Unleashed EU",
+         "Region":"BLES00262",
+         "Version":"02.00",
+         "File":"Star Wars The Force Unleashed EU-BLES00262-02.00.json"
+      },
+      {
+         "Game":"Star Wars The Force Unleashed US",
+         "Region":"BLUS30144",
+         "Version":"02.00",
+         "File":"Star Wars The Force Unleashed US-BLUS30144-02.00.json"
+      },
+      {
+         "Game":"Star Wars The Force Unleashed 2 EU",
+         "Region":"BLES00893",
+         "Version":"01.01",
+         "File":"Star Wars The Force Unleashed 2 EU-BLES00893-01.01.json"
+      },
+      {
+         "Game":"Star Wars The Force Unleashed 2 US",
+         "Region":"BLUS30534",
+         "Version":"01.01",
+         "File":"Star Wars The Force Unleashed 2 US-BLUS30534-01.01.json"
+      },
+      {
+         "Game":"Street Fighter III Third Strike US",
+         "Region":"NPUB30301",
+         "Version":"01.00",
+         "File":"Street Fighter III Third Strike US-NPUB30301-01.00.json"
+      },
+      {
+         "Game":"Street Fighter IV US",
+         "Region":"BLUS30265",
+         "Version":"01.02",
+         "File":"Street Fighter IV US-BLUS30265-01.02.json"
+      },
+      {
+         "Game":"Street Fighter X Tekken US",
+         "Region":"BLUS30722",
+         "Version":"01.00",
+         "File":"Street Fighter X Tekken US-BLUS30722-01.00.json"
+      },
+      {
+         "Game":"Street Fighter X Tekken JP",
+         "Region":"BLJM60350",
+         "Version":"01.00",
+         "File":"Street Fighter X Tekken JP-BLJM60350-01.00.json"
+      },
+      {
+         "Game":"Street Fighter X Tekken EU",
+         "Region":"BLES01252",
+         "Version":"01.00",
+         "File":"Street Fighter X Tekken EU-BLES01252-01.00.json"
+      },
+      {
+         "Game":"Street Fighter X Tekken EU",
+         "Region":"NPEB01792",
+         "Version":"01.00",
+         "File":"Street Fighter X Tekken EU-NPEB01792-01.00.json"
+      },
+      {
+         "Game":"Strider US",
+         "Region":"NPUB31139",
+         "Version":"01.00",
+         "File":"Strider US-NPUB31139-01.00.json"
+      },
+      {
+         "Game":"Super Robot Taisen OG Infinite Battle JP",
+         "Region":"BLJS10248",
+         "Version":"01.01",
+         "File":"Super Robot Taisen OG Infinite Battle JP-BLJS10248-01.01.json"
+      },
+      {
+         "Game":"Super Robot Taisen OG Saga Masoukishin III Pride of J",
+         "Region":"BLJS10223",
+         "Version":"",
+         "File":"Super Robot Taisen OG Saga Masoukishin III Pride of J-BLJS10223-.json"
+      },
+      {
+         "Game":"Super Street Fighter II Turbo HD Remix US",
+         "Region":"NPUB30054",
+         "Version":"01.00",
+         "File":"Super Street Fighter II Turbo HD Remix US-NPUB30054-01.00.json"
+      },
+      {
+         "Game":"Super Street Fighter IV US",
+         "Region":"BLUS30453",
+         "Version":"01.01",
+         "File":"Super Street Fighter IV US-BLUS30453-01.01.json"
+      },
+      {
+         "Game":"Super Street Fighter IV Arcade Edition US",
+         "Region":"BLUS30793",
+         "Version":"01.01",
+         "File":"Super Street Fighter IV Arcade Edition US-BLUS30793-01.01.json"
+      },
+      {
+         "Game":"Super Street Fighter IV Arcade Edition EU",
+         "Region":"BLES00770",
+         "Version":"01.01",
+         "File":"Super Street Fighter IV Arcade Edition EU-BLES00770-01.01.json"
+      },
+      {
+         "Game":"Tales Of Graces F US",
+         "Region":"BLUS30903",
+         "Version":"01.00",
+         "File":"Tales Of Graces F US-BLUS30903-01.00.json"
+      },
+      {
+         "Game":"Tales of Graces F JP",
+         "Region":"BLJS10093",
+         "Version":"01.00",
+         "File":"Tales of Graces F JP-BLJS10093-01.00.json"
+      },
+      {
+         "Game":"Tales of Graces F EU",
+         "Region":"BLES01617",
+         "Version":"01.00",
+         "File":"Tales of Graces F EU-BLES01617-01.00.json"
+      },
+      {
+         "Game":"Tales of Vesperia JP",
+         "Region":"BLJS10053",
+         "Version":"01.01",
+         "File":"Tales of Vesperia JP-BLJS10053-01.01.json"
+      },
+      {
+         "Game":"Tales of Xillia EU",
+         "Region":"BLES01815",
+         "Version":"01.00",
+         "File":"Tales of Xillia EU-BLES01815-01.00.json"
+      },
+      {
+         "Game":"Tales of Xillia JP",
+         "Region":"BLJS10120",
+         "Version":"01.00",
+         "File":"Tales of Xillia JP-BLJS10120-01.00.json"
+      },
+      {
+         "Game":"Tales Of Xillia US",
+         "Region":"BLUS31006",
+         "Version":"01.00",
+         "File":"Tales Of Xillia US-BLUS31006-01.00.json"
+      },
+      {
+         "Game":"Tales of Xillia 2 JP",
+         "Region":"BLJS10188",
+         "Version":"01.01",
+         "File":"Tales of Xillia 2 JP-BLJS10188-01.01.json"
+      },
+      {
+         "Game":"Tears to Tiara II Haou no Matsuei",
+         "Region":"BLJM61076",
+         "Version":"01.00",
+         "File":"Tears to Tiara II Haou no Matsuei-BLJM61076-01.00.json"
+      },
+      {
+         "Game":"Tears to Tiara Kakan no Daichi JP",
+         "Region":"BLJM60166",
+         "Version":"01.01",
+         "File":"Tears to Tiara Kakan no Daichi JP-BLJM60166-01.01.json"
+      },
+      {
+         "Game":"Tears to Tiara Kakan no Daichi JP",
+         "Region":"BLJM60081",
+         "Version":"01.02",
+         "File":"Tears to Tiara Kakan no Daichi JP-BLJM60081-01.02.json"
+      },
+      {
+         "Game":"Tears to Tiara Kakan no Daichi (AP 2800) JP",
+         "Region":"BLJM60094",
+         "Version":"01.00",
+         "File":"Tears to Tiara Kakan no Daichi (AP 2800) JP-BLJM60094-01.00.json"
+      },
+      {
+         "Game":"Tekken 6 US",
+         "Region":"BLUS30359",
+         "Version":"01.00",
+         "File":"Tekken 6 US-BLUS30359-01.00.json"
+      },
+      {
+         "Game":"Tekken 6 JP",
+         "Region":"BLJS10067",
+         "Version":"01.03",
+         "File":"Tekken 6 JP-BLJS10067-01.03.json"
+      },
+      {
+         "Game":"Tekken 6 JP",
+         "Region":"BLJS50067",
+         "Version":"02.00",
+         "File":"Tekken 6 JP-BLJS50067-02.00.json"
+      },
+      {
+         "Game":"Tekken 6 EU",
+         "Region":"BLES00635",
+         "Version":"01.00",
+         "File":"Tekken 6 EU-BLES00635-01.00.json"
+      },
+      {
+         "Game":"Tekken Tag Tournament 2 JP",
+         "Region":"BLJS10187",
+         "Version":"01.00",
+         "File":"Tekken Tag Tournament 2 JP-BLJS10187-01.00.json"
+      },
+      {
+         "Game":"Tekken Tag Tournament 2 EU",
+         "Region":"BLES01702",
+         "Version":"01.01",
+         "File":"Tekken Tag Tournament 2 EU-BLES01702-01.01.json"
+      },
+      {
+         "Game":"Tekken Tag Tournament HD US",
+         "Region":"NPUB30590",
+         "Version":"01.00",
+         "File":"Tekken Tag Tournament HD US-NPUB30590-01.00.json"
+      },
+      {
+         "Game":"Terraria JP",
+         "Region":"BLJS10222",
+         "Version":"01.00",
+         "File":"Terraria JP-BLJS10222-01.00.json"
+      },
+      {
+         "Game":"Terraria EU",
+         "Region":"BLES01938",
+         "Version":"01.02",
+         "File":"Terraria EU-BLES01938-01.02.json"
+      },
+      {
+         "Game":"The Amazing Spider-Man US",
+         "Region":"BLUS30828",
+         "Version":"01.02",
+         "File":"The Amazing Spider-Man US-BLUS30828-01.02.json"
+      },
+      {
+         "Game":"The Amazing Spider-Man 2 US",
+         "Region":"BLUS41044",
+         "Version":"01.00",
+         "File":"The Amazing Spider-Man 2 US-BLUS41044-01.00.json"
+      },
+      {
+         "Game":"The Bureau XCOM Declassified US",
+         "Region":"BLUS30780",
+         "Version":"01.02",
+         "File":"The Bureau XCOM Declassified US-BLUS30780-01.02.json"
+      },
+      {
+         "Game":"The Chronicles Of Riddick US",
+         "Region":"BLUS30156",
+         "Version":"01.00",
+         "File":"The Chronicles Of Riddick US-BLUS30156-01.00.json"
+      },
+      {
+         "Game":"The Club US",
+         "Region":"BLUS30108",
+         "Version":"01.01",
+         "File":"The Club US-BLUS30108-01.01.json"
+      },
+      {
+         "Game":"The Club EU",
+         "Region":"BLES00192",
+         "Version":"01.01",
+         "File":"The Club EU-BLES00192-01.01.json"
+      },
+      {
+         "Game":"The Darkness 2 US",
+         "Region":"BLUS30743",
+         "Version":"01.00",
+         "File":"The Darkness 2 US-BLUS30743-01.00.json"
+      },
+      {
+         "Game":"The Darkness 2 EU",
+         "Region":"BLES01388",
+         "Version":"01.00 PW",
+         "File":"The Darkness 2 EU-BLES01388-01.00 PW.json"
+      },
+      {
+         "Game":"The Golden Compass EU",
+         "Region":"BLES00180",
+         "Version":"01.00",
+         "File":"The Golden Compass EU-BLES00180-01.00.json"
+      },
+      {
+         "Game":"The House of the Dead US",
+         "Region":"BLUS30774",
+         "Version":"01.01",
+         "File":"The House of the Dead US-BLUS30774-01.01.json"
+      },
+      {
+         "Game":"The House of the Dead 4 US",
+         "Region":"NPUB30603",
+         "Version":"01.00",
+         "File":"The House of the Dead 4 US-NPUB30603-01.00.json"
+      },
+      {
+         "Game":"The House of the Dead Overkill Directors Cut EU",
+         "Region":"BLES01326",
+         "Version":"01.0",
+         "File":"The House of the Dead Overkill Directors Cut EU-BLES01326-01.0.json"
+      },
+      {
+         "Game":"THE IDOLM@STER ONE FOR ALL",
+         "Region":"BLJS10260",
+         "Version":"01.00",
+         "File":"THE IDOLM@STER ONE FOR ALL-BLJS10260-01.00.json"
+      },
+      {
+         "Game":"The Incredible Hulk US",
+         "Region":"BLUS30152",
+         "Version":"01.00",
+         "File":"The Incredible Hulk US-BLUS30152-01.00.json"
+      },
+      {
+         "Game":"The King of Fighters XII JP",
+         "Region":"BLJS10045",
+         "Version":"01.02",
+         "File":"The King of Fighters XII JP-BLJS10045-01.02.json"
+      },
+      {
+         "Game":"The King of Fighters XIII US",
+         "Region":"NPUB30837",
+         "Version":"01.00",
+         "File":"The King of Fighters XIII US-NPUB30837-01.00.json"
+      },
+      {
+         "Game":"The King of Fighters XIII US",
+         "Region":"BLUS30845",
+         "Version":"01.02",
+         "File":"The King of Fighters XIII US-BLUS30845-01.02.json"
+      },
+      {
+         "Game":"The King of Fighters XIII EU",
+         "Region":"BLES01409",
+         "Version":"01.02",
+         "File":"The King of Fighters XIII EU-BLES01409-01.02.json"
+      },
+      {
+         "Game":"The King of Fighters XIII JP",
+         "Region":"BLJS10147",
+         "Version":"01.02",
+         "File":"The King of Fighters XIII JP-BLJS10147-01.02.json"
+      },
+      {
+         "Game":"The King of Fighters XIII AS",
+         "Region":"BLAS50366",
+         "Version":"01.02",
+         "File":"The King of Fighters XIII AS-BLAS50366-01.02.json"
+      },
+      {
+         "Game":"The Last Of Us EU",
+         "Region":"BCES01584",
+         "Version":"01.00",
+         "File":"The Last Of Us EU-BCES01584-01.00.json"
+      },
+      {
+         "Game":"The Legend Of Heroes Trails In The Flash JP",
+         "Region":"BLJM61059",
+         "Version":"01.02",
+         "File":"The Legend Of Heroes Trails In The Flash JP-BLJM61059-01.02.json"
+      },
+      {
+         "Game":"The Lord Of The Rings War In The North EU",
+         "Region":"BLES01181",
+         "Version":"01.01",
+         "File":"The Lord Of The Rings War In The North EU-BLES01181-01.01.json"
+      },
+      {
+         "Game":"The Lord Of The Rings War In The North US",
+         "Region":"BLUS30421",
+         "Version":"01.02",
+         "File":"The Lord Of The Rings War In The North US-BLUS30421-01.02.json"
+      },
+      {
+         "Game":"The Simpsons Game EU",
+         "Region":"BLES00142",
+         "Version":"01.00",
+         "File":"The Simpsons Game EU-BLES00142-01.00.json"
+      },
+      {
+         "Game":"The Walking Dead Survival Instinct US",
+         "Region":"BLUS31065",
+         "Version":"01.00",
+         "File":"The Walking Dead Survival Instinct US-BLUS31065-01.00.json"
+      },
+      {
+         "Game":"The Walking Dead Survival Instinct EU",
+         "Region":"BLES01779",
+         "Version":"01.00",
+         "File":"The Walking Dead Survival Instinct EU-BLES01779-01.00.json"
+      },
+      {
+         "Game":"The Walking Dead Survival Instinct US",
+         "Region":"NPUB31053",
+         "Version":"01.00",
+         "File":"The Walking Dead Survival Instinct US-NPUB31053-01.00.json"
+      },
+      {
+         "Game":"The Witch And The Hundred Knight US",
+         "Region":"BLUS30964",
+         "Version":"01.00",
+         "File":"The Witch And The Hundred Knight US-BLUS30964-01.00.json"
+      },
+      {
+         "Game":"Thexder Neo EU",
+         "Region":"NPEB00173",
+         "Version":"01.00",
+         "File":"Thexder Neo EU-NPEB00173-01.00.json"
+      },
+      {
+         "Game":"Thief EU",
+         "Region":"BLES01982",
+         "Version":"01.01",
+         "File":"Thief EU-BLES01982-01.01.json"
+      },
+      {
+         "Game":"Tiger Woods PGA Tour 2011 EU",
+         "Region":"BLES00870",
+         "Version":"01.02",
+         "File":"Tiger Woods PGA Tour 2011 EU-BLES00870-01.02.json"
+      },
+      {
+         "Game":"Tiger Woods PGA Tour 2012 The Masters US",
+         "Region":"BLUS30705",
+         "Version":"01.02",
+         "File":"Tiger Woods PGA Tour 2012 The Masters US-BLUS30705-01.02.json"
+      },
+      {
+         "Game":"TMNT Turtles In Time Re-Shelled US",
+         "Region":"NPUB30107",
+         "Version":"01.00",
+         "File":"TMNT Turtles In Time Re-Shelled US-NPUB30107-01.00.json"
+      },
+      {
+         "Game":"TMNT Turtles In Time Re-Shelled EU",
+         "Region":"NPEB00149",
+         "Version":"01.00",
+         "File":"TMNT Turtles In Time Re-Shelled EU-NPEB00149-01.00.json"
+      },
+      {
+         "Game":"Tokyo Jungle JP",
+         "Region":"BCJS30069",
+         "Version":"01.00",
+         "File":"Tokyo Jungle JP-BCJS30069-01.00.json"
+      },
+      {
+         "Game":"Tokyo Jungle US",
+         "Region":"NPUA80523",
+         "Version":"01.00",
+         "File":"Tokyo Jungle US-NPUA80523-01.00.json"
+      },
+      {
+         "Game":"Tom Clancy\u0027s Ghost Recon Future Soldier EU",
+         "Region":"BLES00924",
+         "Version":"01.05",
+         "File":"Tom Clancy\u0027s Ghost Recon Future Soldier EU-BLES00924-01.05.json"
+      },
+      {
+         "Game":"Tom Clancy\u0027s Ghost Recon Future Soldier US",
+         "Region":"BLUS30521",
+         "Version":"01.05",
+         "File":"Tom Clancy\u0027s Ghost Recon Future Soldier US-BLUS30521-01.05.json"
+      },
+      {
+         "Game":"Tom Clancy\u0027s Rainbow Six Vegas EU",
+         "Region":"BLES00054",
+         "Version":"01.00",
+         "File":"Tom Clancy\u0027s Rainbow Six Vegas EU-BLES00054-01.00.json"
+      },
+      {
+         "Game":"Tom Clancy\u0027s Rainbow Six Vegas 2 US",
+         "Region":"BLUS30125",
+         "Version":"01.30",
+         "File":"Tom Clancy\u0027s Rainbow Six Vegas 2 US-BLUS30125-01.30.json"
+      },
+      {
+         "Game":"Tom Clancy\u0027s Splinter Cell: Double Agent EU",
+         "Region":"BLES00024",
+         "Version":"01.00",
+         "File":"Tom Clancy\u0027s Splinter Cell- Double Agent EU-BLES00024-01.00.json"
+      },
+      {
+         "Game":"Tomb Raider EU",
+         "Region":"BLES01780",
+         "Version":"01.01",
+         "File":"Tomb Raider EU-BLES01780-01.01.json"
+      },
+      {
+         "Game":"Tomb Raider JP",
+         "Region":"BLJM60557",
+         "Version":"01.01",
+         "File":"Tomb Raider JP-BLJM60557-01.01.json"
+      },
+      {
+         "Game":"Tomb Raider US",
+         "Region":"BLUS31036",
+         "Version":"01.03",
+         "File":"Tomb Raider US-BLUS31036-01.03.json"
+      },
+      {
+         "Game":"Tomb Raider Underworld US",
+         "Region":"BLUS30224",
+         "Version":"01.01",
+         "File":"Tomb Raider Underworld US-BLUS30224-01.01.json"
+      },
+      {
+         "Game":"Tomb Raider UnderWorld EU",
+         "Region":"BLES00409",
+         "Version":"01.01",
+         "File":"Tomb Raider UnderWorld EU-BLES00409-01.01.json"
+      },
+      {
+         "Game":"Top Spin 4 US",
+         "Region":"BLUS30427",
+         "Version":"01.01",
+         "File":"Top Spin 4 US-BLUS30427-01.01.json"
+      },
+      {
+         "Game":"Transformers - Fall Of Cybertron US",
+         "Region":"BLUS30681",
+         "Version":"01.01",
+         "File":"Transformers - Fall Of Cybertron US-BLUS30681-01.01.json"
+      },
+      {
+         "Game":"Transformers - Fall Of Cybertron US",
+         "Region":"NPUB30824",
+         "Version":"01.01",
+         "File":"Transformers - Fall Of Cybertron US-NPUB30824-01.01.json"
+      },
+      {
+         "Game":"Transformers - Fall Of Cybertron EU",
+         "Region":"BLES01153",
+         "Version":"01.01",
+         "File":"Transformers - Fall Of Cybertron EU-BLES01153-01.01.json"
+      },
+      {
+         "Game":"Transformers - War For Cybertron US",
+         "Region":"BLUS30357",
+         "Version":"1.01",
+         "File":"Transformers - War For Cybertron US-BLUS30357-1.01.json"
+      },
+      {
+         "Game":"Transformers - War For Cybertron EU",
+         "Region":"BLES00833",
+         "Version":"1.01",
+         "File":"Transformers - War For Cybertron EU-BLES00833-1.01.json"
+      },
+      {
+         "Game":"Transformers: Rise of the Dark Spark ",
+         "Region":"BLUS31324",
+         "Version":"01.00",
+         "File":"Transformers- Rise of the Dark Spark -BLUS31324-01.00.json"
+      },
+      {
+         "Game":"Transformers: Rise of the Dark Spark ",
+         "Region":"BLES02018",
+         "Version":"01.00",
+         "File":"Transformers- Rise of the Dark Spark -BLES02018-01.00.json"
+      },
+      {
+         "Game":"Trine EU",
+         "Region":"NPEB00100",
+         "Version":"1.03",
+         "File":"Trine EU-NPEB00100-1.03.json"
+      },
+      {
+         "Game":"Trine 2 EU",
+         "Region":"NPEB00668",
+         "Version":"1.00",
+         "File":"Trine 2 EU-NPEB00668-1.00.json"
+      },
+      {
+         "Game":"Trinity Souls of Zill O\u0027ll EU",
+         "Region":"BLES01184",
+         "Version":"01.01",
+         "File":"Trinity Souls of Zill O\u0027ll EU-BLES01184-01.01.json"
+      },
+      {
+         "Game":"Trinity Universe US",
+         "Region":"BLUS30535",
+         "Version":"01.01",
+         "File":"Trinity Universe US-BLUS30535-01.01.json"
+      },
+      {
+         "Game":"Trinity Universe JP",
+         "Region":"BLJM60162",
+         "Version":"01.00",
+         "File":"Trinity Universe JP-BLJM60162-01.00.json"
+      },
+      {
+         "Game":"Trinity Zill O\u0027ll Zero JP",
+         "Region":"BLJM60212",
+         "Version":"02.01",
+         "File":"Trinity Zill O\u0027ll Zero JP-BLJM60212-02.01.json"
+      },
+      {
+         "Game":"Trusty Bell Chopin no Yume Reprise JP",
+         "Region":"BLJS10017",
+         "Version":"01.01",
+         "File":"Trusty Bell Chopin no Yume Reprise JP-BLJS10017-01.01.json"
+      },
+      {
+         "Game":"Twisted Metal US",
+         "Region":"BCUS98106",
+         "Version":"01.00",
+         "File":"Twisted Metal US-BCUS98106-01.00.json"
+      },
+      {
+         "Game":"Twisted Metal EU",
+         "Region":"BCES01010",
+         "Version":"01.01",
+         "File":"Twisted Metal EU-BCES01010-01.01.json"
+      },
+      {
+         "Game":"Two Worlds II EU",
+         "Region":"BLES00845",
+         "Version":"01.02",
+         "File":"Two Worlds II EU-BLES00845-01.02.json"
+      },
+      {
+         "Game":"Ultimate Marvel Vs Capcom 3 JP",
+         "Region":"BLJM60383",
+         "Version":"01.03",
+         "File":"Ultimate Marvel Vs Capcom 3 JP-BLJM60383-01.03.json"
+      },
+      {
+         "Game":"Ultimate Marvel Vs Capcom 3 US",
+         "Region":"BLUS30787",
+         "Version":"01.03",
+         "File":"Ultimate Marvel Vs Capcom 3 US-BLUS30787-01.03.json"
+      },
+      {
+         "Game":"Ultimate Marvel Vs Capcom 3 EU",
+         "Region":"BLES01355",
+         "Version":"01.03",
+         "File":"Ultimate Marvel Vs Capcom 3 EU-BLES01355-01.03.json"
+      },
+      {
+         "Game":"Uncharted 2 Among Thieves US",
+         "Region":"BCUS98213",
+         "Version":"01.09",
+         "File":"Uncharted 2 Among Thieves US-BCUS98213-01.09.json"
+      },
+      {
+         "Game":"Uncharted 2 Among Thieves EU",
+         "Region":"BCES00509",
+         "Version":"01.09",
+         "File":"Uncharted 2 Among Thieves EU-BCES00509-01.09.json"
+      },
+      {
+         "Game":"Uncharted 2 Among Thieves AS",
+         "Region":"BCAS20097",
+         "Version":"01.00",
+         "File":"Uncharted 2 Among Thieves AS-BCAS20097-01.00.json"
+      },
+      {
+         "Game":"Uncharted 2 Among Thieves EU",
+         "Region":"NPEA00365",
+         "Version":"01.00",
+         "File":"Uncharted 2 Among Thieves EU-NPEA00365-01.00.json"
+      },
+      {
+         "Game":"Uncharted 3 Drake\u0027s Deception AS",
+         "Region":"BCAS25014",
+         "Version":"01.15",
+         "File":"Uncharted 3 Drake\u0027s Deception AS-BCAS25014-01.15.json"
+      },
+      {
+         "Game":"Uncharted 3 Drake\u0027s Deception EU",
+         "Region":"BCES01173",
+         "Version":"01.15",
+         "File":"Uncharted 3 Drake\u0027s Deception EU-BCES01173-01.15.json"
+      },
+      {
+         "Game":"Uncharted 3 Drake\u0027s Deception EU",
+         "Region":"BCES01175",
+         "Version":"01.18",
+         "File":"Uncharted 3 Drake\u0027s Deception EU-BCES01175-01.18.json"
+      },
+      {
+         "Game":"Uncharted Drake\u0027s Fortune US",
+         "Region":"BCUS98103",
+         "Version":"01.10",
+         "File":"Uncharted Drake\u0027s Fortune US-BCUS98103-01.10.json"
+      },
+      {
+         "Game":"Uncharted Drake\u0027s Fortune EU",
+         "Region":"BCES00065",
+         "Version":"01.01",
+         "File":"Uncharted Drake\u0027s Fortune EU-BCES00065-01.01.json"
+      },
+      {
+         "Game":"Uncharted Drake\u0027s Fortune AS",
+         "Region":"BCAS20024",
+         "Version":"1.01",
+         "File":"Uncharted Drake\u0027s Fortune AS-BCAS20024-1.01.json"
+      },
+      {
+         "Game":"Uncharted Ougontou to Kieta Sendan JP",
+         "Region":"BCJS30035",
+         "Version":"01.09",
+         "File":"Uncharted Ougontou to Kieta Sendan JP-BCJS30035-01.09.json"
+      },
+      {
+         "Game":"Under Night In-Birth Exe Late",
+         "Region":"BLJS10269",
+         "Version":"01.00",
+         "File":"Under Night In-Birth Exe Late-BLJS10269-01.00.json"
+      },
+      {
+         "Game":"Untold Legends Dark Kingdom JP",
+         "Region":"BLUS30002",
+         "Version":"01.01",
+         "File":"Untold Legends Dark Kingdom JP-BLUS30002-01.01.json"
+      },
+      {
+         "Game":"Valkyria Chronicles EU",
+         "Region":"BLES00372",
+         "Version":"01.00",
+         "File":"Valkyria Chronicles EU-BLES00372-01.00.json"
+      },
+      {
+         "Game":"Valkyria Chronicles US",
+         "Region":"BLUS30196",
+         "Version":"01.20",
+         "File":"Valkyria Chronicles US-BLUS30196-01.20.json"
+      },
+      {
+         "Game":"Vandal Hearts Flames of Judgment JP",
+         "Region":"NPJB00038",
+         "Version":"01.00",
+         "File":"Vandal Hearts Flames of Judgment JP-NPJB00038-01.00.json"
+      },
+      {
+         "Game":"Vanquish US",
+         "Region":"BLUS30543",
+         "Version":"01.00",
+         "File":"Vanquish US-BLUS30543-01.00.json"
+      },
+      {
+         "Game":"Vanquish JP",
+         "Region":"BLJM60227",
+         "Version":"01.00",
+         "File":"Vanquish JP-BLJM60227-01.00.json"
+      },
+      {
+         "Game":"Vanquish EU",
+         "Region":"BLES00927",
+         "Version":"01.00",
+         "File":"Vanquish EU-BLES00927-01.00.json"
+      },
+      {
+         "Game":"Venetica US",
+         "Region":"BLUS30636",
+         "Version":"01.00",
+         "File":"Venetica US-BLUS30636-01.00.json"
+      },
+      {
+         "Game":"Virtua Fighter 5 JP",
+         "Region":"BLJM60016",
+         "Version":"01.01",
+         "File":"Virtua Fighter 5 JP-BLJM60016-01.01.json"
+      },
+      {
+         "Game":"Virtua Fighter 5 EU",
+         "Region":"BLES00029",
+         "Version":"01.00",
+         "File":"Virtua Fighter 5 EU-BLES00029-01.00.json"
+      },
+      {
+         "Game":"Virtua Fighter 5 Final Showdown US",
+         "Region":"NPUB30625",
+         "Version":"01.01",
+         "File":"Virtua Fighter 5 Final Showdown US-NPUB30625-01.01.json"
+      },
+      {
+         "Game":"Virtua Fighter 5 Final Showdown EU",
+         "Region":"NPEB00913",
+         "Version":"01.01",
+         "File":"Virtua Fighter 5 Final Showdown EU-NPEB00913-01.01.json"
+      },
+      {
+         "Game":"Wander to Kyozou JP",
+         "Region":"BCJS30071",
+         "Version":"01.00",
+         "File":"Wander to Kyozou JP-BCJS30071-01.00.json"
+      },
+      {
+         "Game":"Warriors Legends of Troy JP",
+         "Region":"BLJM60307",
+         "Version":"01.02",
+         "File":"Warriors Legends of Troy JP-BLJM60307-01.02.json"
+      },
+      {
+         "Game":"Warriors Legends of Troy EU",
+         "Region":"BLES01183",
+         "Version":"01.03",
+         "File":"Warriors Legends of Troy EU-BLES01183-01.03.json"
+      },
+      {
+         "Game":"Warriors of Orochi 3 JP",
+         "Region":"BLJM60417",
+         "Version":"01.04",
+         "File":"Warriors of Orochi 3 JP-BLJM60417-01.04.json"
+      },
+      {
+         "Game":"Warriors of Orochi 3 EU",
+         "Region":"BLES01588",
+         "Version":"01.02",
+         "File":"Warriors of Orochi 3 EU-BLES01588-01.02.json"
+      },
+      {
+         "Game":"WATCH DOGS EU",
+         "Region":"BLES01854",
+         "Version":"01.01",
+         "File":"WATCH DOGS EU-BLES01854-01.01.json"
+      },
+      {
+         "Game":"Way of the Samurai 3 JP",
+         "Region":"BLJS10039",
+         "Version":"01.01",
+         "File":"Way of the Samurai 3 JP-BLJS10039-01.01.json"
+      },
+      {
+         "Game":"Way of The Samurai 4 JP",
+         "Region":"BLJS10107",
+         "Version":"01.02",
+         "File":"Way of The Samurai 4 JP-BLJS10107-01.02.json"
+      },
+      {
+         "Game":"Wet EU",
+         "Region":"BLES00707",
+         "Version":"01.00",
+         "File":"Wet EU-BLES00707-01.00.json"
+      },
+      {
+         "Game":"White Knight Chronicles US",
+         "Region":"BCUS98146",
+         "Version":"01.00",
+         "File":"White Knight Chronicles US-BCUS98146-01.00.json"
+      },
+      {
+         "Game":"White Knight Chronicles II US",
+         "Region":"BLUS30784",
+         "Version":"01.01",
+         "File":"White Knight Chronicles II US-BLUS30784-01.01.json"
+      },
+      {
+         "Game":"White Knight Chronicles II JP",
+         "Region":"BCJS30042",
+         "Version":"01.00",
+         "File":"White Knight Chronicles II JP-BCJS30042-01.00.json"
+      },
+      {
+         "Game":"White Knight Chronicles II EU",
+         "Region":"BCES01085",
+         "Version":"01.01",
+         "File":"White Knight Chronicles II EU-BCES01085-01.01.json"
+      },
+      {
+         "Game":"Winning Post 7 2010 JP",
+         "Region":"BLJM60263",
+         "Version":"01.01",
+         "File":"Winning Post 7 2010 JP-BLJM60263-01.01.json"
+      },
+      {
+         "Game":"Winning Post 7 2013",
+         "Region":"BLJM60576",
+         "Version":"01.01",
+         "File":"Winning Post 7 2013-BLJM60576-01.01.json"
+      },
+      {
+         "Game":"Winning Post 7 Maximum 2007 JP",
+         "Region":"BLJM60019",
+         "Version":"01.01",
+         "File":"Winning Post 7 Maximum 2007 JP-BLJM60019-01.01.json"
+      },
+      {
+         "Game":"Winning Post 7 Maximum 2008 JP",
+         "Region":"BLJM60067",
+         "Version":"01.01",
+         "File":"Winning Post 7 Maximum 2008 JP-BLJM60067-01.01.json"
+      },
+      {
+         "Game":"Wolf of the Battlefield Commando 3 US",
+         "Region":"NPUB30021",
+         "Version":"01.00",
+         "File":"Wolf of the Battlefield Commando 3 US-NPUB30021-01.00.json"
+      },
+      {
+         "Game":"Wolfeinstein EU",
+         "Region":"BLES00564",
+         "Version":"01.02",
+         "File":"Wolfeinstein EU-BLES00564-01.02.json"
+      },
+      {
+         "Game":"Wolfenstein The New Order",
+         "Region":"BLES01909",
+         "Version":"01.00",
+         "File":"Wolfenstein The New Order-BLES01909-01.00.json"
+      },
+      {
+         "Game":"World Soccer Winning Eleven 2011 JP",
+         "Region":"BLJM60271",
+         "Version":"01.03",
+         "File":"World Soccer Winning Eleven 2011 JP-BLJM60271-01.03.json"
+      },
+      {
+         "Game":"World Soccer Winning Eleven 2011 AS",
+         "Region":"BLAS50231",
+         "Version":"01.01",
+         "File":"World Soccer Winning Eleven 2011 AS-BLAS50231-01.01.json"
+      },
+      {
+         "Game":"World Soccer Winning Eleven 2014 JP",
+         "Region":"BLJM61106",
+         "Version":"01.01",
+         "File":"World Soccer Winning Eleven 2014 JP-BLJM61106-01.01.json"
+      },
+      {
+         "Game":"X-Blades JP",
+         "Region":"BLJM60149",
+         "Version":"01.01",
+         "File":"X-Blades JP-BLJM60149-01.01.json"
+      },
+      {
+         "Game":"X-Men Arcade US",
+         "Region":"NPUB30320",
+         "Version":"01.00",
+         "File":"X-Men Arcade US-NPUB30320-01.00.json"
+      },
+      {
+         "Game":"Yaiba Ninja Gaiden Z US",
+         "Region":"BLUS31203",
+         "Version":"01.01",
+         "File":"Yaiba Ninja Gaiden Z US-BLUS31203-01.01.json"
+      },
+      {
+         "Game":"Yakuza 3 US",
+         "Region":"BLUS30494",
+         "Version":"01.00",
+         "File":"Yakuza 3 US-BLUS30494-01.00.json"
+      },
+      {
+         "Game":"Yakuza 4 US",
+         "Region":"BLUS30643",
+         "Version":"01.00",
+         "File":"Yakuza 4 US-BLUS30643-01.00.json"
+      },
+      {
+         "Game":"Yakuza Dead Souls EU",
+         "Region":"BLES01399",
+         "Version":"01.00",
+         "File":"Yakuza Dead Souls EU-BLES01399-01.00.json"
+      },
+      {
+         "Game":"Zombie Apocalypse US",
+         "Region":"NPUB30069",
+         "Version":"01.00",
+         "File":"Zombie Apocalypse US-NPUB30069-01.00.json"
+      },
+      {
+         "Game":"ZX Zekkai no Crusade",
+         "Region":"BLJS10195",
+         "Version":"01.00",
+         "File":"ZX Zekkai no Crusade-BLJS10195-01.00.json"
+      }
+   ]
+}

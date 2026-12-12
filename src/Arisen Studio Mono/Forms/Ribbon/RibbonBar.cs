@@ -94,18 +94,18 @@ namespace ArisenStudio.Shell
             // Tools > Modding Tools: compact horizontal buttons for the active console platform.
             _group = Group(RibbonHost.ToolsTab, "Modding Tools");
             _moddingGroup = GroupPanel();
-            ToolStripButton psUpdates = AddButton(RibbonCommandIds.ToolsPsGameUpdates, "Game Updates", ActionAlign.Left);
-            ToolStripButton psBackup = AddButton(RibbonCommandIds.ToolsPsBackupFilesManager, "Backup Files", ActionAlign.Left);
-            ToolStripButton psPackage = AddButton(RibbonCommandIds.ToolsPsPackageManager, "Packages", ActionAlign.Left);
-            ToolStripButton psConsole = AddButton(RibbonCommandIds.ToolsPsConsoleManager, "Console", ActionAlign.Left);
-            ToolStripButton psRegions = AddButton(RibbonCommandIds.ToolsPsGameRegions, "Game Regions", ActionAlign.Left);
-            ToolStripButton psBoot = AddButton(RibbonCommandIds.ToolsPsBootPluginsEditor, "Boot Plugins", ActionAlign.Left);
-            ToolStripButton xResigner = AddButton(RibbonCommandIds.ToolsXboxGameSaveResigner, "Save Resigner", ActionAlign.Left);
-            ToolStripButton xHdKey = AddButton(RibbonCommandIds.ToolsXboxHdKey, "HD Key", ActionAlign.Left);
-            ToolStripButton xLauncher = AddButton(RibbonCommandIds.ToolsXboxGamesLauncher, "Games Launcher", ActionAlign.Left);
-            ToolStripButton xModules = AddButton(RibbonCommandIds.ToolsXboxModuleLoader, "Modules", ActionAlign.Left);
-            ToolStripButton xXuid = AddButton(RibbonCommandIds.ToolsXboxXuidSpoofer, "XUID Spoofer", ActionAlign.Left);
-            ToolStripButton xDash = AddButton(RibbonCommandIds.ToolsXboxDashlaunchEditor, "Dashlaunch", ActionAlign.Left);
+            ToolStripButton psUpdates = AddToolButton(RibbonCommandIds.ToolsPsGameUpdates, "Updates");
+            ToolStripButton psBackup = AddToolButton(RibbonCommandIds.ToolsPsBackupFilesManager, "Backups");
+            ToolStripButton psPackage = AddToolButton(RibbonCommandIds.ToolsPsPackageManager, "Packages");
+            ToolStripButton psConsole = AddToolButton(RibbonCommandIds.ToolsPsConsoleManager, "Console");
+            ToolStripButton psRegions = AddToolButton(RibbonCommandIds.ToolsPsGameRegions, "Regions");
+            ToolStripButton psBoot = AddToolButton(RibbonCommandIds.ToolsPsBootPluginsEditor, "Plugins");
+            ToolStripButton xResigner = AddToolButton(RibbonCommandIds.ToolsXboxGameSaveResigner, "Resigner");
+            ToolStripButton xHdKey = AddToolButton(RibbonCommandIds.ToolsXboxHdKey, "HD Key");
+            ToolStripButton xLauncher = AddToolButton(RibbonCommandIds.ToolsXboxGamesLauncher, "Launcher");
+            ToolStripButton xModules = AddToolButton(RibbonCommandIds.ToolsXboxModuleLoader, "Modules");
+            ToolStripButton xXuid = AddToolButton(RibbonCommandIds.ToolsXboxXuidSpoofer, "XUID");
+            ToolStripButton xDash = AddToolButton(RibbonCommandIds.ToolsXboxDashlaunchEditor, "Dashlaunch");
             _psTools = new ToolStripItem[] { psUpdates, psBackup, psPackage, psConsole, psRegions, psBoot };
             _xboxTools = new ToolStripItem[] { xResigner, xHdKey, xLauncher, xModules, xXuid, xDash };
 
@@ -326,6 +326,14 @@ namespace ArisenStudio.Shell
             ToolStrip target = align == ActionAlign.Right ? _strip : (_group ?? _strip);
             _ = target.Items.Add(button);
             _items[id] = button;
+            return button;
+        }
+
+        private ToolStripButton AddToolButton(string id, string text)
+        {
+            ToolStripButton button = AddButton(id, text, ActionAlign.Left);
+            button.Padding = new Padding(4, 2, 5, 2);
+            button.Margin = new Padding(0, 0, 2, 0);
             return button;
         }
 

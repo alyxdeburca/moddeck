@@ -165,47 +165,48 @@ namespace ArisenStudio.Forms.Pages.Library
 
             pageTitleFont = AppFonts.Bold(new Font(AppFonts.Family, 13F, FontStyle.Regular, GraphicsUnit.Point));
             countFont = AppFonts.Mono(8.5F);
-            filterLabelFont = AppFonts.Bold(new Font(AppFonts.Family, 8F, FontStyle.Regular, GraphicsUnit.Point));
+            filterLabelFont = AppFonts.Bold(Font);
 
-            // Action buttons on the right of the header bar: crisp 16 px icon + single-line label.
+            // Action buttons aligned right on the horizontal page header bar (added right-to-left so visual order is left-to-right).
             if (config.CustomModCommands)
             {
-                buttonSort = AddToolbarButton("library-sort", "Sort", PageIcons.Sort, ButtonSort_Click);
-                buttonAdd = AddToolbarButton("library-add", "Add", PageIcons.Add, ButtonAdd_Click);
-                buttonEdit = AddToolbarButton("library-edit", "Edit", PageIcons.Edit, ButtonEdit_Click);
-                buttonDelete = AddToolbarButton("library-delete", "Delete", PageIcons.Delete, ButtonDelete_Click);
-                buttonDetails = AddToolbarButton("library-details", config.DetailsFallback, PageIcons.Details, ButtonDetails_Click);
-                buttonInstall = AddToolbarButton("library-install", "Install", PageIcons.Install, ButtonInstall_Click);
                 buttonUninstall = AddToolbarButton("library-uninstall", "Uninstall", PageIcons.Uninstall, ButtonUninstall_Click);
+                buttonInstall = AddToolbarButton("library-install", "Install", PageIcons.Install, ButtonInstall_Click);
+                buttonDetails = AddToolbarButton("library-details", config.DetailsFallback, PageIcons.Details, ButtonDetails_Click);
+                buttonDelete = AddToolbarButton("library-delete", "Delete", PageIcons.Delete, ButtonDelete_Click);
+                buttonEdit = AddToolbarButton("library-edit", "Edit", PageIcons.Edit, ButtonEdit_Click);
+                buttonAdd = AddToolbarButton("library-add", "Add", PageIcons.Add, ButtonAdd_Click);
+                buttonSort = AddToolbarButton("library-sort", "Sort", PageIcons.Sort, ButtonSort_Click);
             }
             else
             {
-                if (config.FavoritesToggle)
+                buttonDetails = AddToolbarButton("library-details", config.DetailsFallback, PageIcons.Details, ButtonDetails_Click);
+                if (config.DownloadButton)
                 {
-                    buttonFavorites = AddToolbarButton("library-favorites", "Favorites", PageIcons.Favorites, ButtonFavorites_Click);
-                    buttonFavorites.CheckOnClick = true;
-                }
-                if (config.SortButton)
-                {
-                    buttonSort = AddToolbarButton("library-sort", "Sort", PageIcons.Sort, ButtonSort_Click);
-                }
-                if (config.InstallButton)
-                {
-                    buttonInstall = AddToolbarButton("library-install", "Install", PageIcons.Install, ButtonInstall_Click);
+                    buttonDownload = AddToolbarButton("library-download", "Download", PageIcons.Download, ButtonDownload_Click);
                 }
                 if (config.AddFavoriteButton)
                 {
                     buttonAddFavorite = AddToolbarButton("library-add-favorite", "Favorite", PageIcons.AddFavorite, ButtonAddFavorite_Click);
                 }
-                if (config.DownloadButton)
+                if (config.InstallButton)
                 {
-                    buttonDownload = AddToolbarButton("library-download", "Download", PageIcons.Download, ButtonDownload_Click);
+                    buttonInstall = AddToolbarButton("library-install", "Install", PageIcons.Install, ButtonInstall_Click);
                 }
-                buttonDetails = AddToolbarButton("library-details", config.DetailsFallback, PageIcons.Details, ButtonDetails_Click);
+                if (config.SortButton)
+                {
+                    buttonSort = AddToolbarButton("library-sort", "Sort", PageIcons.Sort, ButtonSort_Click);
+                }
+                if (config.FavoritesToggle)
+                {
+                    buttonFavorites = AddToolbarButton("library-favorites", "Favorites", PageIcons.Favorites, ButtonFavorites_Click);
+                    buttonFavorites.CheckOnClick = true;
+                }
             }
 
+            strip.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
             strip.ImageScalingSize = new Size(16, 16);
-            strip.Padding = new Padding(0, 8, 12, 8);
+            strip.Padding = new Padding(4, 8, 14, 8);
             strip.BackColor = OldDarkSkin.Window;
             strip.ForeColor = OldDarkSkin.Text;
             strip.Renderer = new NoOutlineToolStripRenderer();
@@ -249,8 +250,8 @@ namespace ArisenStudio.Forms.Pages.Library
             toolbarFill.Padding = Padding.Empty;
             toolbarFill.Margin = Padding.Empty;
             OldDarkSkin.MarkCustomColours(toolbarFill);
-            strip.Dock = DockStyle.Right;
-            strip.AutoSize = true;
+            strip.Dock = DockStyle.Fill;
+            strip.AutoSize = false;
             toolbarFill.Controls.Add(strip);
 
             toolbarFrame.Dock = DockStyle.Top;
@@ -620,7 +621,7 @@ namespace ArisenStudio.Forms.Pages.Library
 
         private ToolStripButton AddToolbarButton(string id, string text, string iconFile, EventHandler onClick)
         {
-            ToolStripButton button = strip.AddAction(id, text, PageIcons.Get(iconFile), onClick, ActionAlign.Left);
+            ToolStripButton button = strip.AddAction(id, text, PageIcons.Get(iconFile), onClick, ActionAlign.Right);
             button.ToolTipText = text;
             button.AccessibleName = text;
             button.DisplayStyle = button.Image != null ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Text;

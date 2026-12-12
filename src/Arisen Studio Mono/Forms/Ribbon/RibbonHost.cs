@@ -31,6 +31,7 @@ namespace ArisenStudio.Shell
         private readonly Dictionary<string, FlowLayoutPanel> _tabPages = new Dictionary<string, FlowLayoutPanel>();
         private readonly Font _boldFont;
         private readonly Font _brandFont;
+        private readonly FlowLayoutPanel _leftCluster;
         private readonly Label _profileName;
         private readonly Panel _profilePill;
         private string _selectedTab;
@@ -40,7 +41,22 @@ namespace ArisenStudio.Shell
         {
             string text = (name ?? string.Empty).Trim();
             _profileName.Text = text;
-            _profilePill.Visible = text.Length > 0;
+            if (text.Length > 0)
+            {
+                if (!_leftCluster.Controls.Contains(_profilePill))
+                {
+                    _leftCluster.Controls.Add(_profilePill);
+                }
+                _profilePill.Visible = true;
+            }
+            else
+            {
+                _profilePill.Visible = false;
+                if (_leftCluster.Controls.Contains(_profilePill))
+                {
+                    _leftCluster.Controls.Remove(_profilePill);
+                }
+            }
         }
 
         public RibbonHost()
@@ -160,6 +176,7 @@ namespace ArisenStudio.Shell
             {
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Size = new Size(1, 1),
                 BackColor = OldDarkSkin.SurfaceRaised,
                 Padding = new Padding(2, 1, 2, 1),
                 Margin = new Padding(0, 9, 8, 8),
@@ -172,7 +189,7 @@ namespace ArisenStudio.Shell
                 SkinShapes.Outline(e.Graphics, _profilePill.ClientRectangle, 5, OldDarkSkin.BorderStrong);
             };
 
-            FlowLayoutPanel leftCluster = new FlowLayoutPanel
+            _leftCluster = new FlowLayoutPanel
             {
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -182,12 +199,11 @@ namespace ArisenStudio.Shell
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
-            OldDarkSkin.MarkCustomColours(leftCluster);
-            leftCluster.Controls.Add(brandMark);
-            leftCluster.Controls.Add(brandTitle);
-            leftCluster.Controls.Add(brandDivider);
-            leftCluster.Controls.Add(segmentedTabs);
-            leftCluster.Controls.Add(_profilePill);
+            OldDarkSkin.MarkCustomColours(_leftCluster);
+            _leftCluster.Controls.Add(brandMark);
+            _leftCluster.Controls.Add(brandTitle);
+            _leftCluster.Controls.Add(brandDivider);
+            _leftCluster.Controls.Add(segmentedTabs);
 
             HeaderStrip = new ActionStrip
             {
@@ -214,7 +230,7 @@ namespace ArisenStudio.Shell
             _ = _headerBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             _ = _headerBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             _ = _headerBar.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            _headerBar.Controls.Add(leftCluster, 0, 0);
+            _headerBar.Controls.Add(_leftCluster, 0, 0);
             _headerBar.Controls.Add(HeaderStrip, 1, 0);
             _headerBar.Paint += (s, e) =>
             {
@@ -652,6 +668,17 @@ namespace ArisenStudio.Shell
 
             if (disposing)
             {
+                if (_profilePill != null && !_profilePill.IsDisposed)
+                {
+                    _profilePill.Dispose();
+                }
+                foreach (FlowLayoutPanel page in _tabPages.Values)
+                {
+                    if (page != null && !page.IsDisposed)
+                    {
+                        page.Dispose();
+                    }
+                }
                 _boldFont.Dispose();
                 _brandFont.Dispose();
             }

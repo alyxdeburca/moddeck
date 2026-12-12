@@ -115,7 +115,7 @@ namespace ArisenStudio.Controls
             SkinShapes.Outline(g, client, 4, stroke);
 
             Rectangle button = DarkComboPalette.ButtonRectangle(client.Size);
-            Point[] arrow = DarkComboPalette.ArrowPoints(new Rectangle(button.X - 2, button.Y, button.Width, button.Height));
+            Point[] arrow = DarkComboPalette.ArrowPoints(new Rectangle(button.X, button.Y, button.Width, button.Height));
             var prev = g.SmoothingMode;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             try
@@ -135,7 +135,7 @@ namespace ArisenStudio.Controls
             bool placeholder = string.Equals(text, "Select...", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(text, "<All Categories>", StringComparison.OrdinalIgnoreCase);
             Color textColor = !Enabled ? OldDarkSkin.Disabled : (placeholder ? OldDarkSkin.TextMuted : OldDarkSkin.Text);
-            Rectangle textArea = new Rectangle(client.X + 8, client.Y, Math.Max(0, button.X - client.X - 10), client.Height);
+            Rectangle textArea = new Rectangle(client.X + 5, client.Y, Math.Max(0, button.X - client.X - 5), client.Height);
             TextRenderer.DrawText(g, text, Font, textArea, textColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }

@@ -187,8 +187,9 @@ namespace ArisenStudio.Shell
             Label creditsHeader = new BoldLabel
             {
                 Name = "LabelHeaderAboutCredits",
-                Text = "CREDITS & ATTRIBUTION",
-                AutoSize = true,
+                Text = "CREDITS",
+                AutoSize = false,
+                Size = new Size(200, 20),
                 Location = new Point(LeftMargin, 178),
                 Font = AppFonts.Bold(new Font(AppFonts.Family, 8.5F, FontStyle.Regular, GraphicsUnit.Point)),
                 ForeColor = OldDarkSkin.TextSubtle,

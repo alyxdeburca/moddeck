@@ -43,38 +43,52 @@ namespace ArisenStudio.Forms.Dashboard
             Id = id;
             this.timeStamp = timeStamp;
             Font = SystemFonts.MessageBoxFont;
-            // Bold from the requested family when it has a bold face (ArisenStudio.Controls.AppFonts.Bold, Balthus's fix for Mono).
+            BackColor = ArisenStudio.Controls.OldDarkSkin.SurfaceRaised;
+            ForeColor = ArisenStudio.Controls.OldDarkSkin.Text;
+            ArisenStudio.Controls.OldDarkSkin.MarkCustomColours(this);
             titleFont = ArisenStudio.Controls.AppFonts.Bold(Font);
-            int pad = Math.Max(4, Font.Height / 2);
+            int pad = Math.Max(8, Font.Height / 2 + 2);
 
             Padding = new Padding(pad);
-            Margin = new Padding(0, 0, 0, pad);
+            Margin = new Padding(0, 0, 0, 8);
             DoubleBuffered = true;
+            ResizeRedraw = true;
 
             LabelTitle = new ArisenStudio.Controls.BoldLabel
             {
                 AutoSize = true,
                 UseMnemonic = false,
                 Font = titleFont,
-                Margin = Padding.Empty
+                ForeColor = ArisenStudio.Controls.OldDarkSkin.Text,
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 0, 6, 4)
             };
 
             LabelTimeStamp = new Label
             {
                 AutoSize = true,
                 UseMnemonic = false,
-                Margin = new Padding(pad, 0, pad, 0)
+                ForeColor = ArisenStudio.Controls.OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent,
+                Margin = new Padding(6, 0, 6, 4)
             };
+            ArisenStudio.Controls.OldDarkSkin.MarkCustomColours(LabelTimeStamp);
 
             ButtonDismiss = new Button
             {
                 Text = "\u00D7",
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlatStyle = FlatStyle.Flat,
+                AutoSize = false,
+                Size = new Size(22, 22),
+                ForeColor = ArisenStudio.Controls.OldDarkSkin.TextMuted,
+                BackColor = ArisenStudio.Controls.OldDarkSkin.SurfaceRaised,
                 UseMnemonic = false,
                 Margin = Padding.Empty,
                 TabStop = false
             };
+            ButtonDismiss.FlatAppearance.BorderSize = 0;
+            ButtonDismiss.FlatAppearance.MouseOverBackColor = ArisenStudio.Controls.OldDarkSkin.Hover;
+            ArisenStudio.Controls.OldDarkSkin.MarkCustomColours(ButtonDismiss);
             ButtonDismiss.AccessibleName = "Dismiss";
             ButtonDismiss.Click += ButtonDismiss_Click;
 
@@ -82,9 +96,18 @@ namespace ArisenStudio.Forms.Dashboard
             {
                 AutoSize = true,
                 UseMnemonic = false,
-                Margin = new Padding(0, 0, 0, pad)
+                ForeColor = ArisenStudio.Controls.OldDarkSkin.TextMuted,
+                BackColor = Color.Transparent,
+                LinkColor = ArisenStudio.Controls.OldDarkSkin.Link,
+                ActiveLinkColor = ArisenStudio.Controls.OldDarkSkin.Accent,
+                VisitedLinkColor = ArisenStudio.Controls.OldDarkSkin.Link,
+                Margin = new Padding(0, 2, 0, 2)
             };
+            ArisenStudio.Controls.OldDarkSkin.MarkCustomColours(LabelMessage);
             LabelMessage.LinkClicked += LabelMessage_LinkClicked;
+
+            layout.BackColor = ArisenStudio.Controls.OldDarkSkin.SurfaceRaised;
+            ArisenStudio.Controls.OldDarkSkin.MarkCustomColours(layout);
 
             layout.Dock = DockStyle.Top;
             layout.AutoSize = true;
@@ -271,6 +294,15 @@ namespace ArisenStudio.Forms.Dashboard
             finally
             {
                 layingOut = false;
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            if (e != null && e.Graphics != null && ArisenStudio.Controls.OldDarkSkin.Enabled)
+            {
+                ArisenStudio.Controls.SkinShapes.Outline(e.Graphics, ClientRectangle, 6, ArisenStudio.Controls.OldDarkSkin.Border);
             }
         }
 

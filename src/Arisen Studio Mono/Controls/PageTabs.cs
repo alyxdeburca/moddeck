@@ -241,7 +241,7 @@ namespace ArisenStudio.Controls
             base.Dispose(disposing);
         }
 
-        // The TabControl fills the host and extends FrameBleed past it on every side; the host clips the extra (see the class comment).
+        // The TabControl fills the host and extends FrameBleed past it on every side (and extra on top to clip Mono's tab edge line).
         private void LayoutTabs()
         {
             if (_body.IsDisposed || _tabs.IsDisposed)
@@ -251,7 +251,8 @@ namespace ArisenStudio.Controls
 
             int width = Math.Max(0, _body.ClientSize.Width);
             int height = Math.Max(0, _body.ClientSize.Height);
-            _tabs.Bounds = new Rectangle(-FrameBleed, -FrameBleed, width + 2 * FrameBleed, height + 2 * FrameBleed);
+            int topBleed = FrameBleed + 4;
+            _tabs.Bounds = new Rectangle(-FrameBleed, -topBleed, width + 2 * FrameBleed, height + topBleed + FrameBleed);
         }
 
         private void OnBodyResize(object sender, EventArgs e)
@@ -421,7 +422,7 @@ namespace ArisenStudio.Controls
         private Padding PagePadding()
         {
             int margin = Math.Max(3, Font.Height / 3);
-            return new Padding(margin + FrameBleed);
+            return new Padding(margin + FrameBleed, margin + FrameBleed + 4, margin + FrameBleed, margin + FrameBleed);
         }
 
         // The skin's colours when it is on (OldDarkSkin.Enabled), else the stock ones. Same rule as DataViewDialog.

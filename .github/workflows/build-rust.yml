@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-24.04, cachyos]
 
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +42,10 @@ jobs:
           workspaces: "."
 
       - name: System dependencies (X11, fonts, Vulkan loader, software Vulkan for captures)
+        # GitHub's image needs the dev/runtime packages; the CachyOS runner is a
+        # full desktop system that already has them (xkbcommon, xcb, fontconfig,
+        # vulkan, xvfb, imagemagick).
+        if: matrix.os == 'ubuntu-24.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \

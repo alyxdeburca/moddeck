@@ -16,19 +16,20 @@ on:
       - ".github/workflows/build-rust.yml"
   workflow_dispatch:
 
-# Cancel superseded runs on the same branch so each push isn't queued behind stale ones.
+# Cancel superseded runs: key on the head SHA so a push and its PR-sync event
+# share one group instead of running the whole matrix twice.
 concurrency:
-  group: build-rust-${{ github.ref }}
+  group: build-rust-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
 
 jobs:
-  build:
-    name: Rust (${{ matrix.os }})
+  checks:
+    name: Rust checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, the-thinker, cachyos]
+        os: [ubuntu-24.04, cachyos]
 
     steps:
       - uses: actions/checkout@v4
@@ -37,14 +38,18 @@ jobs:
         with:
           components: rustfmt, clippy
 
+      # GitHub's image starts cold; the self-hosted runners persist their
+      # target dir via the runner's .env (CARGO_TARGET_DIR), which survives
+      # job cleanup — rust-cache's cross-distro restore would only force
+      # full rebuilds there.
       - uses: Swatinem/rust-cache@v2
+        if: matrix.os == 'ubuntu-24.04'
         with:
           workspaces: "."
 
       - name: System dependencies (X11, fonts, Vulkan loader, software Vulkan for captures)
-        # GitHub's image needs the dev/runtime packages; the-thinker is a
-        # full desktop system that already has them (xkbcommon, xcb,
-        # fontconfig, vulkan, xvfb, imagemagick).
+        # GitHub's image needs the dev/runtime packages; the self-hosted
+        # runners are full desktop systems that already have them.
         if: matrix.os == 'ubuntu-24.04'
         run: |
           sudo apt-get update
@@ -67,6 +72,36 @@ jobs:
 
       - name: cargo test
         run: cargo test --workspace
+
+  release:
+    name: Rust release + capture (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, cachyos]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        if: matrix.os == 'ubuntu-24.04'
+        with:
+          workspaces: "."
+
+      - name: System dependencies
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config xvfb x11-utils imagemagick \
+            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libxcb1-dev libxcb-render0-dev libxcb-shm0-dev libxcb-xfixes0-dev \
+            libgl1 libegl1 libvulkan1 vulkan-tools
+          sudo apt-get install -y --no-install-recommends vulkan-swrast || \
+            sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers || true
 
       - name: cargo build --release
         run: cargo build --workspace --release
@@ -106,6 +141,6 @@ jobs:
       - name: Upload captures
         uses: actions/upload-artifact@v4
         with:
-          name: rust-spike-captures
+          name: rust-spike-captures-${{ matrix.os }}
           path: captures/
           if-no-files-found: warn

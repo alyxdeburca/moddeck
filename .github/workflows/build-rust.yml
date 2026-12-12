@@ -91,52 +91,37 @@ jobs:
         with:
           workspaces: "."
 
-      - name: System dependencies
+      - name: System dependencies (X11, fonts, Vulkan loader)
+        # GitHub's image needs the dev/runtime packages; the cachyos runner
+        # is a full desktop system that already has them.
         if: matrix.os == 'ubuntu-24.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            pkg-config xvfb x11-utils imagemagick \
-            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            pkg-config libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev \
             libxcb1-dev libxcb-render0-dev libxcb-shm0-dev libxcb-xfixes0-dev \
             libgl1 libegl1 libvulkan1 vulkan-tools
-          sudo apt-get install -y --no-install-recommends vulkan-swrast || \
-            sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers || true
 
       - name: cargo build --release
         run: cargo build --workspace --release
 
-      - name: Spike render capture (xvfb + software Vulkan)
+      - name: Spike render capture (live Wayland session)
+        # Xvfb cannot present GPUI frames (no DRI3 on its X server) — pixel
+        # captures must run against a real compositor session. On the cachyos
+        # runner that is the logged-in Hyprland desktop; runners without a
+        # live display skip by design (CAPTURE-SKIPPED).
         run: |
-          set -x
-          mkdir -p captures
-          if command -v vulkaninfo >/dev/null && vulkaninfo --summary 2>/dev/null | grep -qi "lavapipe\|llvmpipe\|device"; then
-            export WGPU_BACKEND=vulkan
+          chmod +x scripts/capture-wayland.sh
+          if scripts/capture-wayland.sh target/release/moddeck captures/moddeck-spike.png; then
+            :
           else
-            export WGPU_BACKEND=gl
+            code=$?
+            if [[ $code -eq 2 ]]; then
+              echo "Capture skipped by design: no live Wayland display on this runner."
+              exit 0
+            fi
+            exit $code
           fi
-          # Everything (app + capture) must run inside the same Xvfb session.
-          # If the chosen backend can't present on Xvfb (no DRI3), retry with GL.
-          xvfb-run -a -s "-screen 0 1280x800x24" bash -ec '
-            target/release/moddeck --exit-after-ms 3000 &
-            APP=$!
-            sleep 4
-            import -window root captures/moddeck-spike.png
-            pkill -P $APP 2>/dev/null || kill $APP 2>/dev/null || true
-            test -s captures/moddeck-spike.png
-          ' || {
-            export WGPU_BACKEND=gl
-            xvfb-run -a -s "-screen 0 1280x800x24" bash -ec '
-              target/release/moddeck --exit-after-ms 3000 &
-              APP=$!
-              sleep 4
-              import -window root captures/moddeck-spike.png
-              pkill -P $APP 2>/dev/null || kill $APP 2>/dev/null || true
-              test -s captures/moddeck-spike.png
-            '
-          }
-          test -s captures/moddeck-spike.png
-          echo "Spike capture OK: $(stat -c%s captures/moddeck-spike.png) bytes"
 
       - name: Upload captures
         uses: actions/upload-artifact@v4

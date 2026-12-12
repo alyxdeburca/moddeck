@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, the-thinker]
+        os: [ubuntu-24.04, the-thinker, cachyos]
 
     steps:
       - uses: actions/checkout@v4
@@ -81,6 +81,7 @@ jobs:
             export WGPU_BACKEND=gl
           fi
           # Everything (app + capture) must run inside the same Xvfb session.
+          # If the chosen backend can't present on Xvfb (no DRI3), retry with GL.
           xvfb-run -a -s "-screen 0 1280x800x24" bash -ec '
             target/release/moddeck --exit-after-ms 3000 &
             APP=$!
@@ -88,7 +89,17 @@ jobs:
             import -window root captures/moddeck-spike.png
             pkill -P $APP 2>/dev/null || kill $APP 2>/dev/null || true
             test -s captures/moddeck-spike.png
-          '
+          ' || {
+            export WGPU_BACKEND=gl
+            xvfb-run -a -s "-screen 0 1280x800x24" bash -ec '
+              target/release/moddeck --exit-after-ms 3000 &
+              APP=$!
+              sleep 4
+              import -window root captures/moddeck-spike.png
+              pkill -P $APP 2>/dev/null || kill $APP 2>/dev/null || true
+              test -s captures/moddeck-spike.png
+            '
+          }
           test -s captures/moddeck-spike.png
           echo "Spike capture OK: $(stat -c%s captures/moddeck-spike.png) bytes"
 

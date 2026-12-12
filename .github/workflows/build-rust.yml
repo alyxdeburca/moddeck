@@ -36,11 +36,13 @@ jobs:
         with:
           workspaces: "."
 
-      - name: System dependencies (X11, Vulkan loader, software Vulkan for captures)
+      - name: System dependencies (X11, fonts, Vulkan loader, software Vulkan for captures)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            xvfb x11-utils imagemagick libxkbcommon-dev libxkbcommon-x11-0 \
+            pkg-config xvfb x11-utils imagemagick \
+            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libgl1 libegl1 \
             libvulkan1 vulkan-tools
           # lavapipe (software Vulkan) for headless rendering; fall back to the
           # GL backend via llvmpipe if no Vulkan ICD is installable.

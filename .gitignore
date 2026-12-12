@@ -10,3 +10,6 @@ out/
 # Rust
 /target/
 captures/
+
+actions-runner.tar.gz
+runner.tar.gz

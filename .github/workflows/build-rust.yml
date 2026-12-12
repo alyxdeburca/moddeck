@@ -112,7 +112,9 @@ jobs:
         # live display skip by design (CAPTURE-SKIPPED).
         run: |
           chmod +x scripts/capture-wayland.sh
-          if scripts/capture-wayland.sh target/release/moddeck captures/moddeck-spike.png; then
+          BIN="${CARGO_TARGET_DIR:-target}/release/moddeck"
+          echo "capture binary: $BIN"
+          if scripts/capture-wayland.sh "$BIN" captures/moddeck-spike.png; then
             :
           else
             code=$?

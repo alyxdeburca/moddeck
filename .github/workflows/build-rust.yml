@@ -41,7 +41,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             pkg-config xvfb x11-utils imagemagick \
-            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libxcb1-dev libxcb-render0-dev libxcb-shm0-dev libxcb-xfixes0-dev \
             libgl1 libegl1 \
             libvulkan1 vulkan-tools
           # lavapipe (software Vulkan) for headless rendering; fall back to the

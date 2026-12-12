@@ -6,3 +6,7 @@ logs/
 out/
 *.pfx
 *.pem
+
+# Rust
+/target/
+captures/

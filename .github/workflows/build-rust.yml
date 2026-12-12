@@ -1,0 +1,84 @@
+name: build-rust
+
+on:
+  push:
+    branches: [main, "feat/rust-port-phase0"]
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/build-rust.yml"
+  pull_request:
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/build-rust.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "."
+
+      - name: System dependencies (X11, Vulkan loader, software Vulkan for captures)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb x11-utils imagemagick libxkbcommon-dev libxkbcommon-x11-0 \
+            libvulkan1 vulkan-tools
+          # lavapipe (software Vulkan) for headless rendering; fall back to the
+          # GL backend via llvmpipe if no Vulkan ICD is installable.
+          sudo apt-get install -y --no-install-recommends vulkan-swrast || \
+            sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers || true
+
+      - name: cargo fmt --check
+        run: cargo fmt --all --check
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace
+
+      - name: cargo build --release
+        run: cargo build --workspace --release
+
+      - name: Spike render capture (xvfb + software Vulkan)
+        run: |
+          set -x
+          mkdir -p captures
+          if command -v vulkaninfo >/dev/null && vulkaninfo --summary 2>/dev/null | grep -qi "lavapipe\|llvmpipe\|device"; then
+            export WGPU_BACKEND=vulkan
+          else
+            export WGPU_BACKEND=gl
+          fi
+          xvfb-run -a -s "-screen 0 1280x800x24" \
+            target/release/moddeck --exit-after-ms 3000 &
+          sleep 4
+          import -window root captures/moddeck-spike.png || true
+          pkill -f "target/release/moddeck" || true
+          test -s captures/moddeck-spike.png
+          echo "Spike capture OK: $(stat -c%s captures/moddeck-spike.png) bytes"
+
+      - name: Upload captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-spike-captures
+          path: captures/
+          if-no-files-found: warn

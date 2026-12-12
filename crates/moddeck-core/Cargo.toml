@@ -1,0 +1,8 @@
+[package]
+name = "moddeck-core"
+description = "ModDeck domain core: models, database client, settings, io, rules (Rust port — PLAN.md §8)"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[dependencies]

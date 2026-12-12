@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/moddeck-core",
+    "crates/moddeck-ui",
+    "crates/moddeck-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+repository = "https://github.com/alyxdeburca/moddeck"
+
+[workspace.dependencies]
+# GPUI Kit 0.13 pins the matching gpui-pre crate family (==0.3.16) and re-exports
+# GPUI, gpui-base, gpui-component and assets, so applications list one dependency.
+# Upgraded deliberately, never passively (PLAN.md §2).
+gpui-kit = "=0.13.0"
+# Added to [workspace.dependencies] in Phase 1 as crates adopt them:
+# serde, serde_json, anyhow (see PLAN.md §7/§8).
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

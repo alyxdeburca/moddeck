@@ -1,0 +1,14 @@
+[package]
+name = "moddeck-ui"
+description = "ModDeck desktop application — GPUI (Rust port — PLAN.md §10)"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "moddeck"
+path = "src/main.rs"
+
+[dependencies]
+gpui-kit.workspace = true
+moddeck-core = { path = "../moddeck-core" }

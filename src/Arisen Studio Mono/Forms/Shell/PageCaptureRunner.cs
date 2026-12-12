@@ -3,8 +3,14 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Threading;
 using System.Windows.Forms;
+using ArisenStudio.Database;
+using ArisenStudio.Forms.Dialogs;
+using ArisenStudio.Forms.Dialogs.Details;
+using ArisenStudio.Forms.Tools.XBOX;
 using ArisenStudio.Io;
+using ArisenStudio.Models.Database;
 using ArisenStudio.Models.Resources;
 using ArisenStudio.Runtime;
 
@@ -97,6 +103,16 @@ namespace ArisenStudio.Shell
                 }
                 using (ShellForm shell = new ShellForm())
                 {
+                    string walkthroughMode = Environment.GetEnvironmentVariable("ARISEN_WALKTHROUGH");
+                    bool isWalkthrough = !string.IsNullOrEmpty(walkthroughMode);
+                    if (isWalkthrough)
+                    {
+                        shell.FormBorderStyle = FormBorderStyle.None;
+                        shell.StartPosition = FormStartPosition.Manual;
+                        shell.Location = Point.Empty;
+                        shell.MinimumSize = new Size(CaptureWidth, CaptureHeight);
+                        shell.ClientSize = new Size(CaptureWidth, CaptureHeight);
+                    }
                     if (profile != null)
                     {
                         // Subscribed before Attach, so it runs before the save on close (FullShellIntegration and ShellController).
@@ -120,7 +136,14 @@ namespace ArisenStudio.Shell
                                 // Seam: a seeded profile alone does not engage the console (ChangeProfile and a connect do).
                                 FullShellIntegration.Controller.EngageConsoleForCapture();
                             }
-                            exitCode = CaptureOne(shell, key, target);
+                            if (isWalkthrough)
+                            {
+                                exitCode = RunWalkthrough(shell, walkthroughMode, target);
+                            }
+                            else
+                            {
+                                exitCode = CaptureOne(shell, key, target);
+                            }
                             shell.Close();
                         };
                         t.Start();
@@ -618,6 +641,376 @@ namespace ArisenStudio.Shell
                 Application.DoEvents();
             }
             form.PerformLayout();
+        }
+
+        private static int RunWalkthrough(ShellForm shell, string mode, string target)
+        {
+            try
+            {
+                shell.Location = Point.Empty;
+                shell.ClientSize = new Size(CaptureWidth, CaptureHeight);
+                string startPage = mode == "details" ? ShellPageKeys.GameMods : ShellPageKeys.Dashboard;
+                _ = shell.ShowPage(startPage);
+                shell.PerformLayout();
+                Pump(shell);
+                Pause(shell, 500);
+
+                // Signal external X11 recorder (ffmpeg -f x11grab) that the live window is rendered and ready.
+                File.WriteAllText(Path.Combine(target, "ready"), "ready\n");
+                Pause(shell, 450);
+
+                if (string.Equals(mode, "libraries", StringComparison.OrdinalIgnoreCase))
+                {
+                    WalkthroughLibraries(shell, target);
+                }
+                else if (string.Equals(mode, "details", StringComparison.OrdinalIgnoreCase))
+                {
+                    WalkthroughDetails(shell, target);
+                }
+                else if (string.Equals(mode, "xbox", StringComparison.OrdinalIgnoreCase))
+                {
+                    WalkthroughXbox(shell, target);
+                }
+                else
+                {
+                    return Fail(mode, "unknown ARISEN_WALKTHROUGH mode");
+                }
+
+                Pause(shell, 450);
+                File.WriteAllText(Path.Combine(target, "done"), "done\n");
+                Pause(shell, 300);
+                Console.WriteLine("WALKTHROUGH-OK " + mode);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("WALKTHROUGH-FAIL " + mode + " " + ex.ToString().Replace("\r", string.Empty).Replace("\n", " || "));
+                try { File.WriteAllText(Path.Combine(target, "done"), "fail\n"); } catch { }
+                return 1;
+            }
+        }
+
+        private static void WalkthroughLibraries(ShellForm shell, string target)
+        {
+            // 1. Dashboard with live stats & announcements.
+            Pause(shell, 2000);
+
+            // 2. Game Mods: type a real filter live and step selection through matching rows.
+            ShowAndSettle(shell, ShellPageKeys.GameMods, 1400);
+            TextBox search = FindFirst<TextBox>(ActivePage(shell));
+            if (search != null)
+            {
+                search.Focus();
+                string query = "Call of Duty";
+                for (int i = 1; i <= query.Length; i++)
+                {
+                    search.Text = query.Substring(0, i);
+                    search.SelectionStart = i;
+                    Pause(shell, 90);
+                }
+                Pause(shell, 1400);
+                SaveScreen(shell, Path.Combine(target, "live-game-mods-filtered.png"));
+
+                DataGridView grid = FindFirst<DataGridView>(ActivePage(shell));
+                if (grid != null && grid.Rows.Count > 3)
+                {
+                    int visibleCol = -1;
+                    for (int c = 0; c < grid.Columns.Count; c++)
+                    {
+                        if (grid.Columns[c].Visible)
+                        {
+                            visibleCol = c;
+                            break;
+                        }
+                    }
+                    for (int r = 1; r <= 3; r++)
+                    {
+                        grid.ClearSelection();
+                        grid.Rows[r].Selected = true;
+                        if (visibleCol >= 0)
+                        {
+                            grid.CurrentCell = grid.Rows[r].Cells[visibleCol];
+                        }
+                        Pause(shell, 650);
+                    }
+                }
+                search.Text = string.Empty;
+                Pause(shell, 600);
+            }
+
+            // 3. Browse across the main libraries and file manager.
+            ShowAndSettle(shell, ShellPageKeys.PkgStore, 1800);
+            ShowAndSettle(shell, ShellPageKeys.Homebrew, 1600);
+            ShowAndSettle(shell, ShellPageKeys.Resources, 1600);
+            ShowAndSettle(shell, ShellPageKeys.Trainers, 1800);
+            ShowAndSettle(shell, ShellPageKeys.FileManager, 1600);
+        }
+
+        private static void WalkthroughDetails(ShellForm shell, string target)
+        {
+            ShowAndSettle(shell, ShellPageKeys.GameMods, 1300);
+
+            ModItemData mod = PickLiveMod();
+            if (mod != null)
+            {
+                using (GameModDialog dialog = new GameModDialog())
+                {
+                    dialog.CategoryType = CategoryType.Game;
+                    dialog.ModItem = mod;
+                    dialog.Categories = FullShellIntegration.Dialogs == null ? null : FullShellIntegration.Dialogs.Categories;
+                    ShowCentered(shell, dialog);
+                    Pause(shell, 2000);
+                    SaveFormBitmap(dialog, Path.Combine(target, "live-game-mod-details.png"));
+                    SaveScreen(shell, Path.Combine(target, "live-game-mod-details-shell.png"));
+
+                    TabControl tabs = FindTabControl(dialog);
+                    if (tabs != null && tabs.TabPages.Count > 1)
+                    {
+                        tabs.SelectedIndex = 1;
+                        dialog.PerformLayout();
+                        Pause(shell, 2000);
+                        SaveFormBitmap(dialog, Path.Combine(target, "live-game-mod-downloads-tab.png"));
+                    }
+                    dialog.Close();
+                }
+                Pause(shell, 500);
+            }
+
+            RibbonHost ribbon = FindRibbonHost(shell);
+            if (ribbon != null)
+            {
+                ribbon.SelectTab(RibbonHost.ToolsTab);
+                shell.PerformLayout();
+                Pause(shell, 1800);
+                SaveScreen(shell, Path.Combine(target, "live-tools-tab.png"));
+                ribbon.SelectTab(RibbonHost.HomeTab);
+                shell.PerformLayout();
+                Pause(shell, 500);
+            }
+
+            ShowAndSettle(shell, ShellPageKeys.Settings, 1200);
+            TabControl settingsTabs = FindTabControl(ActivePage(shell));
+            if (settingsTabs != null)
+            {
+                int count = Math.Min(settingsTabs.TabPages.Count, 4);
+                for (int i = 1; i < count; i++)
+                {
+                    settingsTabs.SelectedIndex = i;
+                    shell.PerformLayout();
+                    Pause(shell, 1100);
+                }
+            }
+
+            ShowAndSettle(shell, ShellPageKeys.About, 1800);
+        }
+
+        private static void WalkthroughXbox(ShellForm shell, string target)
+        {
+            Pause(shell, 1500);
+            SaveScreen(shell, Path.Combine(target, "live-xbox360-dashboard.png"));
+
+            ShowAndSettle(shell, ShellPageKeys.Trainers, 1800);
+            SaveScreen(shell, Path.Combine(target, "live-xbox360-trainers.png"));
+
+            ShowAndSettle(shell, ShellPageKeys.GameMods, 1800);
+            SaveScreen(shell, Path.Combine(target, "live-xbox360-game-mods.png"));
+
+            ShowAndSettle(shell, ShellPageKeys.Homebrew, 1400);
+            SaveScreen(shell, Path.Combine(target, "live-xbox360-homebrew.png"));
+
+            RibbonHost ribbon = FindRibbonHost(shell);
+            if (ribbon != null)
+            {
+                ribbon.SelectTab(RibbonHost.ToolsTab);
+                shell.PerformLayout();
+                Pause(shell, 1800);
+                SaveScreen(shell, Path.Combine(target, "live-xbox360-tools.png"));
+            }
+
+            using (GameSaveResigner resigner = new GameSaveResigner())
+            {
+                ShowCentered(shell, resigner);
+                Pause(shell, 1600);
+                resigner.Close();
+            }
+            Pause(shell, 350);
+
+            using (XuidGameSpoofer spoofer = new XuidGameSpoofer())
+            {
+                ShowCentered(shell, spoofer);
+                Pause(shell, 1600);
+                spoofer.Close();
+            }
+            Pause(shell, 350);
+
+            if (ribbon != null)
+            {
+                ribbon.SelectTab(RibbonHost.HomeTab);
+                shell.PerformLayout();
+                Pause(shell, 400);
+            }
+
+            using (SetupWizardDialog wizard = new SetupWizardDialog { Platform = Platform.XBOX360 })
+            {
+                ShowCentered(shell, wizard);
+                Pause(shell, 1600);
+                SaveFormBitmap(wizard, Path.Combine(target, "live-setup-step1.png"));
+
+                Button next = FindButtonByPrefix(wizard, "Next");
+                if (next != null)
+                {
+                    next.PerformClick();
+                    Pause(shell, 1600);
+                    SaveFormBitmap(wizard, Path.Combine(target, "live-setup-step2.png"));
+
+                    next.PerformClick();
+                    Pause(shell, 1600);
+                    SaveFormBitmap(wizard, Path.Combine(target, "live-setup-step3.png"));
+                }
+                wizard.Close();
+            }
+        }
+
+        private static ModItemData PickLiveMod()
+        {
+            if (FullShellIntegration.Dialogs == null || FullShellIntegration.Dialogs.Database == null
+                || FullShellIntegration.Dialogs.Database.GameModsPS3 == null
+                || FullShellIntegration.Dialogs.Database.GameModsPS3.Library == null)
+            {
+                return null;
+            }
+
+            ModItemData fallback = null;
+            foreach (ModItemData item in FullShellIntegration.Dialogs.Database.GameModsPS3.Library)
+            {
+                if (item == null || item.DownloadFiles == null || item.DownloadFiles.Count == 0)
+                {
+                    continue;
+                }
+                if (fallback == null)
+                {
+                    fallback = item;
+                }
+                if (!string.IsNullOrWhiteSpace(item.Description) && item.Description.Length >= 40)
+                {
+                    return item;
+                }
+            }
+            return fallback;
+        }
+
+        private static void ShowAndSettle(ShellForm shell, string pageKey, int pauseMs)
+        {
+            _ = shell.ShowPage(pageKey);
+            shell.PerformLayout();
+            Pump(shell);
+            Pause(shell, pauseMs);
+        }
+
+        private static void ShowCentered(ShellForm shell, Form dialog)
+        {
+            dialog.StartPosition = FormStartPosition.Manual;
+            dialog.Show(shell);
+            int x = Math.Max(0, (shell.Width - dialog.Width) / 2);
+            int y = Math.Max(0, (shell.Height - dialog.Height) / 2);
+            dialog.Location = new Point(x, y);
+            dialog.PerformLayout();
+            dialog.Refresh();
+            Pump(shell);
+        }
+
+        private static void Pause(Form form, int ms)
+        {
+            DateTime end = DateTime.UtcNow.AddMilliseconds(ms);
+            while (DateTime.UtcNow < end)
+            {
+                Application.DoEvents();
+                Thread.Sleep(20);
+            }
+            if (form != null && !form.IsDisposed)
+            {
+                form.Refresh();
+                Application.DoEvents();
+            }
+        }
+
+        private static T FindFirst<T>(Control root) where T : Control
+        {
+            if (root == null)
+            {
+                return null;
+            }
+            foreach (Control child in root.Controls)
+            {
+                T match = child as T;
+                if (match != null && match.Visible)
+                {
+                    return match;
+                }
+                T nested = FindFirst<T>(child);
+                if (nested != null)
+                {
+                    return nested;
+                }
+            }
+            return null;
+        }
+
+        private static Button FindButtonByPrefix(Control root, string prefix)
+        {
+            if (root == null)
+            {
+                return null;
+            }
+            foreach (Control child in root.Controls)
+            {
+                Button btn = child as Button;
+                if (btn != null && btn.Text != null && btn.Text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    return btn;
+                }
+                Button nested = FindButtonByPrefix(child, prefix);
+                if (nested != null)
+                {
+                    return nested;
+                }
+            }
+            return null;
+        }
+
+        private static void SaveScreen(ShellForm shell, string path)
+        {
+            using (Bitmap bmp = new Bitmap(CaptureWidth, CaptureHeight))
+            {
+                using (Graphics g = Graphics.FromImage(bmp))
+                {
+                    g.CopyFromScreen(Point.Empty, Point.Empty, new Size(CaptureWidth, CaptureHeight));
+                }
+                bmp.Save(path, ImageFormat.Png);
+            }
+        }
+
+        private static void SaveFormBitmap(Form form, string path)
+        {
+            if (form == null || form.Width <= 0 || form.Height <= 0)
+            {
+                return;
+            }
+            using (Bitmap bmp = new Bitmap(form.Width, form.Height))
+            {
+                try
+                {
+                    form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
+                }
+                catch (ArgumentException)
+                {
+                    using (Graphics g = Graphics.FromImage(bmp))
+                    {
+                        g.CopyFromScreen(form.Location, Point.Empty, form.Size);
+                    }
+                }
+                bmp.Save(path, ImageFormat.Png);
+            }
         }
 
         private static bool IsUnder(string path, string folder)

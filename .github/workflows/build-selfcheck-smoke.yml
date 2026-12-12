@@ -84,6 +84,12 @@ jobs:
           for k in game-mods dashboard homebrew resources trainers games game-saves game-cheats pkg-store; do
             echo "== $k"; docker run --rm -e ARISEN_CAPTURE_LIVE=1 -e CAP_TIMEOUT=90 -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release --smoke --page $k --capture /work/captures/live 2>&1 | tail -12 || true
           done 2>&1 | tee logs/09-live-captures.log
+      - name: "Release live screen recordings and extra screenshots (real network, xvfb + ffmpeg)"
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p captures/recordings captures/walkthrough && sudo chmod -R 777 captures
+          docker run --rm -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/record-walkthrough.sh 2>&1 | tee logs/10-recordings.log
       - name: Collect build logs
         if: always()
         run: |

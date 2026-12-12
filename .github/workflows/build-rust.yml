@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, cachyos]
+        os: [ubuntu-24.04, moddeck-x64]
 
     steps:
       - uses: actions/checkout@v4
@@ -38,19 +38,13 @@ jobs:
         with:
           components: rustfmt, clippy
 
-      # GitHub's image starts cold; the self-hosted runners persist their
-      # target dir via the runner's .env (CARGO_TARGET_DIR), which survives
-      # job cleanup — rust-cache's cross-distro restore would only force
-      # full rebuilds there.
       - uses: Swatinem/rust-cache@v2
-        if: matrix.os == 'ubuntu-24.04'
         with:
           workspaces: "."
 
-      - name: System dependencies (X11, fonts, Vulkan loader, software Vulkan for captures)
-        # GitHub's image needs the dev/runtime packages; the self-hosted
-        # runners are full desktop systems that already have them.
-        if: matrix.os == 'ubuntu-24.04'
+      - name: System dependencies (X11, fonts, Vulkan loader)
+        # Both runners are clean Ubuntu 24.04 images: they need the build
+        # and runtime packages.
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -79,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, cachyos]
+        os: [ubuntu-24.04, moddeck-x64]
 
     steps:
       - uses: actions/checkout@v4
@@ -87,14 +81,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
-        if: matrix.os == 'ubuntu-24.04'
         with:
           workspaces: "."
 
       - name: System dependencies (X11, fonts, Vulkan loader)
-        # GitHub's image needs the dev/runtime packages; the cachyos runner
-        # is a full desktop system that already has them.
-        if: matrix.os == 'ubuntu-24.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -107,9 +97,9 @@ jobs:
 
       - name: Spike render capture (live Wayland session)
         # Xvfb cannot present GPUI frames (no DRI3 on its X server) — pixel
-        # captures must run against a real compositor session. On the cachyos
-        # runner that is the logged-in Hyprland desktop; runners without a
-        # live display skip by design (CAPTURE-SKIPPED).
+        # captures must run against a real compositor session. CI runners
+        # have no live display, so the capture skips by design
+        # (CAPTURE-SKIPPED); pixel captures happen where a desktop exists.
         run: |
           chmod +x scripts/capture-wayland.sh
           BIN="${CARGO_TARGET_DIR:-target}/release/moddeck"

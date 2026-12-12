@@ -9,6 +9,7 @@ pub mod database;
 pub mod enums;
 pub mod io;
 pub mod models;
+pub mod rules;
 pub mod safe_path;
 pub mod settings;
 pub mod urls;

@@ -9,7 +9,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::enums::{Platform, PlatformType, SettingsCategoryType};
-use crate::io::UserFolders;
+use crate::io::{self, UserFolders};
 use crate::models::DownloadFiles;
 
 /// Port of `SettingsData` — every property, in declaration order.
@@ -106,9 +106,9 @@ impl Default for SettingsData {
             // C# `DefaultLocalFolder.Current()` — the XDG desktop Downloads
             // folder with a fallback; the exact helper is ported in a later
             // Io slice, so the plain HOME default is used here.
-            local_path_ps3: default_local_folder(),
-            local_path_ps4: default_local_folder(),
-            local_path_xbox: default_local_folder(),
+            local_path_ps3: io::default_local_folder(),
+            local_path_ps4: io::default_local_folder(),
+            local_path_xbox: io::default_local_folder(),
             console_path_ps3: "/dev_hdd0/".to_string(),
             console_path_ps4: "/dev_hdd0/".to_string(),
             console_path_xbox: "HDD:\\".to_string(),
@@ -139,19 +139,6 @@ impl Default for SettingsData {
             installed_packages: Vec::new(),
             game_files_xbox: Vec::new(),
         }
-    }
-}
-
-/// C# `DefaultLocalFolder.Current()`: `$HOME/Desktop` if present else `$HOME`
-/// (the helper is ported fully with its XDG logic in the Io slice; this covers
-/// the Linux shapes the C# helper produces).
-fn default_local_folder() -> String {
-    let home = std::env::var("HOME").unwrap_or_default();
-    let desktop = format!("{home}/Desktop");
-    if std::path::Path::new(&desktop).exists() {
-        desktop
-    } else {
-        home
     }
 }
 

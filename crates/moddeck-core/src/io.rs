@@ -39,6 +39,68 @@ pub fn user_data_root() -> String {
     resolve_user_data_root(None, xdg.as_deref(), home.as_deref())
 }
 
+// ---- DefaultLocalFolder (port of `src/ModDeck Mono/Io/DefaultLocalFolder.cs`) ----
+
+/// Pure choice of the default folder (C# `DefaultLocalFolder.Resolve`, D-26
+/// order): Desktop when it exists, then home, then the platform ApplicationData
+/// folder, then the current folder. Only rooted paths count, so a relative or
+/// empty value never becomes the default; nothing is created and a saved
+/// setting never passes through. `directory_exists` must not create anything.
+pub fn resolve_default_local_folder(
+    desktop_folder: Option<&str>,
+    home_folder: Option<&str>,
+    application_data_folder: Option<&str>,
+    current_folder: Option<&str>,
+    directory_exists: impl Fn(&str) -> bool,
+) -> String {
+    fn usable(v: Option<&str>, exists: &impl Fn(&str) -> bool) -> bool {
+        match v {
+            Some(path) => {
+                !path.trim().is_empty()
+                    && path.starts_with('/')
+                    && directory_exists_impl(path, exists)
+            }
+            None => false,
+        }
+    }
+    fn directory_exists_impl(path: &str, exists: &impl Fn(&str) -> bool) -> bool {
+        exists(path)
+    }
+
+    if usable(desktop_folder, &directory_exists) {
+        return desktop_folder.unwrap().to_string();
+    }
+    if usable(home_folder, &directory_exists) {
+        return home_folder.unwrap().to_string();
+    }
+    if usable(application_data_folder, &directory_exists) {
+        return application_data_folder.unwrap().to_string();
+    }
+    match current_folder {
+        Some(current) if !current.trim().is_empty() && current.starts_with('/') => {
+            current.to_string()
+        }
+        _ => String::new(),
+    }
+}
+
+/// The default folder for this machine and user (C# `DefaultLocalFolder.Current`).
+/// Never throws and never creates a folder. Returns "" when nothing is usable.
+pub fn default_local_folder() -> String {
+    let home = std::env::var("HOME").ok().filter(|h| !h.trim().is_empty());
+    let desktop = home.as_ref().map(|h| format!("{h}/Desktop"));
+    resolve_default_local_folder(
+        desktop.as_deref(),
+        home.as_deref(),
+        None,
+        std::env::current_dir()
+            .ok()
+            .as_deref()
+            .map(|p| p.to_str().unwrap_or_default()),
+        |p| std::path::Path::new(p).is_dir(),
+    )
+}
+
 /// Port of `UserFolders` — the fixed layout under the data root.
 pub struct UserFolders {
     /// `<root>/ModDeck/`

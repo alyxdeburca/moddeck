@@ -53,7 +53,7 @@ impl CategoryItem {
 }
 
 /// Port of `DownloadFiles` (per-download entry inside mods/saves/homebrew).
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "PascalCase")]
 pub struct DownloadFiles {
     pub name: String,
@@ -71,6 +71,21 @@ pub struct DownloadFiles {
 
 fn default_na() -> String {
     "n/a".to_string()
+}
+
+impl Default for DownloadFiles {
+    /// Matches the C# property initializers (`Name`/`Version`/`Url` unset →
+    /// null/empty, `Region` default-populated to "n/a").
+    fn default() -> Self {
+        Self {
+            name: String::new(),
+            region: default_na(),
+            version: None,
+            last_updated: None,
+            url: String::new(),
+            install_paths: Vec::new(),
+        }
+    }
 }
 
 impl DownloadFiles {

@@ -6,7 +6,10 @@
 //! `Tests/SelfCheck`.
 
 pub mod database;
+pub mod enums;
+pub mod io;
 pub mod models;
+pub mod settings;
 pub mod urls;
 
 /// Application name, matching the C# implementation's user-visible branding.

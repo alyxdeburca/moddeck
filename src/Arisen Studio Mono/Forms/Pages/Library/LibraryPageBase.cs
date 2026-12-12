@@ -277,7 +277,7 @@ namespace ArisenStudio.Forms.Pages.Library
             };
 
             filterPanel.Dock = DockStyle.Top;
-            filterPanel.Height = 58;
+            filterPanel.Height = 62;
             filterPanel.BackColor = OldDarkSkin.Chrome;
             OldDarkSkin.MarkCustomColours(filterPanel);
             filterPanel.Paint += (s, e) =>
@@ -538,7 +538,7 @@ namespace ArisenStudio.Forms.Pages.Library
         // not disposed here). The caption stays as the tooltip and the accessible name (decision 7 reversed on the owner's visual
         // target, goal 2026-11-28). Without the embedded icon the button shows its text.
         // Top of the editor row under the caption row.
-        private const int FilterEditorTop = 24;
+        private const int FilterEditorTop = 27;
 
         // ModDeck page action strip renderer: crisp raised pills with subtle borders and Signal Vermilion checked state.
         private sealed class NoOutlineToolStripRenderer : ToolStripRenderer
@@ -827,7 +827,7 @@ namespace ArisenStudio.Forms.Pages.Library
                 label.ForeColor = OldDarkSkin.TextMuted;
                 label.BackColor = OldDarkSkin.Chrome;
                 OldDarkSkin.MarkCustomColours(label);
-                label.Height = 16;
+                label.Height = Math.Max(20, label.Font.Height + 3);
                 filterPanel.Controls.Add(label);
                 slot.Label = label;
             }
@@ -865,7 +865,7 @@ namespace ArisenStudio.Forms.Pages.Library
                 }
                 if (slot.Label != null)
                 {
-                    slot.Label.Top = 6;
+                    slot.Label.Top = 5;
                     slot.Label.Left = rect.Left + 8;
                     slot.Label.Width = Math.Max(48, rect.Width - 14);
                 }
@@ -879,7 +879,7 @@ namespace ArisenStudio.Forms.Pages.Library
                 editor.Left = Math.Max(0, right - editor.Width);
                 if (unplaced[i].Label != null)
                 {
-                    unplaced[i].Label.Top = 6;
+                    unplaced[i].Label.Top = 5;
                     unplaced[i].Label.Left = editor.Left;
                     unplaced[i].Label.Width = editor.Width;
                 }

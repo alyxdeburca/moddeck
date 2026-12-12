@@ -30,7 +30,7 @@ namespace ArisenStudio.Services.Adapters
         // resource is found.
         private static string ConnectedNotification
         {
-            get { return ResourceText.Get("CONNECTED_NOTIFICATION", "Connected to Arisen Studio"); }
+            get { return ResourceText.Get("CONNECTED_NOTIFICATION", "Connected to ModDeck"); }
         }
 
         // Longest wait for the read-only webMAN check after the FTP login. No answer in time means "not installed".

@@ -22,7 +22,7 @@ namespace ArisenStudio.Runtime.Startup
         /// <summary>
         /// The mutex name used by the old app. No "Global\" prefix, as in the old code.
         /// </summary>
-        public const string DefaultName = "Arisen Studio";
+        public const string DefaultName = "ModDeck";
 
         /// <summary>
         /// The lock file name inside <see cref="UserFolders.AppData" />.

@@ -245,7 +245,7 @@ Este arquivo não pode ser desinstalado para evitar arquivos de jogo ausentes, p
     <value>Conectado</value>
   </data>
   <data name="CONNECTED_NOTIFICATION" xml:space="preserve">
-    <value>Você está conectado ao Arisen Studio ★</value>
+    <value>Você está conectado ao ModDeck ★</value>
   </data>
   <data name="CONNECTING_TO_CONSOLE" xml:space="preserve">
     <value>Conectando-se a: {0}</value>
@@ -666,7 +666,7 @@ Erro: {0}</value>
     <value>AJUDA</value>
   </data>
   <data name="HELP_TRANSLATE" xml:space="preserve">
-    <value>Ajude a traduzir o Arisen Studio no Crowdin</value>
+    <value>Ajude a traduzir o ModDeck no Crowdin</value>
   </data>
   <data name="HOME" xml:space="preserve">
     <value>Início</value>
@@ -1242,7 +1242,7 @@ Você pode adicioná-los usando o Gerenciador de arquivos.</value>
     <value>Versão</value>
   </data>
   <data name="LABEL_WELCOME" xml:space="preserve">
-    <value>Bem-vindo a Arisen Studio</value>
+    <value>Bem-vindo a ModDeck</value>
   </data>
   <data name="LANGUAGE" xml:space="preserve">
     <value>Idioma</value>

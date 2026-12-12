@@ -44,7 +44,7 @@ namespace ArisenStudio.Forms.Pages
         internal static readonly Dictionary<string, string> EnglishByKey = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             { "LANGUAGE", "Language" },
-            { "HELP_TRANSLATE", "Help translate Arisen Studio on Crowdin" },
+            { "HELP_TRANSLATE", "Help translate ModDeck on Crowdin" },
             { "CUSTOMIZATION", "Customization" },
             { "AUTOMATION", "Automation" },
             { "USE_FORMATTED_FILE_SIZES", "Use formatted file sizes (e.g. \"3 MB\")" },

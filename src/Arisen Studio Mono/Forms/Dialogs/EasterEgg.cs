@@ -90,7 +90,7 @@ namespace ArisenStudio.Forms.Dialogs
                 return;
             }
 
-            _ = MessageBox.Show(this, "Congrats! You found our little easter egg!\n\nFor those who don't know, on this date our Arisen Studio Discord Server hosted a first of its kind game using the simple concept of the Slots Machine. You type and enter the '.slot' command to roll your slot machine and the our bot responds with your randomly generated results.\nSo, for the next 10 minutes it was complete carnage and we felt like we nearly broke Discord, but it was so much fun!\nWe still do run the game sometimes so if you would like to play (or just watch) the mess of the channel then you're welcome to join us!", "Found Easter Egg <3");
+            _ = MessageBox.Show(this, "Congrats! You found our little easter egg!\n\nFor those who don't know, on this date our ModDeck Discord Server hosted a first of its kind game using the simple concept of the Slots Machine. You type and enter the '.slot' command to roll your slot machine and the our bot responds with your randomly generated results.\nSo, for the next 10 minutes it was complete carnage and we felt like we nearly broke Discord, but it was so much fun!\nWe still do run the game sometimes so if you would like to play (or just watch) the mess of the channel then you're welcome to join us!", "Found Easter Egg <3");
         }
 
         protected override bool ProcessDialogKey(Keys keyData)

@@ -42,7 +42,7 @@ namespace ArisenStudio.Tests.SelfCheck
 
         private static void ScreenshotFolder()
         {
-            string appData = Path.Combine("/home/sample", ".config", "Arisen Studio") + Path.DirectorySeparatorChar;
+            string appData = Path.Combine("/home/sample", ".config", "ModDeck") + Path.DirectorySeparatorChar;
             string folder = ScreenshotFilePaths.FolderFor(appData, "Xbox");
 
             SelfCheckAssert.Equal(Path.Combine(appData, "Screenshots", "Xbox"), folder, "FolderFor");

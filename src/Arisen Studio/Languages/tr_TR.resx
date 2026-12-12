@@ -245,7 +245,7 @@ Oyun dosyalarının kaybolmasını önlemek için bu dosya kaldırılamaz, bu ne
     <value>Bağlandı</value>
   </data>
   <data name="CONNECTED_NOTIFICATION" xml:space="preserve">
-    <value>Arisen Studio ile bağlısınız ★</value>
+    <value>ModDeck ile bağlısınız ★</value>
   </data>
   <data name="CONNECTING_TO_CONSOLE" xml:space="preserve">
     <value>Bağlanıyor: {0}</value>
@@ -666,7 +666,7 @@ Hata: {0}</value>
     <value>YARDIM</value>
   </data>
   <data name="HELP_TRANSLATE" xml:space="preserve">
-    <value>Arisen Studio çevirisine Crowdin ile yardım edin</value>
+    <value>ModDeck çevirisine Crowdin ile yardım edin</value>
   </data>
   <data name="HOME" xml:space="preserve">
     <value>Ev</value>
@@ -1242,7 +1242,7 @@ Dosya Yöneticisini kullanarak ekleyebilirsiniz.</value>
     <value>Sürüm</value>
   </data>
   <data name="LABEL_WELCOME" xml:space="preserve">
-    <value>Arisen Studio 'ya Hoş Geldiniz</value>
+    <value>ModDeck 'ya Hoş Geldiniz</value>
   </data>
   <data name="LANGUAGE" xml:space="preserve">
     <value>Dil</value>

@@ -245,7 +245,7 @@ Den här filen kan inte avinstalleras för att undvika saknade spelfiler, så de
     <value>Connected</value>
   </data>
   <data name="CONNECTED_NOTIFICATION" xml:space="preserve">
-    <value>Du är nu ansluten till Arisen Studio ★</value>
+    <value>Du är nu ansluten till ModDeck ★</value>
   </data>
   <data name="CONNECTING_TO_CONSOLE" xml:space="preserve">
     <value>Ansluter till: {0}</value>
@@ -666,7 +666,7 @@ Fel: {0}</value>
     <value>HJÄLP</value>
   </data>
   <data name="HELP_TRANSLATE" xml:space="preserve">
-    <value>Hjälp till att översätta Arisen Studio på Crowdin</value>
+    <value>Hjälp till att översätta ModDeck på Crowdin</value>
   </data>
   <data name="HOME" xml:space="preserve">
     <value>Hem</value>
@@ -1242,7 +1242,7 @@ Du kan lägga till dem med filhanteraren.</value>
     <value>Version</value>
   </data>
   <data name="LABEL_WELCOME" xml:space="preserve">
-    <value>Välkommen till Arisen Studio</value>
+    <value>Välkommen till ModDeck</value>
   </data>
   <data name="LANGUAGE" xml:space="preserve">
     <value>Språk</value>

@@ -19,7 +19,7 @@ namespace ArisenStudio.Forms.Dialogs
     internal class SetupWizardDialog : Form
     {
         private const string AboutText =
-            "The independent Linux/Mono console mod manager (not affiliated with Arisen Studio).\r\n\r\n" +
+            "The independent Linux/Mono console mod manager for PlayStation 3 and Xbox 360.\r\n\r\n" +
             "ModDeck allows you to browse a database of mods, game saves, homebrew, resources, themes, and more for PlayStation 3 and Xbox 360. " +
             "ModDeck can also act as an FTP client to install and uninstall mods directly from your computer.";
 

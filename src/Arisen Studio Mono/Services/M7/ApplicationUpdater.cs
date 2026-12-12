@@ -22,7 +22,7 @@ namespace ArisenStudio.Services.M7
         public string FeedUrl { get; set; }
 
         /// <summary>Old: "Arisen Studio Auto Updater".</summary>
-        public string HttpUserAgent { get; set; } = "Arisen Studio Auto Updater";
+        public string HttpUserAgent { get; set; } = "ModDeck Auto Updater";
 
         /// <summary>Form that owns any updater dialog (old: AutoUpdater.SetOwner(MainWindow.Window)). Optional.</summary>
         public IWin32Window Owner { get; set; }

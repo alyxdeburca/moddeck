@@ -8,7 +8,7 @@ namespace ArisenStudio.Io
         /// <summary>
         /// Get the user's application data folder for Arisen Studio.
         /// </summary>
-        internal static readonly string AppData = Path.Combine(UserDataRoot.Current(), "Arisen Studio") + Path.DirectorySeparatorChar;
+        internal static readonly string AppData = Path.Combine(UserDataRoot.Current(), "ModDeck") + Path.DirectorySeparatorChar;
 
         /// <summary>
         /// Get the user's settings details file.

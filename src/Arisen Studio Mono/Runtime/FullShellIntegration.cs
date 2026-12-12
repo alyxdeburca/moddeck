@@ -198,7 +198,7 @@ namespace ArisenStudio.Runtime
                 AnotherInstanceRunning = true;
                 try
                 {
-                    Console.Error.WriteLine("Arisen Studio is already running.");
+                    Console.Error.WriteLine("ModDeck is already running.");
                 }
                 catch (Exception)
                 {
@@ -209,7 +209,7 @@ namespace ArisenStudio.Runtime
                     try
                     {
                         // Cross-area (granted, GRANT 5): routed through ToolFormSupport (same box; non-blocking mode writes a TOOL-NOTICE line).
-                        ArisenStudio.Forms.Tools.ToolFormSupport.ShowInfo(null, "Arisen Studio", "Arisen Studio is already running.");
+                        ArisenStudio.Forms.Tools.ToolFormSupport.ShowInfo(null, "ModDeck", "ModDeck is already running.");
                     }
                     catch (Exception)
                     {

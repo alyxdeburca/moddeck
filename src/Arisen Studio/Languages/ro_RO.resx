@@ -245,7 +245,7 @@ Acest fișier nu poate fi dezinstalat pentru a evita lipsa fișierelor jocului, 
     <value>Conectat</value>
   </data>
   <data name="CONNECTED_NOTIFICATION" xml:space="preserve">
-    <value>Acum ești conectat la Arisen Studio ★</value>
+    <value>Acum ești conectat la ModDeck ★</value>
   </data>
   <data name="CONNECTING_TO_CONSOLE" xml:space="preserve">
     <value>Se conectează la: {0}</value>
@@ -664,7 +664,7 @@ Eroare: {0}</value>
     <value>Ajutor</value>
   </data>
   <data name="HELP_TRANSLATE" xml:space="preserve">
-    <value>Ajută la traducerea Arisen Studio pe Crowdin</value>
+    <value>Ajută la traducerea ModDeck pe Crowdin</value>
   </data>
   <data name="HOME" xml:space="preserve">
     <value>Acasă</value>
@@ -1240,7 +1240,7 @@ Puteți să îl adăugați folosind managerul de fișiere.</value>
     <value>Versiune</value>
   </data>
   <data name="LABEL_WELCOME" xml:space="preserve">
-    <value>Bine ai venit la Arisen Studio</value>
+    <value>Bine ai venit la ModDeck</value>
   </data>
   <data name="LANGUAGE" xml:space="preserve">
     <value>Limbă</value>

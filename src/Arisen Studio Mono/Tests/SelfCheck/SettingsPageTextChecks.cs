@@ -18,7 +18,7 @@ namespace ArisenStudio.Tests.SelfCheck
         private static readonly string[] OldEnUs =
         {
             "LANGUAGE", "Language",
-            "HELP_TRANSLATE", "Help translate Arisen Studio on Crowdin",
+            "HELP_TRANSLATE", "Help translate ModDeck on Crowdin",
             "CUSTOMIZATION", "Customization",
             "AUTOMATION", "Automation",
             "USE_FORMATTED_FILE_SIZES", "Use formatted file sizes (e.g. \"3 MB\")",

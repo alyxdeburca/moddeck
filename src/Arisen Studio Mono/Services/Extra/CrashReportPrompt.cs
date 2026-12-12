@@ -24,7 +24,7 @@ namespace ArisenStudio.Services.Extra
     public static class CrashReportPrompt
     {
         /// <summary>Title of the prompt. Old app: Program.cs:18.</summary>
-        public const string Title = "Arisen Studio Thread Exception";
+        public const string Title = "ModDeck Thread Exception";
 
         /// <summary>Second paragraph of the prompt. Old app: Program.cs:17.</summary>
         public const string Question = "If this issue continues, you can submit a bug report using our automatic tracker. Would you like to do this now?";

@@ -132,7 +132,7 @@ namespace ArisenStudio.Shell
             Label subtitle = new Label
             {
                 Name = "LabelAboutSubTitle",
-                Text = "Independent Linux/Mono console mod manager (not affiliated with Arisen Studio)",
+                Text = "Independent Linux/Mono console mod manager for PlayStation 3 and Xbox 360",
                 AutoSize = true,
                 Location = new Point(LeftMargin, 108),
                 Font = AppFonts.Create(10F, FontStyle.Regular),

@@ -245,7 +245,7 @@ This file cannot be uninstalled to avoid missing game files, so it will be ignor
     <value>Connected</value>
   </data>
   <data name="CONNECTED_NOTIFICATION" xml:space="preserve">
-    <value>You are now connected to Arisen Studio ★</value>
+    <value>You are now connected to ModDeck ★</value>
   </data>
   <data name="CONNECTING_TO_CONSOLE" xml:space="preserve">
     <value>Connecting to: {0}</value>
@@ -666,7 +666,7 @@ Error: {0}</value>
     <value>Help</value>
   </data>
   <data name="HELP_TRANSLATE" xml:space="preserve">
-    <value>Help translate Arisen Studio on Crowdin</value>
+    <value>Help translate ModDeck on Crowdin</value>
   </data>
   <data name="HOME" xml:space="preserve">
     <value>Home</value>
@@ -1242,7 +1242,7 @@ You can add them using the File Manager.</value>
     <value>Version</value>
   </data>
   <data name="LABEL_WELCOME" xml:space="preserve">
-    <value>Welcome to Arisen Studio</value>
+    <value>Welcome to ModDeck</value>
   </data>
   <data name="LANGUAGE" xml:space="preserve">
     <value>Language</value>

@@ -32,14 +32,14 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash -c '
             bash /scripts/prep-container.sh
-            sh "/work/src/Arisen Studio Mono/Tests/SelfCheck/fixtures/make-tls-selfcheck-fixture.sh"
-            cd "/work/src/Arisen Studio Mono/bin/SelfCheck" && timeout 900 xvfb-run -a mono ArisenStudioMono.exe --selfcheck --source-root "/work/src/Arisen Studio Mono"' 2>&1 | tee logs/02-selfcheck.log
+            sh "/work/src/ModDeck Mono/Tests/SelfCheck/fixtures/make-tls-selfcheck-fixture.sh"
+            cd "/work/src/ModDeck Mono/bin/SelfCheck" && timeout 900 xvfb-run -a mono ArisenStudioMono.exe --selfcheck --source-root "/work/src/ModDeck Mono"' 2>&1 | tee logs/02-selfcheck.log
           grep -E "SELFCHECK-SUMMARY| (FAIL|SKIP) " logs/02-selfcheck.log | head -200 > logs/02-selfcheck-failures.txt || true
           tail -3 logs/02-selfcheck.log
       - name: Release build
         if: always()
         run: |
-          sudo rm -rf "src/Arisen Studio Mono/obj"
+          sudo rm -rf "src/ModDeck Mono/obj"
           docker run --rm -e ArisenToolsetVersion -e ARISEN_CONFIG=Release -u "$(id -u):$(id -g)" \
             -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" -w /work mono:6.12 bash /scripts/inner-mono-selfcheck.sh 2>&1 | tee logs/03-build-release.log
       - name: Release smoke (--smoke)
@@ -113,7 +113,7 @@ jobs:
         with:
           name: built-output
           path: |
-            src/Arisen Studio Mono/bin/SelfCheck
-            src/Arisen Studio Mono/bin/Release
+            src/ModDeck Mono/bin/SelfCheck
+            src/ModDeck Mono/bin/Release
           retention-days: 7
           if-no-files-found: warn

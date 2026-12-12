@@ -28,7 +28,7 @@ Builds and automated checks run via GitHub Actions ([`.github/workflows/build-se
 
 ## Origin and Licence
 
-- `src/Arisen Studio Mono/` contains the independent Linux/Mono port (internal C# namespaces and project filenames are retained for build and self-check compatibility).
+- `src/ModDeck Mono/` contains the independent Linux/Mono port (internal C# namespaces and project filenames are retained for build and self-check compatibility).
 - `src/Arisen Studio/` contains 41 upstream files from [`ohhsodead/arisen-studio`](https://github.com/ohhsodead/arisen-studio) that the port links against (models, database client definitions, extensions, language resources, and utility icons). Those files remain the work of the upstream authors and are redistributed under the upstream **GNU Affero General Public License v3.0**; see [`LICENSE-UPSTREAM.md`](LICENSE-UPSTREAM.md).
 
 Nothing in this repository is an official release of Arisen Studio.

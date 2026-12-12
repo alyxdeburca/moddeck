@@ -2,7 +2,7 @@
 # Runs inside mono:6.12 as root. Records real X11 walkthrough MP4 videos and extra live screenshots.
 set -u
 
-BIN="/work/src/Arisen Studio Mono/bin/Release"
+BIN="/work/src/ModDeck Mono/bin/Release"
 OUT_REC="/work/captures/recordings"
 OUT_SHOTS="/work/captures/walkthrough"
 mkdir -p "$OUT_REC" "$OUT_SHOTS"

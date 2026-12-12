@@ -43,11 +43,16 @@ namespace ArisenStudio.Shell
             _profileName.Text = text;
             if (text.Length > 0)
             {
+                Size measured = TextRenderer.MeasureText(text, _boldFont, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+                int pillWidth = Math.Max(64, measured.Width + 22);
+                int pillHeight = Math.Max(26, measured.Height + 10);
+                _profilePill.Size = new Size(pillWidth, pillHeight);
                 if (!_leftCluster.Controls.Contains(_profilePill))
                 {
                     _leftCluster.Controls.Add(_profilePill);
                 }
                 _profilePill.Visible = true;
+                _leftCluster.PerformLayout();
             }
             else
             {
@@ -162,23 +167,23 @@ namespace ArisenStudio.Shell
             // Active console profile chip (hidden until a profile name is set).
             _profileName = new BoldLabel
             {
-                AutoSize = true,
+                AutoSize = false,
+                Dock = DockStyle.Fill,
                 Font = _boldFont,
                 ForeColor = OldDarkSkin.TextMuted,
                 BackColor = Color.Transparent,
-                Margin = new Padding(8, 3, 8, 3),
-                Text = string.Empty,
-                MinimumSize = new Size(1, Font.Height + 2)
+                TextAlign = ContentAlignment.MiddleCenter,
+                UseMnemonic = false,
+                Text = string.Empty
             };
             OldDarkSkin.MarkCustomColours(_profileName);
 
             _profilePill = new Panel
             {
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Size = new Size(1, 1),
+                AutoSize = false,
+                Size = new Size(96, 26),
                 BackColor = OldDarkSkin.SurfaceRaised,
-                Padding = new Padding(2, 1, 2, 1),
+                Padding = new Padding(6, 0, 6, 0),
                 Margin = new Padding(0, 9, 8, 8),
                 Visible = false
             };

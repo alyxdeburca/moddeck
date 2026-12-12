@@ -701,12 +701,12 @@ namespace ArisenStudio.Shell
             if (search != null)
             {
                 search.Focus();
-                string query = "Call of Duty";
+                string query = "Menu";
                 for (int i = 1; i <= query.Length; i++)
                 {
                     search.Text = query.Substring(0, i);
                     search.SelectionStart = i;
-                    Pause(shell, 90);
+                    Pause(shell, 140);
                 }
                 Pause(shell, 1400);
                 SaveScreen(shell, Path.Combine(target, "live-game-mods-filtered.png"));
@@ -998,16 +998,9 @@ namespace ArisenStudio.Shell
             }
             using (Bitmap bmp = new Bitmap(form.Width, form.Height))
             {
-                try
+                using (Graphics g = Graphics.FromImage(bmp))
                 {
-                    form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
-                }
-                catch (ArgumentException)
-                {
-                    using (Graphics g = Graphics.FromImage(bmp))
-                    {
-                        g.CopyFromScreen(form.Location, Point.Empty, form.Size);
-                    }
+                    g.CopyFromScreen(form.Location, Point.Empty, form.Size);
                 }
                 bmp.Save(path, ImageFormat.Png);
             }

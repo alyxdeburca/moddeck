@@ -18,6 +18,6 @@
 | Remote | Host | Role |
 |---|---|---|
 | `origin` | github.com/alyxdeburca/moddeck | Public release surface (PRs, releases, CI) |
-| `gitea` | git.alyx.site/alyx/moddeck-work | Public mirror and canonical workspace home (CI via GARM) |
+| `gitea` | git.alyx.site/alyx/moddeck-next | Public mirror and canonical workspace home (CI via GARM) |
 
 Push finished work to `origin` and `gitea`; CI validates on both forges.

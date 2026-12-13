@@ -7,13 +7,19 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use moddeck_consoles::discord::{DEFAULT_DISCORD_APP_ID, DiscordRpcClient, PresenceActivity};
+use moddeck_consoles::discovery::DiscoveredConsole;
+use moddeck_consoles::ps3::webman::{Ps3CheatEntry, Ps3Process};
 use moddeck_consoles::ps3::{ConsoleFtpSession, FtpConfig, WebManClient};
-use moddeck_consoles::xbox360::{JrpcClient, LaunchIni, StfsMetadata, XbdmClient, XbdmConfig};
+use moddeck_consoles::xbox360::{
+    JrpcClient, LaunchIni, StfsFileEntry, StfsMetadata, XNotifyType, XbdmClient, XbdmConfig,
+    XboxModuleEntry,
+};
 use moddeck_core::console_service::{
-    ConsoleFileService, ConsoleGameEntry, ConsoleInfo, RemoteEntry, TransferStage,
+    BuzzerMode, ConsoleFileService, ConsoleGameEntry, ConsoleInfo, LedColor, LedMode, RemoteEntry,
+    TransferStage,
 };
 use moddeck_core::database::{DatabaseClient, ModDeckGitHubRelease, PackagesKind};
-use moddeck_core::enums::{Platform, PlatformType};
+use moddeck_core::enums::{Platform, PlatformType, SettingsCategoryType};
 use moddeck_core::io::UserFolders;
 use moddeck_core::l10n;
 use moddeck_core::models::{
@@ -22,7 +28,8 @@ use moddeck_core::models::{
 };
 use moddeck_core::runtime_rules::updater::ModDeckReleaseInfo;
 use moddeck_core::settings::{
-    ConsoleProfile, CustomItemData, LoadOutcome, SettingsData, load_settings, save_settings,
+    ConsoleProfile, CustomItemData, FavoriteItem, LoadOutcome, SettingsData, load_settings,
+    save_settings,
 };
 use moddeck_core::window_policy::page_keys;
 
@@ -82,6 +89,8 @@ impl ConnectionStatus {
 #[allow(dead_code)]
 pub struct LibraryRow {
     pub id: String,
+    pub mod_id: Option<i64>,
+    pub category_id: String,
     pub name: String,
     pub category: String,
     pub region: String,
@@ -89,6 +98,7 @@ pub struct LibraryRow {
     pub author: String,
     pub mod_type: String,
     pub status_tag: String,
+    pub is_favorite: bool,
     pub detail: DetailPayload,
 }
 
@@ -132,8 +142,11 @@ pub enum DetailModalKind {
 pub enum ActiveDialog {
     Detail {
         payload: DetailPayload,
-        active_tab: usize, // 0 = Description, 1 = Downloads
+        active_tab: usize, // 0 = Description, 1 = Downloads / Cheats
         selected_file_idx: usize,
+        cheats: Vec<Ps3CheatEntry>,
+        processes: Vec<Ps3Process>,
+        selected_pid: Option<u32>,
         status_note: Option<String>,
     },
     Transfer {
@@ -148,12 +161,24 @@ pub enum ActiveDialog {
     },
     SetupWizard {
         step: usize, // 0 = Welcome, 1 = Console Profiles, 2 = Finish
+        scanning: bool,
+        discovered: Vec<DiscoveredConsole>,
+        scan_status: String,
     },
-    Connections,
+    Connections {
+        scanning: bool,
+        discovered: Vec<DiscoveredConsole>,
+        scan_status: String,
+    },
     NewProfile {
+        edit_idx: Option<usize>,
         name: String,
         host: String,
         port: String,
+        username: String,
+        password: String,
+        use_default_login: bool,
+        goldhen: bool,
         platform: Platform,
     },
     EditLogin {
@@ -164,6 +189,7 @@ pub enum ActiveDialog {
     Update {
         checking: bool,
         release: Option<ModDeckReleaseInfo>,
+        staged_script: Option<PathBuf>,
         status: String,
     },
     SortOptions,
@@ -183,12 +209,15 @@ pub enum ActiveDialog {
     CrashReport {
         log_excerpt: String,
     },
-    // PS3 Tools (Phase 6)
+    // PS3 Tools (Phase 6 + Milestone 2 editable forms)
     Ps3ConsoleManager {
         info: Option<ConsoleInfo>,
         idps_input: String,
         psid_input: String,
         notify_input: String,
+        buzzer_mode: BuzzerMode,
+        led_color: LedColor,
+        led_mode: LedMode,
         feedback: String,
     },
     Ps3GameLauncher {
@@ -199,7 +228,10 @@ pub enum ActiveDialog {
         lines: Vec<String>,
         feedback: String,
     },
-    Ps3BackupFiles,
+    Ps3BackupFiles {
+        files: Vec<PathBuf>,
+        feedback: String,
+    },
     Ps3PackageFiles {
         packages: Vec<RemoteEntry>,
         feedback: String,
@@ -209,15 +241,19 @@ pub enum ActiveDialog {
         last_saved: Option<String>,
         feedback: String,
     },
-    // Xbox 360 Tools (Phase 6 + Phase 7 real transports)
+    // Xbox 360 Tools (Phase 6 + Phase 7 + Milestone 2 editable forms)
     XboxConsoleManager {
         info: Option<ConsoleInfo>,
         notify_input: String,
+        notify_icon: XNotifyType,
         feedback: String,
     },
     XboxDashlaunch {
+        default_path: String,
         ini_text: String,
         plugins: Vec<(String, String)>,
+        noupdater: bool,
+        liveblock: bool,
         feedback: String,
     },
     XboxGameLauncher {
@@ -231,10 +267,13 @@ pub enum ActiveDialog {
         console_id: String,
         device_id: String,
         parsed: Option<StfsMetadata>,
+        embedded_files: Vec<StfsFileEntry>,
+        console_profiles: Vec<String>,
         feedback: String,
     },
     XboxModuleLoader {
         module_path: String,
+        loaded_modules: Vec<XboxModuleEntry>,
         feedback: String,
     },
     XboxNeighborhood {
@@ -263,7 +302,7 @@ pub enum ActiveDialog {
     },
     GameUpdatesFinder {
         title_id: String,
-        results: Vec<String>,
+        results: Vec<(String, String, String)>,
         feedback: String,
     },
     GameRegionsEditor,
@@ -316,10 +355,12 @@ pub struct AppState {
     pub active_pkg_kind: &'static str,
     pub search_query: String,
     pub filter_region: String,
+    pub favorites_only: bool,
     pub sort_order: SortOrder,
     pub selected_row_idx: Option<usize>,
     pub settings_tab: usize,
     pub connection: ConnectionStatus,
+    pub current_game_label: Option<String>,
     pub session: Arc<Mutex<Option<LiveConsoleSession>>>,
     pub remote_cwd: String,
     pub remote_entries: Vec<RemoteEntry>,
@@ -382,10 +423,12 @@ impl AppState {
             active_pkg_kind: "Games",
             search_query: String::new(),
             filter_region: "All".to_string(),
+            favorites_only: false,
             sort_order: SortOrder::NameAsc,
             selected_row_idx: None,
             settings_tab: 0,
             connection: ConnectionStatus::Disconnected,
+            current_game_label: None,
             session: Arc::new(Mutex::new(None)),
             remote_cwd: default_remote_root(active_platform).to_string(),
             remote_entries: Vec::new(),
@@ -447,10 +490,12 @@ impl AppState {
             active_pkg_kind: "Games",
             search_query: String::new(),
             filter_region: "All".to_string(),
+            favorites_only: false,
             sort_order: SortOrder::NameAsc,
             selected_row_idx: Some(0),
             settings_tab: 0,
             connection: ConnectionStatus::Disconnected,
+            current_game_label: None,
             session: Arc::new(Mutex::new(None)),
             remote_cwd: "/dev_hdd0/".to_string(),
             remote_entries: Vec::new(),
@@ -520,9 +565,13 @@ impl AppState {
             self.discord_connected = false;
             return;
         }
-        let page_title = page_display_title(&self.active_page);
+        let page_title = if let Some(game) = self.current_game_label.as_deref() {
+            format!("Playing {game}")
+        } else {
+            page_display_title(&self.active_page).to_string()
+        };
         let plat = platform_full_name(self.active_platform);
-        let activity = PresenceActivity::browsing(page_title, plat);
+        let activity = PresenceActivity::browsing(&page_title, plat);
         #[cfg(unix)]
         {
             if let Ok(mut client) = DiscordRpcClient::connect(DEFAULT_DISCORD_APP_ID) {
@@ -656,6 +705,8 @@ impl AppState {
                 .filter(|c| c.kind.eq_ignore_ascii_case("game"))
                 .map(|c| LibraryRow {
                     id: c.id.clone(),
+                    mod_id: None,
+                    category_id: c.id.clone(),
                     name: c.title.clone(),
                     category: c.id.clone(),
                     region: if c.regions.is_empty() {
@@ -667,6 +718,7 @@ impl AppState {
                     author: "Database".into(),
                     mod_type: "Game".into(),
                     status_tag: format!("{} regions", c.regions.len()),
+                    is_favorite: false,
                     detail: DetailPayload::GameCategory(c.clone()),
                 })
                 .collect(),
@@ -686,6 +738,8 @@ impl AppState {
                     .iter()
                     .map(|a| LibraryRow {
                         id: a.id.to_string(),
+                        mod_id: Some(a.id),
+                        category_id: a.category_id.clone(),
                         name: a.name.clone(),
                         category: a.category_id.clone(),
                         region: a.title_id.clone().unwrap_or_else(|| "PS4".into()),
@@ -693,6 +747,7 @@ impl AppState {
                         author: a.created_by.clone(),
                         mod_type: "Homebrew".into(),
                         status_tag: format!("{} pkg", a.download_files.len()),
+                        is_favorite: self.is_favorite(a.id),
                         detail: DetailPayload::Ps4App(a.clone()),
                     })
                     .collect(),
@@ -724,6 +779,8 @@ impl AppState {
                         .filter(|p| !p.is_name_missing())
                         .map(|p| LibraryRow {
                             id: p.title_id.clone().unwrap_or_else(|| p.id.to_string()),
+                            mod_id: Some(p.id),
+                            category_id: self.active_pkg_kind.into(),
                             name: p.name.clone().unwrap_or_default(),
                             category: p
                                 .category
@@ -734,6 +791,7 @@ impl AppState {
                             author: p.title_id.clone().unwrap_or_else(|| "—".into()),
                             mod_type: "PKG".into(),
                             status_tag: p.size.clone().unwrap_or_else(|| "PKG".into()),
+                            is_favorite: self.is_favorite(p.id),
                             detail: DetailPayload::Package(p.clone()),
                         })
                         .collect()
@@ -745,6 +803,8 @@ impl AppState {
                 .iter()
                 .map(|g| LibraryRow {
                     id: g.file.clone(),
+                    mod_id: None,
+                    category_id: "cheats".into(),
                     name: g.game.clone(),
                     category: "Cheats".into(),
                     region: g.region.clone(),
@@ -752,6 +812,7 @@ impl AppState {
                     author: "Database".into(),
                     mod_type: "Cheat".into(),
                     status_tag: "PS3MAPI".into(),
+                    is_favorite: false,
                     detail: DetailPayload::Ps3Cheat(g.clone()),
                 })
                 .collect(),
@@ -761,6 +822,8 @@ impl AppState {
                 .iter()
                 .map(|s| LibraryRow {
                     id: s.id.to_string(),
+                    mod_id: Some(s.id),
+                    category_id: s.category_id.clone(),
                     name: s.name.clone(),
                     category: self.category_title(&s.category_id),
                     region: s.region.clone().unwrap_or_else(|| "ALL".into()),
@@ -768,6 +831,7 @@ impl AppState {
                     author: s.created_by.clone().unwrap_or_else(|| "Unknown".into()),
                     mod_type: "Save".into(),
                     status_tag: format!("{} files", s.download_files.len()),
+                    is_favorite: self.is_favorite(s.id),
                     detail: DetailPayload::GameSave(s.clone()),
                 })
                 .collect(),
@@ -777,6 +841,8 @@ impl AppState {
                 .iter()
                 .map(|t| LibraryRow {
                     id: t.title_id.clone(),
+                    mod_id: None,
+                    category_id: t.title_id.clone(),
                     name: t
                         .description
                         .clone()
@@ -788,6 +854,7 @@ impl AppState {
                     author: "Aurora / XBDM".into(),
                     mod_type: "Trainer".into(),
                     status_tag: "JRPC2".into(),
+                    is_favorite: false,
                     detail: DetailPayload::Trainer(t.clone()),
                 })
                 .collect(),
@@ -798,6 +865,8 @@ impl AppState {
                 .filter(|c| c.platform == self.active_platform)
                 .map(|c| LibraryRow {
                     id: c.id.to_string(),
+                    mod_id: Some(c.id),
+                    category_id: c.category.clone().unwrap_or_else(|| "Custom".into()),
                     name: c.name.clone().unwrap_or_else(|| "Custom Mod".into()),
                     category: c.category.clone().unwrap_or_else(|| "Custom".into()),
                     region: platform_short_name(c.platform).into(),
@@ -805,6 +874,7 @@ impl AppState {
                     author: "Local".into(),
                     mod_type: c.mod_type.clone().unwrap_or_else(|| "Custom".into()),
                     status_tag: format!("{} files", c.files.len()),
+                    is_favorite: self.is_favorite(c.id),
                     detail: DetailPayload::CustomMod(c.clone()),
                 })
                 .collect(),
@@ -824,6 +894,9 @@ impl AppState {
         if self.filter_region != "All" {
             let reg = self.filter_region.to_ascii_lowercase();
             rows.retain(|r| r.region.to_ascii_lowercase().contains(&reg));
+        }
+        if self.favorites_only {
+            rows.retain(|r| r.is_favorite);
         }
 
         match self.sort_order {
@@ -863,6 +936,8 @@ impl AppState {
     fn mod_to_row(&self, m: &ModItemData, kind: DetailModalKind) -> LibraryRow {
         LibraryRow {
             id: m.id.to_string(),
+            mod_id: Some(m.id),
+            category_id: m.category_id.clone(),
             name: m.name.clone(),
             category: self.category_title(&m.category_id),
             region: m.region.clone(),
@@ -870,11 +945,112 @@ impl AppState {
             author: m.created_by.clone(),
             mod_type: m.mod_type.clone().unwrap_or_else(|| "Mod".into()),
             status_tag: m.firmware_type.clone(),
+            is_favorite: self.is_favorite(m.id),
             detail: DetailPayload::ModItem {
                 item: m.clone(),
                 kind,
             },
         }
+    }
+
+    pub fn is_favorite(&self, mod_id: i64) -> bool {
+        self.settings
+            .favorite_mods
+            .iter()
+            .any(|f| f.mod_id == mod_id && f.platform == self.active_platform)
+    }
+
+    pub fn toggle_favorite(&mut self, mod_id: i64, category_id: &str) {
+        if let Some(pos) = self
+            .settings
+            .favorite_mods
+            .iter()
+            .position(|f| f.mod_id == mod_id && f.platform == self.active_platform)
+        {
+            self.settings.favorite_mods.remove(pos);
+        } else {
+            self.settings.favorite_mods.push(FavoriteItem {
+                category_type: SettingsCategoryType::Game,
+                platform: self.active_platform,
+                mod_id,
+                category_id: Some(category_id.to_string()),
+            });
+        }
+        self.persist_settings();
+    }
+
+    /// Adds a LAN-discovered console as a profile (or selects an existing matching one).
+    pub fn add_discovered_console(&mut self, console: &DiscoveredConsole) -> usize {
+        if let Some(idx) = self.settings.console_profiles.iter().position(|p| {
+            p.platform == console.platform && p.address.as_deref() == Some(console.host.as_str())
+        }) {
+            self.select_profile(idx);
+            return idx;
+        }
+        let next_id = self.settings.console_profiles.len() as i64 + 1;
+        let pt = match console.platform {
+            Platform::Ps3 => PlatformType::PlayStation3Slim,
+            Platform::Ps4 => PlatformType::PlayStation4,
+            Platform::Xbox360 => PlatformType::Xbox360Slim,
+        };
+        self.settings.console_profiles.push(ConsoleProfile {
+            id: Some(next_id),
+            name: Some(console.name.clone()),
+            platform: console.platform,
+            platform_type: pt,
+            address: Some(console.host.clone()),
+            port: i32::from(console.port),
+            goldhen: console.goldhen,
+            ..Default::default()
+        });
+        let idx = self.settings.console_profiles.len() - 1;
+        self.select_profile(idx);
+        idx
+    }
+
+    /// Lists local backup files stored under `~/.config/ModDeck/Backup Files/`.
+    pub fn list_local_backup_files(&self) -> Vec<PathBuf> {
+        let root = PathBuf::from(&self.settings.path_app_data).join("Backup Files");
+        let mut out = Vec::new();
+        collect_files_recursive(&root, &mut out);
+        out.sort();
+        out
+    }
+
+    /// Loads `launch.ini` over XBDM or returns a default editable template.
+    pub fn load_dashlaunch_ini(
+        &self,
+    ) -> (String, String, Vec<(String, String)>, bool, bool, String) {
+        let path = &self.settings.launch_ini_file_path;
+        let mut guard = self.session.lock().unwrap();
+        if let Some(LiveConsoleSession::Xbox360 { xbdm }) = guard.as_mut()
+            && let Ok(ini) = LaunchIni::read_from_console(xbdm, path)
+        {
+            return (
+                ini.get("Paths", "Default")
+                    .unwrap_or(r"Hdd1:\Aurora\Aurora.xex")
+                    .to_string(),
+                ini.serialize(),
+                ini.plugins(),
+                ini.get("Settings", "noupdater")
+                    .map(|v| v.eq_ignore_ascii_case("true"))
+                    .unwrap_or(true),
+                ini.get("Settings", "liveblock")
+                    .map(|v| v.eq_ignore_ascii_case("true"))
+                    .unwrap_or(true),
+                format!("Loaded {path} from console"),
+            );
+        }
+        let sample = "[Paths]\r\nDefault = Hdd1:\\Aurora\\Aurora.xex\r\n\r\n[Plugins]\r\nplugin1 = Hdd1:\\xbdm.xex\r\nplugin2 = Hdd1:\\JRPC2.xex\r\nplugin3 = \r\nplugin4 = \r\nplugin5 = \r\n\r\n[Settings]\r\nnoupdater = true\r\nliveblock = true\r\n";
+        let ini = LaunchIni::parse(sample);
+        (
+            r"Hdd1:\Aurora\Aurora.xex".to_string(),
+            ini.serialize(),
+            ini.plugins(),
+            true,
+            true,
+            "Not connected — editing offline template (connect Xbox 360 to sync)".into(),
+        )
     }
 
     /// Queries PS3/Xbox console info using the active transport for Tools dialogs.
@@ -911,27 +1087,53 @@ impl AppState {
             _ => Err("Connect to a console first.".into()),
         }
     }
+}
 
-    /// Loads `launch.ini` over XBDM or returns a default editable template.
-    pub fn load_dashlaunch_ini(&self) -> (String, Vec<(String, String)>, String) {
-        let path = &self.settings.launch_ini_file_path;
-        let mut guard = self.session.lock().unwrap();
-        if let Some(LiveConsoleSession::Xbox360 { xbdm }) = guard.as_mut()
-            && let Ok(ini) = LaunchIni::read_from_console(xbdm, path)
-        {
-            return (
-                ini.serialize(),
-                ini.plugins(),
-                format!("Loaded {path} from console"),
-            );
+fn collect_files_recursive(dir: &std::path::Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if p.is_dir() {
+            collect_files_recursive(&p, out);
+        } else if p.is_file() {
+            out.push(p);
         }
-        let sample = "[Paths]\r\nDefault = Hdd1:\\Aurora\\Aurora.xex\r\n\r\n[Plugins]\r\nplugin1 = Hdd1:\\xbdm.xex\r\nplugin2 = Hdd1:\\JRPC2.xex\r\nplugin3 = \r\nplugin4 = \r\nplugin5 = \r\n\r\n[Settings]\r\nnoupdater = true\r\nliveblock = true\r\n";
-        let ini = LaunchIni::parse(sample);
-        (
-            ini.serialize(),
-            ini.plugins(),
-            "Not connected — editing offline template (connect Xbox 360 to sync)".into(),
-        )
+    }
+}
+
+/// Live localized string lookup via embedded 6-language `.resx` catalogs
+/// (`English`, `Español`, `Português (Brasil)`, `Română`, `Svenska`, `Türkçe`).
+pub fn tr(key: &str, english_fallback: &str) -> String {
+    let val = l10n::aliased_get(key, Some(english_fallback));
+    let clean = val.trim();
+    if clean.is_empty() {
+        english_fallback.to_string()
+    } else {
+        clean.to_string()
+    }
+}
+
+/// Localized page display title using `.resx` navigation keys with English fallbacks.
+pub fn localized_page_title(key: &str) -> String {
+    match key {
+        page_keys::DASHBOARD => tr("LABEL_DASHBOARD", "Dashboard"),
+        page_keys::DOWNLOADS => tr("LABEL_DOWNLOADS", "Downloads"),
+        page_keys::INSTALLED_FILES => tr("LABEL_INSTALLED_FILES", "Installed Files"),
+        page_keys::FILE_MANAGER => tr("LABEL_FILE_MANAGER", "File Manager"),
+        page_keys::SETTINGS => tr("LABEL_SETTINGS", "Settings"),
+        page_keys::GAMES => tr("LABEL_GAMES", "Games"),
+        page_keys::GAME_MODS => tr("LABEL_GAME_MODS", "Game Mods"),
+        page_keys::GAME_CHEATS => tr("LABEL_GAME_CHEATS", "Game Cheats"),
+        page_keys::GAME_SAVES => tr("LABEL_GAME_SAVES", "Game Saves"),
+        page_keys::PKG_STORE => tr("LABEL_PACKAGES", "PKG Store"),
+        page_keys::HOMEBREW => tr("LABEL_HOMEBREW", "Homebrew"),
+        page_keys::RESOURCES => tr("LABEL_RESOURCES", "Resources"),
+        page_keys::TRAINERS => tr("LABEL_TRAINERS", "Trainers"),
+        page_keys::CUSTOM_MODS => tr("LABEL_CUSTOM_MODS", "Custom Mods"),
+        page_keys::ABOUT => tr("LABEL_ABOUT", "About"),
+        _ => "ModDeck".to_string(),
     }
 }
 
@@ -1179,5 +1381,59 @@ pub fn format_thousands(n: i64) -> String {
         format!("-{formatted}")
     } else {
         formatted
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use moddeck_consoles::discovery::DiscoveredConsole;
+
+    #[test]
+    fn favorites_toggle_and_filter_rows() {
+        let mut st = AppState::new_smoke();
+        st.active_page = page_keys::GAME_MODS.to_string();
+        assert!(!st.is_favorite(1001));
+
+        st.toggle_favorite(1001, "cod-mw2");
+        assert!(st.is_favorite(1001));
+
+        st.favorites_only = true;
+        let fav_rows = st.current_library_rows();
+        assert_eq!(fav_rows.len(), 1);
+        assert!(fav_rows[0].is_favorite);
+
+        st.toggle_favorite(1001, "cod-mw2");
+        assert!(!st.is_favorite(1001));
+        assert!(st.current_library_rows().is_empty());
+    }
+
+    #[test]
+    fn add_discovered_console_deduplicates_and_sets_goldhen() {
+        let mut st = AppState::new_smoke();
+        let before = st.settings.console_profiles.len();
+        let ps4 = DiscoveredConsole {
+            name: "PS4 (192.168.1.99)".into(),
+            host: "192.168.1.99".into(),
+            port: 2121,
+            platform: Platform::Ps4,
+            service: "PS4 Remote Package Installer".into(),
+            goldhen: true,
+        };
+        let idx1 = st.add_discovered_console(&ps4);
+        let idx2 = st.add_discovered_console(&ps4);
+        assert_eq!(idx1, idx2);
+        assert_eq!(st.settings.console_profiles.len(), before + 1);
+        assert!(st.settings.console_profiles[idx1].goldhen);
+        assert_eq!(st.settings.console_profiles[idx1].port, 2121);
+    }
+
+    #[test]
+    fn localized_titles_never_return_empty() {
+        for &key in page_keys::ALL {
+            let t = localized_page_title(key);
+            assert!(!t.trim().is_empty(), "empty localized title for {key}");
+        }
+        assert_eq!(tr("NONEXISTENT_KEY_XYZ", "Fallback"), "Fallback");
     }
 }

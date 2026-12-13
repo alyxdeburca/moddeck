@@ -163,3 +163,19 @@ pub fn download_verify_and_stage_update(
 
     Ok(script_path)
 }
+
+/// Spawns the staged POSIX swap-and-relaunch script detached from this process
+/// so ModDeck can exit immediately and be replaced cleanly.
+pub fn launch_detached_update_script(script_path: &Path) -> Result<()> {
+    if !script_path.is_file() {
+        bail!("staged update script not found: {}", script_path.display());
+    }
+    let mut cmd = Command::new("sh");
+    cmd.arg(script_path)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    cmd.spawn()
+        .with_context(|| format!("spawning detached updater {}", script_path.display()))?;
+    Ok(())
+}

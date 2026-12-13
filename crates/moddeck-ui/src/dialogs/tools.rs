@@ -1,19 +1,21 @@
-//! PS3 and Xbox 360 Tool Dialogs backed by REAL `moddeck-consoles` transports
-//! (PLAN.md §10.3 Phase 6 + §9.2 Phase 7 unlocks).
+//! PS3 and Xbox 360 Tool Dialogs with real editable GPUI inputs backed by
+//! `moddeck-consoles` transports (Milestones 2 & 3).
 
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::{Context, FontWeight, div, prelude::*, px};
 use moddeck_consoles::ps3::screenshot_upload::upload_screenshot;
+use moddeck_consoles::transfers::{read_remote_text, write_remote_text};
 use moddeck_consoles::xbox360::{
-    JrpcClient, LaunchIni, StfsResignIds, XNotifyType, resign_stfs_in_place, stfs::read_stfs_file,
+    JrpcClient, LaunchIni, StfsResignIds, XNotifyType, list_stfs_files, resign_stfs_in_place,
+    stfs::read_stfs_file,
 };
-use moddeck_core::console_service::{
-    BuzzerMode, ConsoleFileService, ConsolePowerAction, LedColor, LedMode,
-};
+use moddeck_core::console_service::{BuzzerMode, ConsoleFileService, ConsolePowerAction, LedColor};
 
 use crate::dialogs::modal_frame;
+use crate::forms::labeled_input;
 use crate::pages::{badge, pill_button, vermilion_button};
 use crate::shell::ModDeckShell;
 use crate::state::{ActiveDialog, LiveConsoleSession};
@@ -33,10 +35,11 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
     match dialog {
         ActiveDialog::Ps3ConsoleManager {
             info,
-            idps_input,
-            psid_input,
-            notify_input,
+            buzzer_mode,
+            led_color,
+            led_mode,
             feedback,
+            ..
         } => {
             let summary = match &info {
                 Some(i) => format!(
@@ -57,136 +60,218 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                     i.idps.as_deref().unwrap_or("—"),
                     i.psid.as_deref().unwrap_or("—"),
                 ),
-                None => "Not queried yet. Click Query Console Info.".into(),
+                None => "Click Query Console Info to read webMAN / PS3MAPI telemetry.".into(),
             };
-            let idps_to_set = idps_input.clone();
-            let psid_to_set = psid_input.clone();
-            let notify_msg = notify_input.clone();
 
-            let body = v_flex()
-                .gap_3()
-                .child(info_box(&summary))
-                .child(
-                    h_flex()
-                        .flex_wrap()
-                        .gap_2()
-                        .child(
-                            vermilion_button("ps3-query", "Query Console Info").on_click(
-                                cx.listener(|this, _, _, cx| {
-                                    match this.state.fetch_active_console_info() {
-                                        Ok(ci) => {
-                                            if let Some(ActiveDialog::Ps3ConsoleManager {
-                                                info,
-                                                idps_input,
-                                                psid_input,
-                                                feedback,
-                                                ..
-                                            }) = this.state.active_dialog.as_mut()
-                                            {
+            let body =
+                v_flex()
+                    .gap_3()
+                    .child(info_box(&summary))
+                    .child(labeled_input("IDPS (32 HEX CHARS)", &shell.forms.f[0]))
+                    .child(labeled_input("PSID (32 HEX CHARS)", &shell.forms.f[1]))
+                    .child(labeled_input("XMB NOTIFICATION MESSAGE", &shell.forms.f[2]))
+                    .child(
+                        h_flex()
+                            .gap_2()
+                            .items_center()
+                            .child(caption("Buzzer:"))
+                            .child(
+                                pill_button("bz-1", "1×", buzzer_mode == BuzzerMode::Single)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        if let Some(ActiveDialog::Ps3ConsoleManager {
+                                            buzzer_mode,
+                                            ..
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *buzzer_mode = BuzzerMode::Single;
+                                            cx.notify();
+                                        }
+                                    })),
+                            )
+                            .child(
+                                pill_button("bz-2", "2×", buzzer_mode == BuzzerMode::Double)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        if let Some(ActiveDialog::Ps3ConsoleManager {
+                                            buzzer_mode,
+                                            ..
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *buzzer_mode = BuzzerMode::Double;
+                                            cx.notify();
+                                        }
+                                    })),
+                            )
+                            .child(
+                                pill_button("bz-3", "3×", buzzer_mode == BuzzerMode::Triple)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        if let Some(ActiveDialog::Ps3ConsoleManager {
+                                            buzzer_mode,
+                                            ..
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *buzzer_mode = BuzzerMode::Triple;
+                                            cx.notify();
+                                        }
+                                    })),
+                            )
+                            .child(caption("LED:"))
+                            .child(
+                                pill_button("led-r", "Red", led_color == LedColor::Red).on_click(
+                                    cx.listener(|this, _, _, cx| {
+                                        if let Some(ActiveDialog::Ps3ConsoleManager {
+                                            led_color,
+                                            ..
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *led_color = LedColor::Red;
+                                            cx.notify();
+                                        }
+                                    }),
+                                ),
+                            )
+                            .child(
+                                pill_button("led-g", "Green", led_color == LedColor::Green)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        if let Some(ActiveDialog::Ps3ConsoleManager {
+                                            led_color,
+                                            ..
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *led_color = LedColor::Green;
+                                            cx.notify();
+                                        }
+                                    })),
+                            )
+                            .child(
+                                pill_button("led-y", "Yellow", led_color == LedColor::Yellow)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        if let Some(ActiveDialog::Ps3ConsoleManager {
+                                            led_color,
+                                            ..
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *led_color = LedColor::Yellow;
+                                            cx.notify();
+                                        }
+                                    })),
+                            ),
+                    )
+                    .child(
+                        h_flex()
+                            .flex_wrap()
+                            .gap_2()
+                            .child(
+                                vermilion_button("ps3-query", "Query Console Info").on_click(
+                                    cx.listener(|this, _, window, cx| {
+                                        match this.state.fetch_active_console_info() {
+                                            Ok(ci) => {
                                                 if let Some(v) = &ci.idps {
-                                                    *idps_input = v.clone();
+                                                    this.forms.set_slot(0, v, window, cx);
                                                 }
                                                 if let Some(v) = &ci.psid {
-                                                    *psid_input = v.clone();
+                                                    this.forms.set_slot(1, v, window, cx);
                                                 }
-                                                *info = Some(ci);
-                                                *feedback =
-                                                    "Refreshed PS3 info via webMAN/PS3MAPI.".into();
+                                                if let Some(ActiveDialog::Ps3ConsoleManager {
+                                                    info,
+                                                    feedback,
+                                                    ..
+                                                }) = this.state.active_dialog.as_mut()
+                                                {
+                                                    *info = Some(ci);
+                                                    *feedback =
+                                                        "Refreshed PS3 info via webMAN/PS3MAPI."
+                                                            .into();
+                                                }
+                                            }
+                                            Err(e) => {
+                                                if let Some(ActiveDialog::Ps3ConsoleManager {
+                                                    feedback,
+                                                    ..
+                                                }) = this.state.active_dialog.as_mut()
+                                                {
+                                                    *feedback = e;
+                                                }
                                             }
                                         }
-                                        Err(e) => {
-                                            if let Some(ActiveDialog::Ps3ConsoleManager {
-                                                feedback,
-                                                ..
-                                            }) = this.state.active_dialog.as_mut()
-                                            {
-                                                *feedback = e;
-                                            }
-                                        }
-                                    }
-                                    cx.notify();
-                                }),
-                            ),
-                        )
-                        .child(pill_button("ps3-beep", "Ring Buzzer (2×)", false).on_click(
-                            cx.listener(|this, _, _, cx| {
-                                this.run_ps3_webman_action(
-                                    |wm| wm.ring_buzzer(BuzzerMode::Double),
-                                    "Triggered double buzzer.",
-                                    cx,
-                                );
-                            }),
-                        ))
-                        .child(pill_button("ps3-led", "Green LED Blink", false).on_click(
-                            cx.listener(|this, _, _, cx| {
-                                this.run_ps3_webman_action(
-                                    |wm| wm.set_led(LedColor::Green, LedMode::BlinkFast),
-                                    "Set green LED blink.",
-                                    cx,
-                                );
-                            }),
-                        ))
-                        .child(
-                            pill_button("ps3-notify", "Send XMB Notify", false).on_click(
+                                        cx.notify();
+                                    }),
+                                ),
+                            )
+                            .child(pill_button("ps3-beep", "Ring Buzzer", false).on_click(
                                 cx.listener(move |this, _, _, cx| {
-                                    let m = notify_msg.clone();
                                     this.run_ps3_webman_action(
-                                        move |wm| wm.notify(&m),
-                                        "Sent XMB notification.",
+                                        move |wm| wm.ring_buzzer(buzzer_mode),
+                                        "Triggered PS3 buzzer.",
                                         cx,
                                     );
                                 }),
-                            ),
-                        )
-                        .child(
-                            pill_button("ps3-set-idps", "Set IDPS (PS3MAPI)", false).on_click(
+                            ))
+                            .child(pill_button("ps3-led", "Apply LED", false).on_click(
                                 cx.listener(move |this, _, _, cx| {
-                                    let v = idps_to_set.clone();
+                                    this.run_ps3_webman_action(
+                                        move |wm| wm.set_led(led_color, led_mode),
+                                        "Applied PS3 LED state.",
+                                        cx,
+                                    );
+                                }),
+                            ))
+                            .child(
+                                pill_button("ps3-notify", "Send XMB Notify", false).on_click(
+                                    cx.listener(|this, _, _, cx| {
+                                        let m = this.forms.get(2, cx);
+                                        this.run_ps3_webman_action(
+                                            move |wm| wm.notify(&m),
+                                            "Sent XMB notification.",
+                                            cx,
+                                        );
+                                    }),
+                                ),
+                            )
+                            .child(pill_button("ps3-set-idps", "Set IDPS", false).on_click(
+                                cx.listener(|this, _, _, cx| {
+                                    let v = this.forms.get(0, cx);
                                     this.run_ps3_webman_action(
                                         move |wm| wm.set_idps(&v),
                                         "Updated IDPS via PS3MAPI.",
                                         cx,
                                     );
                                 }),
-                            ),
-                        )
-                        .child(
-                            pill_button("ps3-set-psid", "Set PSID (PS3MAPI)", false).on_click(
-                                cx.listener(move |this, _, _, cx| {
-                                    let v = psid_to_set.clone();
+                            ))
+                            .child(pill_button("ps3-set-psid", "Set PSID", false).on_click(
+                                cx.listener(|this, _, _, cx| {
+                                    let v = this.forms.get(1, cx);
                                     this.run_ps3_webman_action(
                                         move |wm| wm.set_psid(&v),
                                         "Updated PSID via PS3MAPI.",
                                         cx,
                                     );
                                 }),
-                            ),
-                        )
-                        .child(pill_button("ps3-reboot", "Soft Reboot", false).on_click(
-                            cx.listener(|this, _, _, cx| {
-                                this.run_ps3_webman_action(
-                                    |wm| wm.power(ConsolePowerAction::SoftReboot),
-                                    "Sent soft reboot.",
-                                    cx,
-                                );
-                            }),
-                        ))
-                        .child(pill_button("ps3-shutdown", "Shutdown", false).on_click(
-                            cx.listener(|this, _, _, cx| {
-                                this.run_ps3_webman_action(
-                                    |wm| wm.power(ConsolePowerAction::Shutdown),
-                                    "Sent shutdown.",
-                                    cx,
-                                );
-                            }),
-                        )),
-                )
-                .child(feedback_bar(&feedback));
+                            ))
+                            .child(pill_button("ps3-reboot", "Soft Reboot", false).on_click(
+                                cx.listener(|this, _, _, cx| {
+                                    this.run_ps3_webman_action(
+                                        |wm| wm.power(ConsolePowerAction::SoftReboot),
+                                        "Sent soft reboot.",
+                                        cx,
+                                    );
+                                }),
+                            ))
+                            .child(pill_button("ps3-shutdown", "Shutdown", false).on_click(
+                                cx.listener(|this, _, _, cx| {
+                                    this.run_ps3_webman_action(
+                                        |wm| wm.power(ConsolePowerAction::Shutdown),
+                                        "Sent shutdown.",
+                                        cx,
+                                    );
+                                }),
+                            )),
+                    )
+                    .child(feedback_bar(&feedback));
 
             modal_frame(
                 "PS3 Console Manager",
                 Some("webMAN MOD + PS3MAPI (get/set IDPS, PSID, LED, buzzer, power)".into()),
-                660.0,
+                680.0,
                 body.into_any_element(),
                 vec![close_btn],
                 cx,
@@ -286,28 +371,254 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
         }
 
         ActiveDialog::Ps3BootPlugins { lines, feedback } => {
+            let lines_to_save = lines.clone();
             let body = v_flex()
                 .gap_3()
-                .child(info_box(&lines.join("\n")))
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .child(
+                            pill_button("bp-load", "Load from PS3 (FTP)", false).on_click(
+                                cx.listener(|this, _, _, cx| {
+                                    let path = this.state.settings.boot_plugins_file_path.clone();
+                                    let res = {
+                                        let mut guard = this.state.session.lock().unwrap();
+                                        match guard.as_mut() {
+                                            Some(LiveConsoleSession::Ps3 { ftp, .. }) => {
+                                                read_remote_text(ftp, &path)
+                                                    .map_err(|e| format!("{e:#}"))
+                                            }
+                                            _ => Err("Connect to a PS3 console first.".into()),
+                                        }
+                                    };
+                                    if let Some(ActiveDialog::Ps3BootPlugins { lines, feedback }) =
+                                        this.state.active_dialog.as_mut()
+                                    {
+                                        match res {
+                                            Ok(text) => {
+                                                *lines = text
+                                                    .lines()
+                                                    .map(str::trim)
+                                                    .filter(|l| !l.is_empty())
+                                                    .map(str::to_string)
+                                                    .collect();
+                                                *feedback = format!(
+                                                    "Loaded {} plugin line(s) from {path}.",
+                                                    lines.len()
+                                                );
+                                            }
+                                            Err(e) => *feedback = e,
+                                        }
+                                    }
+                                    cx.notify();
+                                }),
+                            ),
+                        )
+                        .child(vermilion_button("bp-save", "Save to PS3 (FTP)").on_click(
+                            cx.listener(move |this, _, _, cx| {
+                                let path = this.state.settings.boot_plugins_file_path.clone();
+                                let content = format!("{}\n", lines_to_save.join("\n"));
+                                let res = {
+                                    let mut guard = this.state.session.lock().unwrap();
+                                    match guard.as_mut() {
+                                        Some(LiveConsoleSession::Ps3 { ftp, .. }) => {
+                                            write_remote_text(ftp, &path, &content)
+                                                .map_err(|e| format!("{e:#}"))
+                                        }
+                                        _ => Err("Connect to a PS3 console first.".into()),
+                                    }
+                                };
+                                if let Some(ActiveDialog::Ps3BootPlugins { feedback, .. }) =
+                                    this.state.active_dialog.as_mut()
+                                {
+                                    *feedback = match res {
+                                        Ok(()) => format!("Saved {path} over FTP."),
+                                        Err(e) => e,
+                                    };
+                                }
+                                cx.notify();
+                            }),
+                        )),
+                )
+                .child(labeled_input("ADD PLUGIN SPRX PATH", &shell.forms.f[0]))
+                .child(
+                    h_flex().child(pill_button("bp-add", "+ Add Plugin Line", false).on_click(
+                        cx.listener(|this, _, window, cx| {
+                            let val = this.forms.get(0, cx).trim().to_string();
+                            if !val.is_empty() {
+                                if let Some(ActiveDialog::Ps3BootPlugins { lines, feedback }) =
+                                    this.state.active_dialog.as_mut()
+                                {
+                                    lines.push(val);
+                                    *feedback =
+                                        "Added plugin line (click Save to PS3 to write).".into();
+                                }
+                                this.forms.set_slot(0, "/dev_hdd0/plugins/", window, cx);
+                                cx.notify();
+                            }
+                        }),
+                    )),
+                )
+                .children(lines.into_iter().enumerate().map(|(i, line)| {
+                    h_flex()
+                        .p_2()
+                        .rounded_sm()
+                        .bg(theme::raised())
+                        .border_1()
+                        .border_color(theme::border())
+                        .justify_between()
+                        .items_center()
+                        .child(
+                            div()
+                                .font_family(FONT_MONO)
+                                .text_size(px(type_scale::MONO))
+                                .text_color(theme::text_primary())
+                                .child(line),
+                        )
+                        .child(
+                            pill_button(("bp-rm", i), "Remove", false).on_click(cx.listener(
+                                move |this, _, _, cx| {
+                                    if let Some(ActiveDialog::Ps3BootPlugins { lines, .. }) =
+                                        this.state.active_dialog.as_mut()
+                                        && i < lines.len()
+                                    {
+                                        lines.remove(i);
+                                        cx.notify();
+                                    }
+                                },
+                            )),
+                        )
+                }))
                 .child(feedback_bar(&feedback));
+
             modal_frame(
                 "PS3 Boot Plugins Editor",
                 Some(shell.state.settings.boot_plugins_file_path.clone().into()),
-                580.0,
+                620.0,
                 body.into_any_element(),
                 vec![close_btn],
                 cx,
             )
         }
 
-        ActiveDialog::Ps3BackupFiles => {
-            let body = info_box(
-                "Game file backups created before installs are stored under ~/.config/ModDeck/Backup Files/ and can be restored via FTP.",
-            );
+        ActiveDialog::Ps3BackupFiles { files, feedback } => {
+            let body = v_flex()
+                .gap_3()
+                .child(h_flex().gap_2().child(
+                    pill_button("bak-refresh", "Refresh Local Backups", false).on_click(
+                        cx.listener(|this, _, _, cx| {
+                            let list = this.state.list_local_backup_files();
+                            if let Some(ActiveDialog::Ps3BackupFiles { files, feedback }) =
+                                this.state.active_dialog.as_mut()
+                            {
+                                *feedback = format!("Found {} local backup file(s).", list.len());
+                                *files = list;
+                            }
+                            cx.notify();
+                        }),
+                    ),
+                ))
+                .children(files.into_iter().enumerate().map(|(i, path)| {
+                    let restore_path = path.clone();
+                    let del_path = path.clone();
+                    let label = path
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .unwrap_or("backup")
+                        .to_string();
+                    h_flex()
+                        .p_2()
+                        .rounded_sm()
+                        .bg(theme::raised())
+                        .border_1()
+                        .border_color(theme::border())
+                        .justify_between()
+                        .items_center()
+                        .child(
+                            div()
+                                .font_family(FONT_MONO)
+                                .text_size(px(type_scale::MONO))
+                                .text_color(theme::text_primary())
+                                .child(label.clone()),
+                        )
+                        .child(
+                            h_flex()
+                                .gap_1()
+                                .child(
+                                    vermilion_button(("bak-rest", i), "Restore to Console")
+                                        .on_click(cx.listener(move |this, _, _, cx| {
+                                            let remote = format!(
+                                                "{}/{}",
+                                                this.state.remote_cwd.trim_end_matches('/'),
+                                                label
+                                            );
+                                            let cancel = AtomicBool::new(false);
+                                            let res = {
+                                                let mut guard = this.state.session.lock().unwrap();
+                                                match guard.as_mut() {
+                                                    Some(LiveConsoleSession::Ps3 {
+                                                        ftp, ..
+                                                    })
+                                                    | Some(LiveConsoleSession::Ps4 { ftp }) => ftp
+                                                        .upload_file(
+                                                            &restore_path,
+                                                            &remote,
+                                                            &cancel,
+                                                            &mut |_| {},
+                                                        )
+                                                        .map_err(|e| format!("{e:#}")),
+                                                    Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                                        xbdm.upload_file(
+                                                            &restore_path,
+                                                            &remote,
+                                                            &cancel,
+                                                            &mut |_| {},
+                                                        )
+                                                        .map_err(|e| format!("{e:#}"))
+                                                    }
+                                                    None => {
+                                                        Err("Connect to a console first.".into())
+                                                    }
+                                                }
+                                            };
+                                            if let Some(ActiveDialog::Ps3BackupFiles {
+                                                feedback,
+                                                ..
+                                            }) = this.state.active_dialog.as_mut()
+                                            {
+                                                *feedback = match res {
+                                                    Ok(n) => {
+                                                        format!("Restored {n} bytes to {remote}.")
+                                                    }
+                                                    Err(e) => e,
+                                                };
+                                            }
+                                            cx.notify();
+                                        })),
+                                )
+                                .child(pill_button(("bak-del", i), "Delete", false).on_click(
+                                    cx.listener(move |this, _, _, cx| {
+                                        let _ = std::fs::remove_file(&del_path);
+                                        let list = this.state.list_local_backup_files();
+                                        if let Some(ActiveDialog::Ps3BackupFiles {
+                                            files,
+                                            feedback,
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *files = list;
+                                            *feedback = "Deleted local backup file.".into();
+                                        }
+                                        cx.notify();
+                                    }),
+                                )),
+                        )
+                }))
+                .child(feedback_bar(&feedback));
+
             modal_frame(
-                "PS3 Backup Files Manager",
+                "Backup Files Manager",
                 Some("~/.config/ModDeck/Backup Files".into()),
-                560.0,
+                620.0,
                 body.into_any_element(),
                 vec![close_btn],
                 cx,
@@ -345,21 +656,57 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                         }),
                     ),
                 )
-                .children(packages.iter().map(|p| {
+                .children(packages.into_iter().enumerate().map(|(i, p)| {
+                    let del_path = p.full_path.clone();
                     h_flex()
                         .p_2()
                         .rounded_md()
                         .bg(theme::raised())
                         .justify_between()
-                        .child(p.name.clone())
-                        .child(badge(format!("{} B", p.size), theme::text_muted()))
+                        .items_center()
+                        .child(p.name)
+                        .child(
+                            h_flex()
+                                .gap_2()
+                                .child(badge(format!("{} B", p.size), theme::text_muted()))
+                                .child(pill_button(("ps3-pkg-del", i), "Delete", false).on_click(
+                                    cx.listener(move |this, _, _, cx| {
+                                        let res = {
+                                            let mut guard = this.state.session.lock().unwrap();
+                                            match guard.as_mut() {
+                                                Some(LiveConsoleSession::Ps3 { ftp, .. }) => ftp
+                                                    .delete_file(&del_path)
+                                                    .and_then(|()| {
+                                                        ftp.list_dir("/dev_hdd0/packages")
+                                                    })
+                                                    .map_err(|e| format!("{e:#}")),
+                                                _ => Err("Connect to a PS3 console first.".into()),
+                                            }
+                                        };
+                                        if let Some(ActiveDialog::Ps3PackageFiles {
+                                            packages,
+                                            feedback,
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            match res {
+                                                Ok(list) => {
+                                                    *packages = list;
+                                                    *feedback = "Deleted package from PS3.".into();
+                                                }
+                                                Err(e) => *feedback = e,
+                                            }
+                                        }
+                                        cx.notify();
+                                    }),
+                                )),
+                        )
                 }))
                 .child(feedback_bar(&feedback));
 
             modal_frame(
                 "PS3 Package Files Manager",
                 Some("/dev_hdd0/packages".into()),
-                600.0,
+                620.0,
                 body.into_any_element(),
                 vec![close_btn],
                 cx,
@@ -367,16 +714,21 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
         }
 
         ActiveDialog::Ps3TakeScreenshot {
-            endpoint,
             last_saved,
             feedback,
+            ..
         } => {
-            let upload_ep = endpoint.clone();
             let body = v_flex()
                 .gap_3()
+                .child(labeled_input(
+                    "OPTIONAL HTTPS UPLOAD ENDPOINT",
+                    &shell.forms.f[0],
+                ))
                 .child(h_flex().gap_2().child(
                     vermilion_button("ps3-cap-shot", "Capture Screenshot").on_click(cx.listener(
-                        move |this, _, _, cx| {
+                        |this, _, _, cx| {
+                            let ep = this.forms.get(0, cx).trim().to_string();
+                            this.state.screenshot_upload_endpoint = ep.clone();
                             let res = {
                                 let guard = this.state.session.lock().unwrap();
                                 match guard.as_ref() {
@@ -395,9 +747,9 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                         bytes.len(),
                                         dest.display()
                                     );
-                                    if !upload_ep.trim().is_empty() {
+                                    if !ep.is_empty() {
                                         match upload_screenshot(
-                                            &upload_ep,
+                                            &ep,
                                             "ps3-shot.png",
                                             "image/png",
                                             &bytes,
@@ -414,9 +766,10 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                     if let Some(ActiveDialog::Ps3TakeScreenshot {
                                         last_saved,
                                         feedback,
-                                        ..
+                                        endpoint,
                                     }) = this.state.active_dialog.as_mut()
                                     {
+                                        *endpoint = ep;
                                         *last_saved = Some(dest.display().to_string());
                                         *feedback = msg;
                                     }
@@ -442,7 +795,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
             modal_frame(
                 "PS3 Take Screenshot",
                 Some("webMAN /screenshot.ps3 + configurable HTTP uploader".into()),
-                560.0,
+                580.0,
                 body.into_any_element(),
                 vec![close_btn],
                 cx,
@@ -451,8 +804,9 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
 
         ActiveDialog::XboxConsoleManager {
             info,
-            notify_input,
+            notify_icon,
             feedback,
+            ..
         } => {
             let summary = match &info {
                 Some(i) => format!(
@@ -465,11 +819,49 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 ),
                 None => "Click Query Xbox 360 Info to fetch XBDM & JRPC2 telemetry.".into(),
             };
-            let nmsg = notify_input.clone();
 
             let body = v_flex()
                 .gap_3()
                 .child(info_box(&summary))
+                .child(labeled_input("XNOTIFY MESSAGE", &shell.forms.f[0]))
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .items_center()
+                        .child(caption("Icon:"))
+                        .child(
+                            pill_button(
+                                "xn-logo",
+                                "Xbox Logo",
+                                notify_icon == XNotifyType::XboxLogo,
+                            )
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                if let Some(ActiveDialog::XboxConsoleManager {
+                                    notify_icon, ..
+                                }) = this.state.active_dialog.as_mut()
+                                {
+                                    *notify_icon = XNotifyType::XboxLogo;
+                                    cx.notify();
+                                }
+                            })),
+                        )
+                        .child(
+                            pill_button(
+                                "xn-happy",
+                                "Happy Face",
+                                notify_icon == XNotifyType::FlashingHappyFace,
+                            )
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                if let Some(ActiveDialog::XboxConsoleManager {
+                                    notify_icon, ..
+                                }) = this.state.active_dialog.as_mut()
+                                {
+                                    *notify_icon = XNotifyType::FlashingHappyFace;
+                                    cx.notify();
+                                }
+                            })),
+                        ),
+                )
                 .child(
                     h_flex()
                         .flex_wrap()
@@ -506,11 +898,12 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                         )
                         .child(pill_button("xb-notify", "Send XNotify", false).on_click(
                             cx.listener(move |this, _, _, cx| {
+                                let nmsg = this.forms.get(0, cx);
                                 let res = if let Some(p) = this.state.active_profile()
                                     && let Some(host) = p.address.as_deref()
                                 {
                                     JrpcClient::connect(host, u16::try_from(p.port).unwrap_or(731))
-                                        .and_then(|mut j| j.xnotify(&nmsg, XNotifyType::XboxLogo))
+                                        .and_then(|mut j| j.xnotify(&nmsg, notify_icon))
                                         .map_err(|e| format!("{e:#}"))
                                 } else {
                                     Err("Select an Xbox 360 profile with an IP address.".into())
@@ -526,28 +919,27 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                 cx.notify();
                             }),
                         ))
-                        .child(pill_button("xb-reboot", "Cold Reboot", false).on_click(
-                            cx.listener(|this, _, _, cx| {
-                                let res = {
-                                    let mut guard = this.state.session.lock().unwrap();
-                                    match guard.as_mut() {
-                                        Some(LiveConsoleSession::Xbox360 { xbdm }) => xbdm
-                                            .power(ConsolePowerAction::HardReboot)
-                                            .map_err(|e| format!("{e:#}")),
-                                        _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
-                                    }
-                                };
-                                if let Some(ActiveDialog::XboxConsoleManager { feedback, .. }) =
-                                    this.state.active_dialog.as_mut()
-                                {
-                                    *feedback = match res {
-                                        Ok(()) => "Sent XBDM cold reboot.".into(),
-                                        Err(e) => e,
-                                    };
-                                }
-                                cx.notify();
-                            }),
-                        )),
+                        .child(
+                            pill_button("xb-soft", "Soft Reboot", false).on_click(cx.listener(
+                                |this, _, _, cx| {
+                                    this.run_xbox_power(ConsolePowerAction::SoftReboot, cx);
+                                },
+                            )),
+                        )
+                        .child(
+                            pill_button("xb-hard", "Cold Reboot", false).on_click(cx.listener(
+                                |this, _, _, cx| {
+                                    this.run_xbox_power(ConsolePowerAction::HardReboot, cx);
+                                },
+                            )),
+                        )
+                        .child(
+                            pill_button("xb-shut", "Shutdown", false).on_click(cx.listener(
+                                |this, _, _, cx| {
+                                    this.run_xbox_power(ConsolePowerAction::Shutdown, cx);
+                                },
+                            )),
+                        ),
                 )
                 .child(feedback_bar(&feedback));
 
@@ -563,41 +955,83 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
 
         ActiveDialog::XboxDashlaunch {
             ini_text,
-            plugins,
+            noupdater,
+            liveblock,
             feedback,
+            ..
         } => {
-            let ini_to_save = ini_text.clone();
+            let base_ini = ini_text.clone();
             let body = v_flex()
-                .gap_3()
-                .child(v_flex().gap_1().children(plugins.into_iter().map(|(k, v)| {
+                .gap_2p5()
+                .child(labeled_input("DEFAULT DASHBOARD PATH", &shell.forms.f[0]))
+                .child(labeled_input("PLUGIN 1", &shell.forms.f[1]))
+                .child(labeled_input("PLUGIN 2", &shell.forms.f[2]))
+                .child(labeled_input("PLUGIN 3", &shell.forms.f[3]))
+                .child(labeled_input("PLUGIN 4", &shell.forms.f[4]))
+                .child(labeled_input("PLUGIN 5", &shell.forms.f[5]))
+                .child(
                     h_flex()
-                        .px_3()
-                        .py_1()
-                        .rounded_sm()
-                        .bg(theme::raised())
-                        .justify_between()
+                        .gap_2()
                         .child(
-                            div()
-                                .font_family(FONT_MONO)
-                                .text_size(px(type_scale::MONO))
-                                .text_color(theme::accent())
-                                .child(k),
+                            pill_button("dl-noupd", format!("noupdater: {noupdater}"), noupdater)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    if let Some(ActiveDialog::XboxDashlaunch {
+                                        noupdater, ..
+                                    }) = this.state.active_dialog.as_mut()
+                                    {
+                                        *noupdater = !*noupdater;
+                                        cx.notify();
+                                    }
+                                })),
                         )
                         .child(
-                            div()
-                                .font_family(FONT_MONO)
-                                .text_size(px(type_scale::MONO))
-                                .text_color(theme::text_primary())
-                                .child(if v.is_empty() { "(empty)".into() } else { v }),
-                        )
-                })))
-                .child(info_box(&ini_text))
+                            pill_button("dl-liveblk", format!("liveblock: {liveblock}"), liveblock)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    if let Some(ActiveDialog::XboxDashlaunch {
+                                        liveblock, ..
+                                    }) = this.state.active_dialog.as_mut()
+                                    {
+                                        *liveblock = !*liveblock;
+                                        cx.notify();
+                                    }
+                                })),
+                        ),
+                )
                 .child(feedback_bar(&feedback));
+
+            let load_btn = pill_button("xb-dl-load", "Reload from Xbox", false)
+                .on_click(cx.listener(|this, _, window, cx| {
+                    let (def, ini_t, plugins, nu, lb, fb) = this.state.load_dashlaunch_ini();
+                    let dlg = ActiveDialog::XboxDashlaunch {
+                        default_path: def,
+                        ini_text: ini_t,
+                        plugins,
+                        noupdater: nu,
+                        liveblock: lb,
+                        feedback: fb,
+                    };
+                    this.open_dialog(dlg, window, cx);
+                }))
+                .into_any_element();
 
             let save_btn = vermilion_button("xb-dl-save", "Write launch.ini to Xbox")
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let path = this.state.settings.launch_ini_file_path.clone();
-                    let ini = LaunchIni::parse(&ini_to_save);
+                    let mut ini = LaunchIni::parse(&base_ini);
+                    ini.set("Paths", "Default", this.forms.get(0, cx));
+                    for i in 1..=5 {
+                        ini.set("Plugins", &format!("plugin{i}"), this.forms.get(i, cx));
+                    }
+                    ini.set(
+                        "Settings",
+                        "noupdater",
+                        if noupdater { "true" } else { "false" },
+                    );
+                    ini.set(
+                        "Settings",
+                        "liveblock",
+                        if liveblock { "true" } else { "false" },
+                    );
                     let res = {
                         let mut guard = this.state.session.lock().unwrap();
                         match guard.as_mut() {
@@ -607,9 +1041,11 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                             _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
                         }
                     };
-                    if let Some(ActiveDialog::XboxDashlaunch { feedback, .. }) =
-                        this.state.active_dialog.as_mut()
+                    if let Some(ActiveDialog::XboxDashlaunch {
+                        ini_text, feedback, ..
+                    }) = this.state.active_dialog.as_mut()
                     {
+                        *ini_text = ini.serialize();
                         *feedback = match res {
                             Ok(()) => format!("Saved {path} over XBDM."),
                             Err(e) => e,
@@ -624,54 +1060,163 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 Some(shell.state.settings.launch_ini_file_path.clone().into()),
                 640.0,
                 body.into_any_element(),
-                vec![save_btn, close_btn],
+                vec![load_btn, save_btn, close_btn],
                 cx,
             )
         }
 
         ActiveDialog::XboxSaveResigner {
-            file_path,
-            profile_id,
-            console_id,
-            device_id,
             parsed,
+            embedded_files,
+            console_profiles,
             feedback,
+            ..
         } => {
-            let p_copy = file_path.clone();
-            let prof_copy = profile_id.clone();
-            let cons_copy = console_id.clone();
-            let dev_copy = device_id.clone();
-
             let parsed_view = match parsed {
                 Some(m) => info_box(&format!(
-                    "Title: {} ({}) · Display: {}\nProfile ID: {} · Console ID: {}\nHeader SHA-1 valid: {}",
+                    "Title: {} ({}) · Display: {}\nProfile ID: {} · Console ID: {}\nHeader SHA-1 valid: {} · Embedded files: {}",
                     m.title_name,
                     m.title_id_hex(),
                     m.display_name,
                     m.profile_id_hex(),
                     m.console_id_hex(),
                     m.header_hash_valid(),
+                    embedded_files.len()
                 )),
-                None => info_box(&format!(
-                    "Target Profile ID: {profile_id}\nSTFS Engine ready (CON header SHA-1 recalculation + profile/console/device ID resigning)."
-                )),
+                None => info_box(
+                    "Enter a local CON/STFS save path and click Inspect Save, or Load Profiles from Xbox.",
+                ),
             };
 
             let body = v_flex()
-                .gap_3()
+                .gap_2p5()
+                .child(labeled_input("LOCAL STFS SAVE FILE PATH", &shell.forms.f[0]))
+                .child(labeled_input("TARGET PROFILE ID (16 HEX)", &shell.forms.f[1]))
+                .child(labeled_input("OPTIONAL CONSOLE ID (10 HEX)", &shell.forms.f[2]))
+                .child(labeled_input("OPTIONAL DEVICE ID (40 HEX)", &shell.forms.f[3]))
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .child(pill_button("stfs-inspect", "Inspect Save & Files", false).on_click(
+                            cx.listener(|this, _, window, cx| {
+                                let path = this.forms.get(0, cx);
+                                match read_stfs_file(Path::new(&path)) {
+                                    Ok((bytes, meta)) => {
+                                        let files = list_stfs_files(&bytes).unwrap_or_default();
+                                        this.forms.set_slot(1, &meta.profile_id_hex(), window, cx);
+                                        this.forms.set_slot(2, &meta.console_id_hex(), window, cx);
+                                        this.forms.set_slot(3, &meta.device_id_hex(), window, cx);
+                                        if let Some(ActiveDialog::XboxSaveResigner {
+                                            parsed,
+                                            embedded_files,
+                                            feedback,
+                                            ..
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *feedback = format!(
+                                                "Loaded {} ({} embedded file(s)).",
+                                                meta.title_name,
+                                                files.len()
+                                            );
+                                            *parsed = Some(meta);
+                                            *embedded_files = files;
+                                        }
+                                    }
+                                    Err(e) => {
+                                        if let Some(ActiveDialog::XboxSaveResigner {
+                                            feedback, ..
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *feedback = format!("{e:#}");
+                                        }
+                                    }
+                                }
+                                cx.notify();
+                            }),
+                        ))
+                        .child(
+                            pill_button("stfs-load-prof", "Load Profiles from Xbox", false)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    let res = {
+                                        let mut guard = this.state.session.lock().unwrap();
+                                        match guard.as_mut() {
+                                            Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                                xbdm.list_profiles().map_err(|e| format!("{e:#}"))
+                                            }
+                                            _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
+                                        }
+                                    };
+                                    if let Some(ActiveDialog::XboxSaveResigner {
+                                        console_profiles,
+                                        feedback,
+                                        ..
+                                    }) = this.state.active_dialog.as_mut()
+                                    {
+                                        match res {
+                                            Ok(ids) => {
+                                                *feedback = format!(
+                                                    "Found {} profile(s) in Hdd1:\\Content\\. Click one to select.",
+                                                    ids.len()
+                                                );
+                                                *console_profiles = ids;
+                                            }
+                                            Err(e) => *feedback = e,
+                                        }
+                                    }
+                                    cx.notify();
+                                })),
+                        ),
+                )
+                .when(!console_profiles.is_empty(), |el| {
+                    el.child(
+                        h_flex().flex_wrap().gap_1().children(
+                            console_profiles.into_iter().enumerate().map(|(i, pid)| {
+                                let fill = pid.clone();
+                                pill_button(("xb-prof-id", i), pid, false).on_click(cx.listener(
+                                    move |this, _, window, cx| {
+                                        this.forms.set_slot(1, &fill, window, cx);
+                                        cx.notify();
+                                    },
+                                ))
+                            }),
+                        ),
+                    )
+                })
                 .child(parsed_view)
+                .when(!embedded_files.is_empty(), |el| {
+                    el.child(info_box(
+                        &embedded_files
+                            .iter()
+                            .take(12)
+                            .map(|f| format!("{} ({} B)", f.name, f.size))
+                            .collect::<Vec<_>>()
+                            .join("\n"),
+                    ))
+                })
                 .child(feedback_bar(&feedback));
 
-            let resign_btn = vermilion_button("xb-stfs-resign", "Resign CON Save")
-                .on_click(cx.listener(move |this, _, _, cx| {
+            let resign_btn = vermilion_button("xb-stfs-resign", "Resign & Rehash CON Save")
+                .on_click(cx.listener(|this, _, _, cx| {
+                    let p_copy = this.forms.get(0, cx);
+                    let prof_copy = this.forms.get(1, cx);
+                    let cons_copy = this.forms.get(2, cx);
+                    let dev_copy = this.forms.get(3, cx);
                     let res = (|| -> anyhow::Result<moddeck_consoles::xbox360::StfsMetadata> {
                         if p_copy.trim().is_empty() {
-                            anyhow::bail!("Provide a local STFS save file path (or use `moddeck-cli xbox-resign`).");
+                            anyhow::bail!("Enter a local STFS save file path first.");
                         }
                         let ids = StfsResignIds::from_hex(
                             &prof_copy,
-                            if cons_copy.is_empty() { None } else { Some(cons_copy.as_str()) },
-                            if dev_copy.is_empty() { None } else { Some(dev_copy.as_str()) },
+                            if cons_copy.trim().is_empty() {
+                                None
+                            } else {
+                                Some(cons_copy.as_str())
+                            },
+                            if dev_copy.trim().is_empty() {
+                                None
+                            } else {
+                                Some(dev_copy.as_str())
+                            },
                         )?;
                         let (mut bytes, _) = read_stfs_file(Path::new(&p_copy))?;
                         let after = resign_stfs_in_place(&mut bytes, &ids)?;
@@ -684,7 +1229,10 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                     {
                         match res {
                             Ok(meta) => {
-                                *feedback = format!("Resigned save cleanly (hash valid: {}).", meta.header_hash_valid());
+                                *feedback = format!(
+                                    "Resigned & rehashed save cleanly (hash valid: {}).",
+                                    meta.header_hash_valid()
+                                );
                                 *parsed = Some(meta);
                             }
                             Err(e) => *feedback = format!("{e:#}"),
@@ -696,29 +1244,24 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
 
             modal_frame(
                 "Xbox 360 Game Save Resigner",
-                Some("Native Rust STFS (CON) Reader & SHA-1 Resigner".into()),
-                620.0,
+                Some("Native Rust STFS (CON) Reader, File Table & SHA-1 Resigner".into()),
+                660.0,
                 body.into_any_element(),
                 vec![resign_btn, close_btn],
                 cx,
             )
         }
 
-        ActiveDialog::XboxGameLauncher {
-            xex_path,
-            directory,
-            feedback,
-        } => {
-            let xp = xex_path.clone();
-            let dir = directory.clone();
+        ActiveDialog::XboxGameLauncher { feedback, .. } => {
             let body = v_flex()
                 .gap_3()
-                .child(info_box(&format!(
-                    "XEX: {xex_path}\nDirectory: {directory}"
-                )))
+                .child(labeled_input("TITLE .XEX PATH", &shell.forms.f[0]))
+                .child(labeled_input("WORKING DIRECTORY", &shell.forms.f[1]))
                 .child(feedback_bar(&feedback));
             let launch_btn = vermilion_button("xb-launch-xex", "Launch Title (magicboot)")
-                .on_click(cx.listener(move |this, _, _, cx| {
+                .on_click(cx.listener(|this, _, _, cx| {
+                    let xp = this.forms.get(0, cx);
+                    let dir = this.forms.get(1, cx);
                     let res = {
                         let mut guard = this.state.session.lock().unwrap();
                         match guard.as_mut() {
@@ -732,7 +1275,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                         this.state.active_dialog.as_mut()
                     {
                         *feedback = match res {
-                            Ok(()) => "Launched .xex via XBDM magicboot.".into(),
+                            Ok(()) => format!("Launched {xp} via XBDM magicboot."),
                             Err(e) => e,
                         };
                     }
@@ -742,7 +1285,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
             modal_frame(
                 "Xbox 360 Game Launcher",
                 Some("XBDM magicboot".into()),
-                560.0,
+                580.0,
                 body.into_any_element(),
                 vec![launch_btn, close_btn],
                 cx,
@@ -750,16 +1293,59 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
         }
 
         ActiveDialog::XboxModuleLoader {
-            module_path,
+            loaded_modules,
             feedback,
+            ..
         } => {
-            let mp = module_path.clone();
             let body = v_flex()
                 .gap_3()
-                .child(info_box(&format!("Module Path: {module_path}")))
+                .child(labeled_input("MODULE .XEX PATH TO LOAD", &shell.forms.f[0]))
+                .child(h_flex().gap_2().child(
+                    pill_button("xb-mod-list", "List Loaded Modules (XBDM)", false).on_click(
+                        cx.listener(|this, _, _, cx| {
+                            let res = {
+                                let mut guard = this.state.session.lock().unwrap();
+                                match guard.as_mut() {
+                                    Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                        xbdm.list_modules().map_err(|e| format!("{e:#}"))
+                                    }
+                                    _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
+                                }
+                            };
+                            if let Some(ActiveDialog::XboxModuleLoader {
+                                loaded_modules,
+                                feedback,
+                                ..
+                            }) = this.state.active_dialog.as_mut()
+                            {
+                                match res {
+                                    Ok(list) => {
+                                        *feedback = format!("{} loaded module(s).", list.len());
+                                        *loaded_modules = list;
+                                    }
+                                    Err(e) => *feedback = e,
+                                }
+                            }
+                            cx.notify();
+                        }),
+                    ),
+                ))
+                .children(loaded_modules.into_iter().take(15).map(|m| {
+                    h_flex()
+                        .p_2()
+                        .rounded_sm()
+                        .bg(theme::raised())
+                        .justify_between()
+                        .child(m.name)
+                        .child(badge(
+                            format!("0x{:08X} ({} B)", m.base_address, m.size),
+                            theme::text_muted(),
+                        ))
+                }))
                 .child(feedback_bar(&feedback));
             let load_btn = vermilion_button("xb-load-mod", "Load Module (JRPC2)")
-                .on_click(cx.listener(move |this, _, _, cx| {
+                .on_click(cx.listener(|this, _, _, cx| {
+                    let mp = this.forms.get(0, cx);
                     let res = if let Some(p) = this.state.active_profile()
                         && let Some(host) = p.address.as_deref()
                     {
@@ -782,27 +1368,53 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 .into_any_element();
             modal_frame(
                 "Xbox 360 Module Loader",
-                Some("JRPC2 XexLoadImage".into()),
-                560.0,
+                Some("XBDM modules + JRPC2 XexLoadImage".into()),
+                600.0,
                 body.into_any_element(),
                 vec![load_btn, close_btn],
                 cx,
             )
         }
 
-        ActiveDialog::XboxNeighborhood {
-            console_name,
-            feedback,
-        } => {
-            let cname = console_name.clone();
+        ActiveDialog::XboxNeighborhood { feedback, .. } => {
             let body = v_flex()
                 .gap_3()
-                .child(info_box(&format!(
-                    "Console Neighborhood Name: {console_name}"
-                )))
+                .child(labeled_input("XBOX NEIGHBORHOOD NAME", &shell.forms.f[0]))
                 .child(feedback_bar(&feedback));
+            let read_btn = pill_button("xb-nb-read", "Read Current", false)
+                .on_click(cx.listener(|this, _, window, cx| {
+                    let res = {
+                        let mut guard = this.state.session.lock().unwrap();
+                        match guard.as_mut() {
+                            Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                xbdm.get_console_name().map_err(|e| format!("{e:#}"))
+                            }
+                            _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
+                        }
+                    };
+                    match res {
+                        Ok(n) => {
+                            this.forms.set_slot(0, &n, window, cx);
+                            if let Some(ActiveDialog::XboxNeighborhood { feedback, .. }) =
+                                this.state.active_dialog.as_mut()
+                            {
+                                *feedback = format!("Read current console name: {n}");
+                            }
+                        }
+                        Err(e) => {
+                            if let Some(ActiveDialog::XboxNeighborhood { feedback, .. }) =
+                                this.state.active_dialog.as_mut()
+                            {
+                                *feedback = e;
+                            }
+                        }
+                    }
+                    cx.notify();
+                }))
+                .into_any_element();
             let apply_btn = vermilion_button("xb-nb-set", "Apply Console Name")
-                .on_click(cx.listener(move |this, _, _, cx| {
+                .on_click(cx.listener(|this, _, _, cx| {
+                    let cname = this.forms.get(0, cx);
                     let res = {
                         let mut guard = this.state.session.lock().unwrap();
                         match guard.as_mut() {
@@ -826,9 +1438,9 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
             modal_frame(
                 "Xbox Neighborhood Editor",
                 Some("XBDM dbgname".into()),
-                540.0,
+                560.0,
                 body.into_any_element(),
-                vec![apply_btn, close_btn],
+                vec![read_btn, apply_btn, close_btn],
                 cx,
             )
         }
@@ -882,23 +1494,58 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
             )
         }
 
-        ActiveDialog::XboxXuidSpoofer {
-            address_hex,
-            xuid_hex,
-            feedback,
-        } => {
-            let ah = address_hex.clone();
-            let xh = xuid_hex.clone();
+        ActiveDialog::XboxXuidSpoofer { feedback, .. } => {
             let body = v_flex()
                 .gap_3()
-                .child(info_box(&format!(
-                    "Target Memory Address: 0x{address_hex}\nSpoof XUID: {xuid_hex}"
-                )))
+                .child(labeled_input(
+                    "MEMORY ADDRESS (HEX, E.G. 838BA820)",
+                    &shell.forms.f[0],
+                ))
+                .child(labeled_input(
+                    "SPOOF XUID (16 HEX CHARS)",
+                    &shell.forms.f[1],
+                ))
                 .child(feedback_bar(&feedback));
+            let read_btn = pill_button("xb-xuid-rd", "Read Current", false)
+                .on_click(cx.listener(|this, _, window, cx| {
+                    let ah = this.forms.get(0, cx);
+                    let res = (|| -> anyhow::Result<String> {
+                        let addr = u32::from_str_radix(ah.trim().trim_start_matches("0x"), 16)?;
+                        let mut guard = this.state.session.lock().unwrap();
+                        match guard.as_mut() {
+                            Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                let bytes = xbdm.get_memory(addr, 8)?;
+                                Ok(bytes.iter().map(|b| format!("{b:02X}")).collect())
+                            }
+                            _ => anyhow::bail!("Connect to an Xbox 360 via XBDM first."),
+                        }
+                    })();
+                    match res {
+                        Ok(hex) => {
+                            this.forms.set_slot(1, &hex, window, cx);
+                            if let Some(ActiveDialog::XboxXuidSpoofer { feedback, .. }) =
+                                this.state.active_dialog.as_mut()
+                            {
+                                *feedback = format!("Read current XUID: {hex}");
+                            }
+                        }
+                        Err(e) => {
+                            if let Some(ActiveDialog::XboxXuidSpoofer { feedback, .. }) =
+                                this.state.active_dialog.as_mut()
+                            {
+                                *feedback = format!("{e:#}");
+                            }
+                        }
+                    }
+                    cx.notify();
+                }))
+                .into_any_element();
             let spoof_btn = vermilion_button("xb-xuid-go", "Apply XUID Spoof")
-                .on_click(cx.listener(move |this, _, _, cx| {
+                .on_click(cx.listener(|this, _, _, cx| {
+                    let ah = this.forms.get(0, cx);
+                    let xh = this.forms.get(1, cx);
                     let res = (|| -> anyhow::Result<()> {
-                        let addr = u32::from_str_radix(ah.trim_start_matches("0x"), 16)?;
+                        let addr = u32::from_str_radix(ah.trim().trim_start_matches("0x"), 16)?;
                         let p = this
                             .state
                             .active_profile()
@@ -924,41 +1571,58 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 .into_any_element();
             modal_frame(
                 "Xbox 360 XUID Spoofer",
-                Some("JRPC2 / XBDM setmem".into()),
-                560.0,
+                Some("JRPC2 / XBDM getmem & setmem".into()),
+                580.0,
                 body.into_any_element(),
-                vec![spoof_btn, close_btn],
+                vec![read_btn, spoof_btn, close_btn],
                 cx,
             )
         }
 
-        ActiveDialog::XboxHdKey {
-            key_input,
-            feedback,
-        } => {
+        ActiveDialog::XboxHdKey { feedback, .. } => {
             let body = v_flex()
                 .gap_3()
-                .child(info_box(&format!(
-                    "HD Key: {}",
-                    if key_input.is_empty() {
-                        "(not set)"
-                    } else {
-                        &key_input
-                    }
-                )))
+                .child(labeled_input("XBOX 360 HD KEY (32 HEX)", &shell.forms.f[0]))
                 .child(feedback_bar(&feedback));
+            let validate_btn = vermilion_button("xb-hdkey-val", "Validate HD Key")
+                .on_click(cx.listener(|this, _, _, cx| {
+                    let raw = this.forms.get(0, cx);
+                    let valid = raw.len() == 32 && moddeck_core::hdkey::is_hexadecimal(Some(&raw));
+                    if let Some(ActiveDialog::XboxHdKey {
+                        key_input,
+                        feedback,
+                    }) = this.state.active_dialog.as_mut()
+                    {
+                        *key_input = raw;
+                        *feedback = if valid {
+                            "Valid 32-hex Xbox 360 HD Key.".into()
+                        } else {
+                            "Invalid HD Key — must be exactly 32 hexadecimal characters.".into()
+                        };
+                    }
+                    cx.notify();
+                }))
+                .into_any_element();
             modal_frame(
                 "Xbox 360 HD Key",
                 Some("STFS / HDD Profile Key Validator".into()),
-                520.0,
+                540.0,
                 body.into_any_element(),
-                vec![close_btn],
+                vec![validate_btn, close_btn],
                 cx,
             )
         }
 
         _ => div(),
     }
+}
+
+fn caption(text: &'static str) -> gpui_kit::Div {
+    div()
+        .font_family(FONT_MONO)
+        .text_size(px(type_scale::MICRO))
+        .text_color(theme::text_muted())
+        .child(text)
 }
 
 fn info_box(text: &str) -> gpui_kit::Div {

@@ -198,6 +198,153 @@ impl WebManClient {
     pub fn capture_screenshot(&self) -> Result<Vec<u8>> {
         self.get_bytes("/screenshot.ps3")
     }
+
+    /// Queries `/ps3mapi.ps3` for currently running PS3 process IDs (for live memory cheats).
+    pub fn list_processes(&self) -> Result<Vec<Ps3Process>> {
+        let html = self.get_text("/ps3mapi.ps3")?;
+        Ok(parse_ps3mapi_processes(&html))
+    }
+}
+
+/// One running PS3 process reported by `/ps3mapi.ps3`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ps3Process {
+    pub pid: u32,
+    pub name: String,
+}
+
+/// Parses `<option value="16908544">01020100_main_EBOOT.BIN</option>` entries from `/ps3mapi.ps3`.
+pub fn parse_ps3mapi_processes(html: &str) -> Vec<Ps3Process> {
+    let mut out = Vec::new();
+    let mut cursor = 0usize;
+    while let Some(rel) = html[cursor..].find("<option value=\"") {
+        let start = cursor + rel + 15;
+        let Some(end_q) = html[start..].find('"') else {
+            break;
+        };
+        let val_str = &html[start..start + end_q];
+        let after = start + end_q + 1;
+        let name = if let Some(gt) = html[after..].find('>') {
+            let ns = after + gt + 1;
+            let ne = html[ns..].find("</option>").map(|i| ns + i).unwrap_or(ns);
+            strip_html_tags(&html[ns..ne]).trim().to_string()
+        } else {
+            String::new()
+        };
+        if let Ok(pid) = val_str.trim().parse::<u32>()
+            && pid > 0
+            && !name.is_empty()
+        {
+            out.push(Ps3Process { pid, name });
+        }
+        cursor = after;
+    }
+    out
+}
+
+/// One parsed cheat entry from `db.arisen.studio/data/ps3/cheats/game-cheats/<file>`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ps3CheatEntry {
+    pub name: String,
+    pub writes: Vec<(u64, Vec<u8>)>,
+}
+
+/// Fetches a PS3 per-game cheat JSON file and extracts `(address, bytes)` writes.
+pub fn fetch_ps3_game_cheats(cheat_file: &str) -> Result<Vec<Ps3CheatEntry>> {
+    let clean = cheat_file.trim().trim_start_matches('/');
+    if clean.is_empty() || clean.contains("..") {
+        bail!("invalid cheat file name: {cheat_file}");
+    }
+    let url = format!("https://db.arisen.studio/data/ps3/cheats/game-cheats/{clean}");
+    let client = reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(20))
+        .user_agent("ArisenStudio-Database")
+        .build()?;
+    let text = client.get(&url).send()?.error_for_status()?.text()?;
+    let val: serde_json::Value = serde_json::from_str(&text)?;
+    let mut out = Vec::new();
+    let arr = val
+        .get("Cheats")
+        .or_else(|| val.get("cheats"))
+        .and_then(|v| v.as_array())
+        .or_else(|| val.as_array());
+    if let Some(items) = arr {
+        for item in items {
+            let name = item
+                .get("Name")
+                .or_else(|| item.get("name"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("Cheat")
+                .to_string();
+            let mut writes = Vec::new();
+            if let Some(offsets) = item
+                .get("Offsets")
+                .or_else(|| item.get("offsets"))
+                .and_then(|v| v.as_array())
+            {
+                for off in offsets {
+                    let addr_s = off
+                        .get("Offset")
+                        .or_else(|| off.get("address"))
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+                    let val_s = off
+                        .get("Value")
+                        .or_else(|| off.get("value"))
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+                    if let Ok(addr) =
+                        u64::from_str_radix(addr_s.trim().trim_start_matches("0x"), 16)
+                    {
+                        let hex: String = val_s.chars().filter(|c| c.is_ascii_hexdigit()).collect();
+                        let bytes: Vec<u8> = hex
+                            .as_bytes()
+                            .as_chunks::<2>()
+                            .0
+                            .iter()
+                            .filter_map(|p| {
+                                u8::from_str_radix(std::str::from_utf8(p).ok()?, 16).ok()
+                            })
+                            .collect();
+                        if !bytes.is_empty() {
+                            writes.push((addr, bytes));
+                        }
+                    }
+                }
+            }
+            out.push(Ps3CheatEntry { name, writes });
+        }
+    }
+    Ok(out)
+}
+
+/// Queries Sony CDN XML for official PS3 title update `.pkg` links using
+/// `moddeck_core::game_updates::parse_title_patch_xml`.
+pub fn fetch_ps3_game_updates(title_id: &str) -> Result<Vec<(String, String, String)>> {
+    let tid = title_id.trim().to_ascii_uppercase();
+    if tid.len() != 9 || !tid.chars().all(|c| c.is_ascii_alphanumeric()) {
+        bail!("PS3 Title ID must be 9 alphanumeric chars (e.g. BLUS30377), got {title_id:?}");
+    }
+    let url = format!("https://a0.ww.np.dl.playstation.net/tpl/np/{tid}/{tid}-ver.xml");
+    // Sony's PS3 update CDN uses a legacy internal CA, matching C# `TlsStrictChecks`.
+    let client = reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(15))
+        .danger_accept_invalid_certs(true)
+        .user_agent("ModDeck-Updates")
+        .build()?;
+    let xml = client.get(&url).send()?.error_for_status()?.text()?;
+    let patch = moddeck_core::game_updates::try_parse(&xml)
+        .ok_or_else(|| anyhow::anyhow!("Sony CDN returned no valid titlepatch XML for {tid}"))?;
+    let mut out = Vec::new();
+    if let Some(tag) = patch.tag {
+        for pkg in tag.package {
+            let ver = pkg.version.unwrap_or_else(|| "?".into());
+            let size = pkg.size.unwrap_or_else(|| "?".into());
+            let pkg_url = pkg.url.unwrap_or_default();
+            out.push((ver, size, pkg_url));
+        }
+    }
+    Ok(out)
 }
 
 fn validate_hex_32(label: &str, raw: &str) -> Result<String> {

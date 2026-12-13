@@ -12,11 +12,126 @@ use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::Sender;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use moddeck_core::archives::{ExtractLimits, extract_zip_safely};
 use moddeck_core::console_service::{ConsoleFileService, TransferEvent, TransferStage};
+
+/// Runtime placeholder values substituted into database `InstallPaths` templates
+/// (`{REGION}`, `{USERID}`, `{USBDEV}`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TransferPlaceholders {
+    pub region: Option<String>,
+    pub user_id: Option<String>,
+    pub usb_dev: Option<String>,
+}
+
+/// Resolves `{REGION}`, `{USERID}`, and `{USBDEV}` tokens inside a console install path.
+pub fn resolve_install_path(template: &str, p: &TransferPlaceholders) -> Result<String> {
+    let mut out = template.to_string();
+    if out.contains("{REGION}") {
+        let reg = p
+            .region
+            .as_deref()
+            .filter(|s| !s.trim().is_empty())
+            .ok_or_else(|| {
+                anyhow::anyhow!("install path requires a PS3 game region ({template})")
+            })?;
+        out = out.replace("{REGION}", reg.trim());
+    }
+    if out.contains("{USERID}") {
+        let uid = p
+            .user_id
+            .as_deref()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or("00000001");
+        out = out.replace("{USERID}", uid.trim());
+    }
+    if out.contains("{USBDEV}") {
+        let usb = p
+            .usb_dev
+            .as_deref()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or("dev_usb000");
+        out = out.replace("{USBDEV}", usb.trim());
+    }
+    Ok(out)
+}
+
+/// Lists installed PS3 game region directories under `/dev_hdd0/game/` via FTP.
+pub fn detect_ps3_game_regions(service: &mut dyn ConsoleFileService) -> Vec<String> {
+    service
+        .list_dir("/dev_hdd0/game")
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|e| e.is_dir && e.name.len() == 9)
+        .map(|e| e.name)
+        .collect()
+}
+
+/// Lists PS3 local user ID directories under `/dev_hdd0/home/` via FTP (e.g. `00000001`).
+pub fn detect_ps3_user_ids(service: &mut dyn ConsoleFileService) -> Vec<String> {
+    service
+        .list_dir("/dev_hdd0/home")
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|e| e.is_dir && e.name.chars().all(|c| c.is_ascii_digit()))
+        .map(|e| e.name)
+        .collect()
+}
+
+/// Reads a UTF-8 text file from a connected console (e.g., `/dev_hdd0/boot_plugins.txt`).
+pub fn read_remote_text(service: &mut dyn ConsoleFileService, remote_path: &str) -> Result<String> {
+    let tmp = std::env::temp_dir().join(format!(
+        "moddeck-remote-read-{}-{}.txt",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos()
+    ));
+    let cancel = AtomicBool::new(false);
+    service.download_file(remote_path, &tmp, &cancel, &mut |_| {})?;
+    let text = fs::read_to_string(&tmp)?;
+    let _ = fs::remove_file(&tmp);
+    Ok(text)
+}
+
+/// Writes a UTF-8 text file to a connected console (e.g., `/dev_hdd0/boot_plugins.txt`).
+pub fn write_remote_text(
+    service: &mut dyn ConsoleFileService,
+    remote_path: &str,
+    content: &str,
+) -> Result<()> {
+    let tmp = std::env::temp_dir().join(format!(
+        "moddeck-remote-write-{}-{}.txt",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos()
+    ));
+    fs::write(&tmp, content)?;
+    let cancel = AtomicBool::new(false);
+    let res = service.upload_file(&tmp, remote_path, &cancel, &mut |_| {});
+    let _ = fs::remove_file(&tmp);
+    res.map(|_| ())
+}
+
+/// Executes a [`TransferJob`] and streams every [`TransferEvent`] over `tx`
+/// for real-time UI updates.
+pub fn execute_transfer_streaming(
+    job: &TransferJob,
+    service: &mut dyn ConsoleFileService,
+    cancel: &AtomicBool,
+    tx: &Sender<TransferEvent>,
+) -> Result<TransferOutcome> {
+    execute_transfer(job, service, cancel, &mut |ev| {
+        let _ = tx.send(ev);
+    })
+}
 
 /// A single local-file -> remote-console-path transfer item.
 #[derive(Debug, Clone, PartialEq, Eq)]

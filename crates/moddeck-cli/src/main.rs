@@ -164,6 +164,36 @@ fn run() -> anyhow::Result<ExitCode> {
                 after.header_hash_valid()
             );
         }
+        "scan" => {
+            let prefix = args
+                .next()
+                .unwrap_or_else(moddeck_consoles::discovery::detect_lan_prefix);
+            eprintln!("Scanning {prefix}.1..254 for PS3, PS4, and Xbox 360 consoles...");
+            let found = moddeck_consoles::discovery::scan_lan_subnet(
+                &prefix,
+                moddeck_consoles::discovery::ScanTarget::All,
+            );
+            println!("{}", serde_json::to_string_pretty(&found)?);
+        }
+        "ps4-install" => {
+            let host = args.next().ok_or_else(|| {
+                anyhow::anyhow!("usage: moddeck-cli ps4-install <ps4_host> <url_or_local_pkg>")
+            })?;
+            let pkg = args
+                .next()
+                .ok_or_else(|| anyhow::anyhow!("missing package URL or local .pkg path"))?;
+            let rpi = moddeck_consoles::ps4::Ps4RemotePkgClient::new(
+                &host,
+                moddeck_consoles::ps4::DEFAULT_PS4_RPI_PORT,
+            )?;
+            if pkg.starts_with("http://") || pkg.starts_with("https://") {
+                let resp = rpi.install_from_urls(&[pkg])?;
+                println!("{}", serde_json::to_string_pretty(&resp)?);
+            } else {
+                let (resp, _srv) = rpi.install_local_pkg(std::path::Path::new(&pkg), None)?;
+                println!("{}", serde_json::to_string_pretty(&resp)?);
+            }
+        }
         "dump-fixtures" => {
             let dir = args
                 .next()

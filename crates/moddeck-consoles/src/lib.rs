@@ -11,6 +11,7 @@
 //! - [`transfers`]: Transport-agnostic transfer & uninstall state machine.
 
 pub mod discord;
+pub mod discovery;
 pub mod ps3;
 pub mod ps4;
 pub mod transfers;

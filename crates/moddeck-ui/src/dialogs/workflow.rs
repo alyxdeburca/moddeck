@@ -1,17 +1,17 @@
-//! Workflow dialogs: TransferDialog, SetupWizardDialog (3-step), ConnectionsDialog,
-//! NewProfileDialog, EditLoginDialog, UpdateDialog, SortOptionsDialog, DataView,
-//! ListView, BackupFile, ReportIssue, RequestMods, PackagesFaq, EasterEgg,
-//! CrashReport, NewCustomMod (PLAN.md §10.3 / Phase 6 & 8).
+//! Workflow dialogs with real editable forms, LAN console discovery scan,
+//! live streaming TransferDialog, and detached Auto-Updater Apply & Relaunch
+//! (Milestones 2, 3, and 4).
 
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::{Context, FontWeight, div, prelude::*, px};
 use moddeck_core::console_service::TransferStage;
 use moddeck_core::enums::{Platform, PlatformType};
-use moddeck_core::settings::{ConsoleProfile, CustomItemData};
+use moddeck_core::settings::{ConsoleProfile, CustomItemData, ListItem};
 use moddeck_core::urls;
 
-use crate::desktop::open_external_url;
+use crate::desktop::{launch_detached_update_script, open_external_url};
 use crate::dialogs::modal_frame;
+use crate::forms::labeled_input;
 use crate::pages::{badge, pill_button, vermilion_button};
 use crate::shell::ModDeckShell;
 use crate::state::{ActiveDialog, SortOrder, platform_full_name};
@@ -99,7 +99,7 @@ pub fn render_workflow_dialog(
                         .border_1()
                         .border_color(theme::border())
                         .gap_1()
-                        .children(log_lines.into_iter().map(|line| {
+                        .children(log_lines.into_iter().rev().take(12).rev().map(|line| {
                             div()
                                 .font_family(FONT_MONO)
                                 .text_size(px(type_scale::MICRO))
@@ -123,15 +123,20 @@ pub fn render_workflow_dialog(
 
             modal_frame(
                 format!("Transfer — {title}"),
-                Some("FTP / XBDM Transfer Pipeline".into()),
-                600.0,
+                Some("Live Streaming FTP / XBDM / PS4 RPI Pipeline".into()),
+                620.0,
                 body.into_any_element(),
                 footer,
                 cx,
             )
         }
 
-        ActiveDialog::SetupWizard { step } => {
+        ActiveDialog::SetupWizard {
+            step,
+            scanning,
+            discovered,
+            scan_status,
+        } => {
             let steps_header = h_flex()
                 .gap_3()
                 .pb_3()
@@ -155,26 +160,74 @@ pub fn render_workflow_dialog(
                         div()
                             .text_size(px(type_scale::BODY))
                             .text_color(theme::text_muted())
-                            .child("ModDeck is a native Linux Rust + GPUI mod manager for PlayStation 3 (FTP + webMAN + PS3MAPI), PlayStation 4 (FTP + USB), and Xbox 360 (XBDM + JRPC2 + STFS)."),
+                            .child("ModDeck is a native Linux Rust + GPUI mod manager for PlayStation 3 (FTP + webMAN + PS3MAPI), PlayStation 4 (FTP + Remote PKG Installer + USB), and Xbox 360 (XBDM + JRPC2 + STFS)."),
                     ),
                 1 => v_flex()
-                    .gap_2()
+                    .gap_3()
                     .child(
                         div()
                             .text_size(px(15.0))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(theme::text_primary())
-                            .child("Console Profiles"),
+                            .child("Discover & Configure Consoles"),
+                    )
+                    .child(
+                        h_flex()
+                            .gap_2()
+                            .child(
+                                vermilion_button(
+                                    "wiz-scan",
+                                    if scanning { "Scanning LAN..." } else { "Scan LAN Consoles" },
+                                )
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.trigger_lan_scan(cx);
+                                })),
+                            )
+                            .child(
+                                pill_button("wiz-new-prof", "+ Add Manually", false).on_click(
+                                    cx.listener(|this, _, window, cx| {
+                                        let dlg = ActiveDialog::NewProfile {
+                                            edit_idx: None,
+                                            name: "My Console".into(),
+                                            host: "192.168.1.50".into(),
+                                            port: "21".into(),
+                                            username: "anonymous".into(),
+                                            password: String::new(),
+                                            use_default_login: true,
+                                            goldhen: false,
+                                            platform: this.state.active_platform,
+                                        };
+                                        this.open_dialog(dlg, window, cx);
+                                    }),
+                                ),
+                            ),
                     )
                     .child(
                         div()
-                            .text_size(px(type_scale::BODY))
+                            .font_family(FONT_MONO)
+                            .text_size(px(type_scale::MICRO))
                             .text_color(theme::text_muted())
-                            .child(format!(
-                                "You currently have {} console profile(s) configured. Manage IPs and credentials anytime from Profiles or Settings.",
-                                shell.state.settings.console_profiles.len()
-                            )),
-                    ),
+                            .child(scan_status),
+                    )
+                    .children(discovered.into_iter().enumerate().map(|(i, c)| {
+                        let c_add = c.clone();
+                        h_flex()
+                            .p_2p5()
+                            .rounded_md()
+                            .bg(theme::raised())
+                            .border_1()
+                            .border_color(theme::border())
+                            .justify_between()
+                            .items_center()
+                            .child(format!("{} · {}:{} ({})", c.name, c.host, c.port, c.service))
+                            .child(pill_button(("wiz-add-c", i), "Add Profile", false).on_click(
+                                cx.listener(move |this, _, _, cx| {
+                                    this.state.add_discovered_console(&c_add);
+                                    this.state.status_banner = format!("Added {}", c_add.name);
+                                    cx.notify();
+                                }),
+                            ))
+                    })),
                 _ => v_flex()
                     .gap_2()
                     .child(
@@ -197,9 +250,12 @@ pub fn render_workflow_dialog(
                 footer.push(
                     pill_button("wiz-back", "← Back", false)
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            this.state.active_dialog =
-                                Some(ActiveDialog::SetupWizard { step: step - 1 });
-                            cx.notify();
+                            if let Some(ActiveDialog::SetupWizard { step, .. }) =
+                                this.state.active_dialog.as_mut()
+                            {
+                                *step = step.saturating_sub(1);
+                                cx.notify();
+                            }
                         }))
                         .into_any_element(),
                 );
@@ -208,9 +264,12 @@ pub fn render_workflow_dialog(
                 footer.push(
                     vermilion_button("wiz-next", "Next →")
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            this.state.active_dialog =
-                                Some(ActiveDialog::SetupWizard { step: step + 1 });
-                            cx.notify();
+                            if let Some(ActiveDialog::SetupWizard { step, .. }) =
+                                this.state.active_dialog.as_mut()
+                            {
+                                *step += 1;
+                                cx.notify();
+                            }
                         }))
                         .into_any_element(),
                 );
@@ -229,8 +288,8 @@ pub fn render_workflow_dialog(
 
             modal_frame(
                 "ModDeck Setup Wizard",
-                Some("First-run configuration".into()),
-                600.0,
+                Some("First-run configuration & LAN console discovery".into()),
+                620.0,
                 v_flex()
                     .gap_4()
                     .child(steps_header)
@@ -241,7 +300,11 @@ pub fn render_workflow_dialog(
             )
         }
 
-        ActiveDialog::Connections => {
+        ActiveDialog::Connections {
+            scanning,
+            discovered,
+            scan_status,
+        } => {
             let profiles = shell.state.settings.console_profiles.clone();
             let active_idx = shell.state.active_profile_idx;
             let connected = shell.state.connection.is_connected();
@@ -252,6 +315,7 @@ pub fn render_workflow_dialog(
                     let is_active = active_idx == Some(i);
                     let name = p.name.clone().unwrap_or_else(|| "Console".into());
                     let addr = p.address.clone().unwrap_or_else(|| "—".into());
+                    let p_edit = p.clone();
                     h_flex()
                         .p_3()
                         .rounded_md()
@@ -279,46 +343,121 @@ pub fn render_workflow_dialog(
                                         .text_size(px(type_scale::MICRO))
                                         .text_color(theme::text_muted())
                                         .child(format!(
-                                            "{} · {}:{}",
+                                            "{} · {}:{}{}",
                                             platform_full_name(p.platform),
                                             addr,
-                                            p.port
+                                            p.port,
+                                            if p.goldhen { " · GoldHEN/RPI" } else { "" }
                                         )),
                                 ),
                         )
                         .child(
-                            h_flex().gap_2().child(
-                                vermilion_button(("conn-go", i), "Connect").on_click(
-                                    cx.listener(move |this, _, _, cx| {
-                                        this.state.select_profile(i);
-                                        match this.state.connect_active_profile() {
-                                            Ok(ep) => {
-                                                this.state.status_banner = format!("Connected: {ep}");
-                                                this.state.active_dialog = None;
-                                            }
-                                            Err(err) => {
-                                                this.state.connection =
-                                                    crate::state::ConnectionStatus::Error(err.clone());
-                                                this.state.status_banner = err;
-                                            }
-                                        }
-                                        cx.notify();
+                            h_flex()
+                                .gap_2()
+                                .child(pill_button(("conn-edit", i), "Edit", false).on_click(
+                                    cx.listener(move |this, _, window, cx| {
+                                        let dlg = ActiveDialog::NewProfile {
+                                            edit_idx: Some(i),
+                                            name: p_edit.name.clone().unwrap_or_default(),
+                                            host: p_edit.address.clone().unwrap_or_default(),
+                                            port: p_edit.port.to_string(),
+                                            username: p_edit
+                                                .username
+                                                .clone()
+                                                .unwrap_or_else(|| "anonymous".into()),
+                                            password: p_edit.password.clone().unwrap_or_default(),
+                                            use_default_login: p_edit.use_default_login,
+                                            goldhen: p_edit.goldhen,
+                                            platform: p_edit.platform,
+                                        };
+                                        this.open_dialog(dlg, window, cx);
                                     }),
+                                ))
+                                .child(
+                                    vermilion_button(("conn-go", i), "Connect").on_click(
+                                        cx.listener(move |this, _, window, cx| {
+                                            this.state.select_profile(i);
+                                            this.forms.set_fm_path(
+                                                &this.state.remote_cwd,
+                                                window,
+                                                cx,
+                                            );
+                                            match this.state.connect_active_profile() {
+                                                Ok(ep) => {
+                                                    this.state.status_banner =
+                                                        format!("Connected: {ep}");
+                                                    this.state.active_dialog = None;
+                                                }
+                                                Err(err) => {
+                                                    this.state.connection =
+                                                        crate::state::ConnectionStatus::Error(
+                                                            err.clone(),
+                                                        );
+                                                    this.state.status_banner = err;
+                                                }
+                                            }
+                                            cx.notify();
+                                        }),
+                                    ),
                                 ),
-                            ),
                         )
+                }))
+                .when(!scan_status.is_empty(), |el| {
+                    el.child(
+                        div()
+                            .pt_2()
+                            .font_family(FONT_MONO)
+                            .text_size(px(type_scale::MICRO))
+                            .text_color(theme::accent())
+                            .child(scan_status),
+                    )
+                })
+                .children(discovered.into_iter().enumerate().map(|(i, c)| {
+                    let c_add = c.clone();
+                    h_flex()
+                        .p_2p5()
+                        .rounded_md()
+                        .bg(theme::recessed())
+                        .border_1()
+                        .border_color(theme::border())
+                        .justify_between()
+                        .items_center()
+                        .child(format!(
+                            "Discovered: {} ({}:{} · {})",
+                            c.name, c.host, c.port, c.service
+                        ))
+                        .child(vermilion_button(("conn-add-d", i), "Add & Select").on_click(
+                            cx.listener(move |this, _, _, cx| {
+                                this.state.add_discovered_console(&c_add);
+                                cx.notify();
+                            }),
+                        ))
                 }));
 
             let mut footer = vec![
+                pill_button(
+                    "conn-scan-lan",
+                    if scanning { "Scanning LAN..." } else { "Scan LAN" },
+                    false,
+                )
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.trigger_lan_scan(cx);
+                }))
+                .into_any_element(),
                 pill_button("conn-new-prof", "+ New Profile", false)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.state.active_dialog = Some(ActiveDialog::NewProfile {
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        let dlg = ActiveDialog::NewProfile {
+                            edit_idx: None,
                             name: "Console".into(),
                             host: "192.168.1.50".into(),
                             port: "21".into(),
+                            username: "anonymous".into(),
+                            password: String::new(),
+                            use_default_login: true,
+                            goldhen: false,
                             platform: this.state.active_platform,
-                        });
-                        cx.notify();
+                        };
+                        this.open_dialog(dlg, window, cx);
                     }))
                     .into_any_element(),
             ];
@@ -337,7 +476,7 @@ pub fn render_workflow_dialog(
             modal_frame(
                 "Console Connections",
                 Some(shell.state.connection.label().into()),
-                580.0,
+                640.0,
                 body.into_any_element(),
                 footer,
                 cx,
@@ -345,96 +484,227 @@ pub fn render_workflow_dialog(
         }
 
         ActiveDialog::NewProfile {
-            name,
-            host,
-            port,
+            edit_idx,
+            use_default_login,
+            goldhen,
             platform,
+            ..
         } => {
             let body = v_flex()
-                .gap_3()
+                .gap_2p5()
                 .child(
                     h_flex()
                         .gap_2()
                         .child(
-                            pill_button("np-ps3", "PlayStation 3 (FTP 21)", platform == Platform::Ps3)
-                                .on_click(cx.listener(|this, _, _, cx| {
-                                    if let Some(ActiveDialog::NewProfile { platform, port, .. }) =
+                            pill_button("np-ps3", "PS3 (FTP 21)", platform == Platform::Ps3)
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    if let Some(ActiveDialog::NewProfile { platform, .. }) =
                                         this.state.active_dialog.as_mut()
                                     {
                                         *platform = Platform::Ps3;
-                                        *port = "21".into();
-                                        cx.notify();
                                     }
+                                    this.forms.set_slot(2, "21", window, cx);
+                                    cx.notify();
                                 })),
                         )
                         .child(
                             pill_button("np-x360", "Xbox 360 (XBDM 731)", platform == Platform::Xbox360)
-                                .on_click(cx.listener(|this, _, _, cx| {
-                                    if let Some(ActiveDialog::NewProfile { platform, port, .. }) =
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    if let Some(ActiveDialog::NewProfile { platform, .. }) =
                                         this.state.active_dialog.as_mut()
                                     {
                                         *platform = Platform::Xbox360;
-                                        *port = "731".into();
-                                        cx.notify();
                                     }
+                                    this.forms.set_slot(2, "731", window, cx);
+                                    cx.notify();
                                 })),
                         )
                         .child(
-                            pill_button("np-ps4", "PlayStation 4 (FTP 2121)", platform == Platform::Ps4)
-                                .on_click(cx.listener(|this, _, _, cx| {
-                                    if let Some(ActiveDialog::NewProfile { platform, port, .. }) =
-                                        this.state.active_dialog.as_mut()
+                            pill_button("np-ps4", "PS4 (FTP 2121 / RPI)", platform == Platform::Ps4)
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    if let Some(ActiveDialog::NewProfile {
+                                        platform,
+                                        goldhen,
+                                        ..
+                                    }) = this.state.active_dialog.as_mut()
                                     {
                                         *platform = Platform::Ps4;
-                                        *port = "2121".into();
-                                        cx.notify();
+                                        *goldhen = true;
                                     }
+                                    this.forms.set_slot(2, "2121", window, cx);
+                                    cx.notify();
                                 })),
                         ),
                 )
+                .child(labeled_input("PROFILE NAME", &shell.forms.f[0]))
                 .child(
-                    div()
-                        .p_3()
-                        .rounded_md()
-                        .bg(theme::recessed())
-                        .font_family(FONT_MONO)
-                        .text_size(px(type_scale::MONO))
-                        .text_color(theme::text_primary())
-                        .child(format!(
-                            "Name: {name}\nHost: {host}:{port}\nPlatform: {}",
-                            platform_full_name(platform)
-                        )),
+                    h_flex()
+                        .gap_2()
+                        .child(div().flex_1().child(labeled_input("CONSOLE IP / HOST", &shell.forms.f[1])))
+                        .child(div().w(px(110.0)).child(labeled_input("PORT", &shell.forms.f[2]))),
+                )
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .child(div().flex_1().child(labeled_input("FTP USERNAME", &shell.forms.f[3])))
+                        .child(div().flex_1().child(labeled_input("FTP PASSWORD", &shell.forms.f[4]))),
+                )
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .child(
+                            pill_button(
+                                "np-def-login",
+                                format!("Anonymous Login: {}", if use_default_login { "ON" } else { "OFF" }),
+                                use_default_login,
+                            )
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                if let Some(ActiveDialog::NewProfile {
+                                    use_default_login, ..
+                                }) = this.state.active_dialog.as_mut()
+                                {
+                                    *use_default_login = !*use_default_login;
+                                    cx.notify();
+                                }
+                            })),
+                        )
+                        .when(platform == Platform::Ps4, |el| {
+                            el.child(
+                                pill_button(
+                                    "np-goldhen",
+                                    format!("GoldHEN / RPI :12800: {}", if goldhen { "ON" } else { "OFF" }),
+                                    goldhen,
+                                )
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    if let Some(ActiveDialog::NewProfile { goldhen, .. }) =
+                                        this.state.active_dialog.as_mut()
+                                    {
+                                        *goldhen = !*goldhen;
+                                        cx.notify();
+                                    }
+                                })),
+                            )
+                        }),
                 );
 
-            let save_btn = vermilion_button("np-save", "Save Profile")
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    let parsed_port = port.parse::<i32>().unwrap_or(21);
-                    let pt = match platform {
-                        Platform::Ps3 => PlatformType::PlayStation3Slim,
-                        Platform::Ps4 => PlatformType::PlayStation4,
-                        Platform::Xbox360 => PlatformType::Xbox360Slim,
-                    };
+            let save_btn = vermilion_button(
+                "np-save",
+                if edit_idx.is_some() {
+                    "Update Profile"
+                } else {
+                    "Save Profile"
+                },
+            )
+            .on_click(cx.listener(move |this, _, _, cx| {
+                let name = this.forms.get(0, cx);
+                let host = this.forms.get(1, cx);
+                let port = this.forms.get(2, cx).parse::<i32>().unwrap_or(match platform {
+                    Platform::Xbox360 => 731,
+                    Platform::Ps4 => 2121,
+                    Platform::Ps3 => 21,
+                });
+                let user = this.forms.get(3, cx);
+                let pass = this.forms.get(4, cx);
+                let pt = match platform {
+                    Platform::Ps3 => PlatformType::PlayStation3Slim,
+                    Platform::Ps4 => PlatformType::PlayStation4,
+                    Platform::Xbox360 => PlatformType::Xbox360Slim,
+                };
+                if let Some(idx) = edit_idx
+                    && let Some(existing) = this.state.settings.console_profiles.get_mut(idx)
+                {
+                    existing.name = Some(name);
+                    existing.address = Some(host);
+                    existing.port = port;
+                    existing.platform = platform;
+                    existing.platform_type = pt;
+                    existing.username = Some(user);
+                    existing.password = Some(pass);
+                    existing.use_default_login = use_default_login;
+                    existing.goldhen = goldhen;
+                    this.state.select_profile(idx);
+                } else {
                     let next_id = this.state.settings.console_profiles.len() as i64 + 1;
                     this.state.settings.console_profiles.push(ConsoleProfile {
                         id: Some(next_id),
-                        name: Some(name.clone()),
+                        name: Some(if name.trim().is_empty() {
+                            "Console".into()
+                        } else {
+                            name
+                        }),
                         platform,
                         platform_type: pt,
-                        address: Some(host.clone()),
-                        port: parsed_port,
+                        address: Some(host),
+                        port,
+                        username: Some(user),
+                        password: Some(pass),
+                        use_default_login,
+                        goldhen,
                         ..Default::default()
                     });
                     let idx = this.state.settings.console_profiles.len() - 1;
                     this.state.select_profile(idx);
+                }
+                this.state.active_dialog = None;
+                cx.notify();
+            }))
+            .into_any_element();
+
+            modal_frame(
+                if edit_idx.is_some() {
+                    "Edit Console Profile"
+                } else {
+                    "New Console Profile"
+                },
+                Some("PS3 FTP · PS4 FTP/RPI · Xbox 360 XBDM".into()),
+                600.0,
+                body.into_any_element(),
+                vec![save_btn, close_btn],
+                cx,
+            )
+        }
+
+        ActiveDialog::EditLogin { use_default, .. } => {
+            let body = v_flex()
+                .gap_3()
+                .child(labeled_input("USERNAME", &shell.forms.f[0]))
+                .child(labeled_input("PASSWORD", &shell.forms.f[1]))
+                .child(
+                    pill_button(
+                        "el-def",
+                        format!("Use Default Anonymous Login: {}", if use_default { "ON" } else { "OFF" }),
+                        use_default,
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        if let Some(ActiveDialog::EditLogin { use_default, .. }) =
+                            this.state.active_dialog.as_mut()
+                        {
+                            *use_default = !*use_default;
+                            cx.notify();
+                        }
+                    })),
+                );
+            let save_btn = vermilion_button("el-save", "Save Login")
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let u = this.forms.get(0, cx);
+                    let p = this.forms.get(1, cx);
+                    if let Some(idx) = this.state.active_profile_idx
+                        && let Some(prof) = this.state.settings.console_profiles.get_mut(idx)
+                    {
+                        prof.username = Some(u);
+                        prof.password = Some(p);
+                        prof.use_default_login = use_default;
+                        this.state.persist_settings();
+                    }
                     this.state.active_dialog = None;
                     cx.notify();
                 }))
                 .into_any_element();
 
             modal_frame(
-                "New Console Profile",
-                Some("PS3 FTP · PS4 FTP · Xbox 360 XBDM".into()),
-                580.0,
+                "Edit Console Login",
+                None,
+                480.0,
                 body.into_any_element(),
                 vec![save_btn, close_btn],
                 cx,
@@ -444,6 +714,7 @@ pub fn render_workflow_dialog(
         ActiveDialog::Update {
             checking,
             release,
+            staged_script,
             status,
         } => {
             let body = v_flex()
@@ -476,7 +747,25 @@ pub fn render_workflow_dialog(
                 });
 
             let mut footer = Vec::new();
-            if let Some(rel) = release {
+            if let Some(script) = staged_script {
+                footer.push(
+                    vermilion_button("upd-relaunch", "Apply & Relaunch Now")
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            match launch_detached_update_script(&script) {
+                                Ok(()) => cx.quit(),
+                                Err(e) => {
+                                    if let Some(ActiveDialog::Update { status, .. }) =
+                                        this.state.active_dialog.as_mut()
+                                    {
+                                        *status = format!("Failed to launch updater: {e:#}");
+                                    }
+                                    cx.notify();
+                                }
+                            }
+                        }))
+                        .into_any_element(),
+                );
+            } else if let Some(rel) = release {
                 let html_url = rel.html_url.clone();
                 footer.push(
                     pill_button("upd-open-gh", "View on GitHub ↗", false)
@@ -542,38 +831,58 @@ pub fn render_workflow_dialog(
             )
         }
 
-        ActiveDialog::NewCustomMod {
-            name,
-            category,
-            version,
-            description,
-            file_path,
-        } => {
-            let body = div()
-                .p_3()
-                .rounded_md()
-                .bg(theme::recessed())
-                .font_family(FONT_MONO)
-                .text_size(px(type_scale::MONO))
-                .child(format!(
-                    "Name: {}\nCategory: {category}\nVersion: {version}\nFile: {}",
-                    if name.is_empty() { "Custom Mod" } else { &name },
-                    if file_path.is_empty() { "(optional)" } else { &file_path }
-                ));
+        ActiveDialog::NewCustomMod { .. } => {
+            let body = v_flex()
+                .gap_2p5()
+                .child(labeled_input("MOD NAME", &shell.forms.f[0]))
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .child(div().flex_1().child(labeled_input("CATEGORY", &shell.forms.f[1])))
+                        .child(div().w(px(120.0)).child(labeled_input("VERSION", &shell.forms.f[2]))),
+                )
+                .child(labeled_input("DESCRIPTION", &shell.forms.f[3]))
+                .child(labeled_input("LOCAL FILE PATH (OPTIONAL)", &shell.forms.f[4]));
             let save = vermilion_button("ncm-save", "Add Custom Mod")
-                .on_click(cx.listener(move |this, _, _, cx| {
+                .on_click(cx.listener(|this, _, _, cx| {
+                    let name = this.forms.get(0, cx);
+                    let category = this.forms.get(1, cx);
+                    let version = this.forms.get(2, cx);
+                    let description = this.forms.get(3, cx);
+                    let file_path = this.forms.get(4, cx);
                     let next_id = this.state.settings.custom_mods.len() as i64 + 1;
+                    let mut files = Vec::new();
+                    if !file_path.trim().is_empty() {
+                        let fname = std::path::Path::new(&file_path)
+                            .file_name()
+                            .and_then(|n| n.to_str())
+                            .unwrap_or("mod.bin")
+                            .to_string();
+                        files.push(ListItem {
+                            name: Some(fname),
+                            value: Some(file_path),
+                        });
+                    }
                     this.state.settings.custom_mods.push(CustomItemData {
                         id: next_id,
                         platform: this.state.active_platform,
-                        name: Some(if name.is_empty() {
+                        name: Some(if name.trim().is_empty() {
                             format!("Custom Mod #{next_id}")
                         } else {
-                            name.clone()
+                            name
                         }),
-                        category: Some(category.clone()),
-                        version: Some(version.clone()),
-                        description: Some(description.clone()),
+                        category: Some(if category.trim().is_empty() {
+                            "Custom".into()
+                        } else {
+                            category
+                        }),
+                        version: Some(if version.trim().is_empty() {
+                            "1.0".into()
+                        } else {
+                            version
+                        }),
+                        description: Some(description),
+                        files,
                         ..Default::default()
                     });
                     this.state.persist_settings();
@@ -584,31 +893,12 @@ pub fn render_workflow_dialog(
             modal_frame(
                 "Add Custom Mod",
                 None,
-                500.0,
+                560.0,
                 body.into_any_element(),
                 vec![save, close_btn],
                 cx,
             )
         }
-
-        ActiveDialog::EditLogin {
-            username,
-            use_default,
-            ..
-        } => modal_frame(
-            "Edit Console Login",
-            None,
-            460.0,
-            div()
-                .text_size(px(type_scale::BODY))
-                .text_color(theme::text_primary())
-                .child(format!(
-                    "Username: {username} · Use Default Anonymous Login: {use_default}"
-                ))
-                .into_any_element(),
-            vec![close_btn],
-            cx,
-        ),
 
         ActiveDialog::DataView { title, entries } => modal_frame(
             title,
@@ -704,12 +994,12 @@ pub fn render_workflow_dialog(
 
         ActiveDialog::PackagesFaq => modal_frame(
             "PKG Store FAQ",
-            Some("PS3 Package Installation Guide".into()),
+            Some("PS3 & PS4 Package Installation Guide".into()),
             540.0,
             div()
                 .text_size(px(type_scale::BODY))
                 .text_color(theme::text_muted())
-                .child("Packages install to /dev_hdd0/packages/ on PS3 and can be installed from XMB → Package Manager → Standard. RAP licenses (when listed) go to /dev_hdd0/exdata/.")
+                .child("PS3 packages install to /dev_hdd0/packages/ (RAP licenses to /dev_hdd0/exdata/). PS4 packages install directly over LAN via Remote Package Installer / GoldHEN (:12800) or copy to USB.")
                 .into_any_element(),
             vec![close_btn],
             cx,

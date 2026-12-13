@@ -54,6 +54,21 @@ pub struct StfsMetadata {
     pub title_name: String,
     pub stored_header_sha1: [u8; 20],
     pub computed_header_sha1: [u8; 20],
+    pub file_table_block_count: u16,
+    pub file_table_block_number: u32,
+    pub total_allocated_blocks: u32,
+}
+
+/// One file or directory entry inside an STFS container's embedded file table.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StfsFileEntry {
+    pub name: String,
+    pub is_dir: bool,
+    pub consecutive: bool,
+    pub start_block: u32,
+    pub blocks: u32,
+    pub size: u32,
+    pub path_indicator: i16,
 }
 
 impl StfsMetadata {
@@ -157,6 +172,15 @@ pub fn parse_stfs_metadata(bytes: &[u8]) -> Result<StfsMetadata> {
     let display_name = decode_utf16_be(&bytes[0x411..0x491]);
     let title_name = decode_utf16_be(&bytes[0x1691..0x1711]);
 
+    // STFS Volume Descriptor (`0x379..0x39D`):
+    // 0x37C..0x37E file_table_block_count (LE u16)
+    // 0x37E..0x381 file_table_block_number (LE 24-bit)
+    // 0x381..0x395 top_hash_table_hash (20-byte SHA-1)
+    // 0x395..0x399 total_allocated_blocks (BE u32)
+    let file_table_block_count = u16::from_le_bytes(bytes[0x37C..0x37E].try_into()?);
+    let file_table_block_number = u32::from_le_bytes([bytes[0x37E], bytes[0x37F], bytes[0x380], 0]);
+    let total_allocated_blocks = u32::from_be_bytes(bytes[0x395..0x399].try_into()?);
+
     Ok(StfsMetadata {
         magic,
         header_size,
@@ -172,7 +196,111 @@ pub fn parse_stfs_metadata(bytes: &[u8]) -> Result<StfsMetadata> {
         title_name,
         stored_header_sha1,
         computed_header_sha1,
+        file_table_block_count,
+        file_table_block_number,
+        total_allocated_blocks,
     })
+}
+
+/// Computes the byte offset in an STFS package for logical data block `block_num`
+/// (standard 0x1000-byte blocks after `header_size` + L0 hash table block(s)).
+pub fn stfs_data_block_offset(header_size: u32, block_num: u32) -> usize {
+    let base = (((header_size as usize) + 0xFFF) & !0xFFF).max(0xA000);
+    // One L0 hash table block (0x1000) precedes each group of 0xAA (170) data blocks.
+    let l0_tables = (block_num as usize / 0xAA) + 1;
+    base + (block_num as usize + l0_tables) * 0x1000
+}
+
+/// Lists embedded files & directories from the STFS file table (64-byte entries).
+pub fn list_stfs_files(bytes: &[u8]) -> Result<Vec<StfsFileEntry>> {
+    let meta = parse_stfs_metadata(bytes)?;
+    let mut entries = Vec::new();
+    let table_blocks = meta.file_table_block_count.min(64) as u32;
+    for b in 0..table_blocks {
+        let block_num = meta.file_table_block_number.saturating_add(b);
+        let offset = stfs_data_block_offset(meta.header_size, block_num);
+        if offset + 0x1000 > bytes.len() {
+            break;
+        }
+        let block = &bytes[offset..offset + 0x1000];
+        for slot in block.as_chunks::<64>().0 {
+            let flags = slot[0x28];
+            let name_len = (flags & 0x3F) as usize;
+            if name_len == 0 || name_len > 0x28 {
+                continue;
+            }
+            let name = String::from_utf8_lossy(&slot[..name_len])
+                .trim_end_matches('\0')
+                .to_string();
+            if name.is_empty() {
+                continue;
+            }
+            let is_dir = (flags & 0x80) != 0;
+            let consecutive = (flags & 0x40) != 0;
+            let blocks = u32::from_le_bytes([slot[0x29], slot[0x2A], slot[0x2B], 0]);
+            let start_block = u32::from_le_bytes([slot[0x2F], slot[0x30], slot[0x31], 0]);
+            let path_indicator = i16::from_be_bytes([slot[0x32], slot[0x33]]);
+            let size = u32::from_be_bytes([slot[0x34], slot[0x35], slot[0x36], slot[0x37]]);
+            entries.push(StfsFileEntry {
+                name,
+                is_dir,
+                consecutive,
+                start_block,
+                blocks,
+                size,
+                path_indicator,
+            });
+        }
+    }
+    Ok(entries)
+}
+
+/// Extracts raw bytes for a consecutive STFS file entry.
+pub fn extract_stfs_file(bytes: &[u8], entry: &StfsFileEntry) -> Result<Vec<u8>> {
+    if entry.is_dir {
+        bail!("cannot extract directory entry {}", entry.name);
+    }
+    let mut out = Vec::with_capacity(entry.size as usize);
+    let mut remaining = entry.size as usize;
+    let mut block = entry.start_block;
+    while remaining > 0 {
+        let offset = stfs_data_block_offset(parse_stfs_metadata(bytes)?.header_size, block);
+        if offset + 0x1000 > bytes.len() {
+            bail!(
+                "STFS block {block} out of bounds while extracting {}",
+                entry.name
+            );
+        }
+        let take = remaining.min(0x1000);
+        out.extend_from_slice(&bytes[offset..offset + take]);
+        remaining -= take;
+        block = block.saturating_add(1);
+    }
+    Ok(out)
+}
+
+/// Recalculates the L0 SHA-1 block hash table (first 170 blocks) and updates
+/// the volume descriptor top-table hash (`0x382..0x396`) before resigning.
+pub fn rehash_stfs_l0_table(bytes: &mut [u8]) -> Result<()> {
+    let meta = parse_stfs_metadata(bytes)?;
+    let l0_offset = (((meta.header_size as usize) + 0xFFF) & !0xFFF).max(0xA000);
+    if l0_offset + 0x1000 > bytes.len() {
+        return Ok(());
+    }
+    let blocks_to_hash = meta.total_allocated_blocks.min(0xAA);
+    for b in 0..blocks_to_hash {
+        let data_off = stfs_data_block_offset(meta.header_size, b);
+        if data_off + 0x1000 > bytes.len() {
+            break;
+        }
+        let hash = sha1(&bytes[data_off..data_off + 0x1000]);
+        let entry_off = l0_offset + (b as usize) * 24;
+        bytes[entry_off..entry_off + 20].copy_from_slice(&hash);
+        bytes[entry_off + 20] = 0x80; // Allocated
+    }
+    let top_hash = sha1(&bytes[l0_offset..l0_offset + 0x1000]);
+    bytes[0x381..0x395].copy_from_slice(&top_hash);
+    Ok(())
 }
 
 /// Patches Profile ID / Console ID / Device ID in a `CON ` STFS buffer and
@@ -198,7 +326,8 @@ pub fn resign_stfs_in_place(bytes: &mut [u8], ids: &StfsResignIds) -> Result<Stf
         bytes[0x3FD..0x411].copy_from_slice(&did);
     }
 
-    // Recalculate header SHA-1 digest at 0x32C..0x340.
+    // Recalculate L0 block hash table when present, then header SHA-1 digest at 0x32C..0x340.
+    let _ = rehash_stfs_l0_table(bytes);
     let hash_end = (((meta.header_size as usize) + 0xFFF) & !0xFFF).min(bytes.len());
     let header_hash = sha1(&bytes[0x344..hash_end]);
     bytes[0x32C..0x340].copy_from_slice(&header_hash);

@@ -1,4 +1,4 @@
-//! Main GPUI application shell (`ModDeckShell` — PLAN.md §10.1–§10.2 / Phase 3).
+//! Main GPUI application shell (`ModDeckShell` — PLAN.md §10.1–§10.2 / Phases 3–8 + Milestones 2–4).
 //!
 //! Geometry matches the redesigned ModDeck WinForms layout 1:1:
 //! - 3px Signal Vermilion top rail
@@ -6,20 +6,35 @@
 //! - 38px `#111215` command deck (`Home` actions or `Tools` PS3/Xbox launcher strip)
 //! - 216px `#141518` sidebar (`GENERAL` + `LIBRARY`, 34px rows, 3px vermilion active rail)
 //! - 1px `#26292e` vertical splitter + `PageHost`
-//! - 30px `#141518` status bar with semantic connection indicator dot
+//! - 30px `#141518` status bar with semantic connection indicator dot + active game indicator
 //! - Full-window modal overlay host (`dialogs::render_active_dialog`)
+//! - Global keyboard shortcuts (`Escape` closes modal, `F5` refreshes active page, `Ctrl+F` focuses search)
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
+use std::sync::mpsc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::input::{InputEvent, InputState};
-use gpui_kit::{Context, Entity, FontWeight, Render, Window, div, prelude::*, px, svg};
+use gpui_kit::{
+    Context, Entity, Focusable, FontWeight, KeyDownEvent, Render, Window, div, prelude::*, px, svg,
+};
+use moddeck_consoles::discovery::{ScanTarget, detect_lan_prefix, scan_lan_subnet};
 use moddeck_consoles::ps3::WebManClient;
-use moddeck_consoles::transfers::{TransferJob, execute_transfer};
-use moddeck_core::console_service::TransferStage;
+use moddeck_consoles::ps4::Ps4RemotePkgClient;
+use moddeck_consoles::transfers::{
+    PlannedFileTransfer, TransferJob, TransferPlaceholders, detect_ps3_game_regions,
+    detect_ps3_user_ids, execute_transfer_streaming, resolve_install_path,
+};
+use moddeck_consoles::xbox360::XNotifyType;
+use moddeck_core::console_service::{
+    BuzzerMode, ConsolePowerAction, LedColor, LedMode, TransferEvent, TransferStage,
+};
+use moddeck_core::enums::Platform;
+use moddeck_core::models::DownloadFiles;
 use moddeck_core::runtime_rules::updater::ModDeckReleaseInfo;
-use moddeck_core::settings::DownloadedItem;
+use moddeck_core::settings::{DownloadedItem, InstalledModInfo};
 use moddeck_core::urls;
 use moddeck_core::window_policy::{page_keys, visible_library_pages};
 
@@ -28,10 +43,11 @@ use crate::desktop::{
     check_for_moddeck_update, download_verify_and_stage_update, open_external_url,
 };
 use crate::dialogs;
+use crate::forms::FormInputs;
 use crate::pages::{dashboard, library, lists, pill_button, settings_about, vermilion_button};
 use crate::state::{
     ActiveDialog, AppState, CommandTab, ConnectionStatus, LiveConsoleSession, PageFetchResult,
-    fetch_dashboard_bundle, fetch_page_catalogue, page_display_title,
+    fetch_dashboard_bundle, fetch_page_catalogue, localized_page_title, page_display_title, tr,
 };
 use crate::theme::{self, FONT_MONO, FONT_SANS, layout, type_scale};
 
@@ -47,6 +63,7 @@ const GENERAL_NAV: [&str; 5] = [
 pub struct ModDeckShell {
     pub state: AppState,
     pub search_input: Entity<InputState>,
+    pub forms: FormInputs,
 }
 
 impl ModDeckShell {
@@ -67,13 +84,23 @@ impl ModDeckShell {
                 state.active_dialog = Some(dlg);
             }
         } else if !state.smoke_mode && state.settings.first_time_use {
-            state.active_dialog = Some(ActiveDialog::SetupWizard { step: 0 });
+            state.active_dialog = Some(ActiveDialog::SetupWizard {
+                step: 0,
+                scanning: false,
+                discovered: vec![],
+                scan_status: "Scan your LAN or add a profile manually.".into(),
+            });
         }
 
         let search_input = cx.new(|cx| {
             InputState::new(window, cx)
                 .placeholder("Filter by name, category, author, or region...")
         });
+        let forms = FormInputs::new(window, cx);
+        forms.set_fm_path(&state.remote_cwd, window, cx);
+        if let Some(ref dlg) = state.active_dialog {
+            forms.seed_for_dialog(dlg, window, cx);
+        }
 
         cx.subscribe_in(
             &search_input,
@@ -91,14 +118,23 @@ impl ModDeckShell {
         let shell = Self {
             state,
             search_input,
+            forms,
         };
 
         if !shell.state.smoke_mode {
             shell.trigger_dashboard_fetch(cx);
             shell.trigger_background_update_check(cx);
+            shell.start_current_game_poller(cx);
         }
 
         shell
+    }
+
+    /// Opens a modal dialog and seeds [`FormInputs`] with its initial values.
+    pub fn open_dialog(&mut self, dlg: ActiveDialog, window: &mut Window, cx: &mut Context<Self>) {
+        self.forms.seed_for_dialog(&dlg, window, cx);
+        self.state.active_dialog = Some(dlg);
+        cx.notify();
     }
 
     pub fn navigate_to_page(&mut self, key: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -108,6 +144,16 @@ impl ModDeckShell {
         self.search_input.update(cx, |inp, cx| {
             inp.set_value("", window, cx);
         });
+        if key == page_keys::FILE_MANAGER {
+            self.forms.set_fm_path(&self.state.remote_cwd, window, cx);
+        } else if key == page_keys::SETTINGS && self.state.settings_tab == 2 {
+            self.forms.seed_for_settings(
+                &self.state.settings,
+                &self.state.screenshot_upload_endpoint,
+                window,
+                cx,
+            );
+        }
         self.state.sync_discord_presence();
         if !self.state.smoke_mode {
             if key == page_keys::DASHBOARD {
@@ -128,6 +174,133 @@ impl ModDeckShell {
             }
         }
         cx.notify();
+    }
+
+    pub fn trigger_lan_scan(&mut self, cx: &mut Context<Self>) {
+        let prefix = detect_lan_prefix();
+        let status = format!("Scanning {prefix}.1–254 for PS3, PS4 & Xbox 360...");
+        match self.state.active_dialog.as_mut() {
+            Some(ActiveDialog::Connections {
+                scanning,
+                scan_status,
+                ..
+            })
+            | Some(ActiveDialog::SetupWizard {
+                scanning,
+                scan_status,
+                ..
+            }) => {
+                *scanning = true;
+                *scan_status = status.clone();
+            }
+            _ => {}
+        }
+        self.state.status_banner = status;
+        cx.notify();
+
+        cx.spawn(async move |this, cx| {
+            let prefix_bg = prefix.clone();
+            let found = cx
+                .background_spawn(async move { scan_lan_subnet(&prefix_bg, ScanTarget::All) })
+                .await;
+            let _ = this.update(cx, |shell, cx| {
+                let summary = if found.is_empty() {
+                    format!("No consoles found on {prefix}.0/24.")
+                } else {
+                    format!("Found {} console(s) on {prefix}.0/24.", found.len())
+                };
+                match shell.state.active_dialog.as_mut() {
+                    Some(ActiveDialog::Connections {
+                        scanning,
+                        discovered,
+                        scan_status,
+                    })
+                    | Some(ActiveDialog::SetupWizard {
+                        scanning,
+                        discovered,
+                        scan_status,
+                        ..
+                    }) => {
+                        *scanning = false;
+                        *discovered = found;
+                        *scan_status = summary.clone();
+                    }
+                    _ => {}
+                }
+                shell.state.status_banner = summary;
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Background 15s poller querying the active console for its running game/title
+    /// when connected, keeping the status bar and Discord Rich Presence fresh.
+    fn start_current_game_poller(&self, cx: &mut Context<Self>) {
+        let session_arc = self.state.session.clone();
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_secs(15))
+                    .await;
+                let sess = session_arc.clone();
+                let probed: Option<Option<String>> = cx
+                    .background_spawn(async move {
+                        let Ok(mut guard) = sess.try_lock() else {
+                            return None;
+                        };
+                        match guard.as_mut() {
+                            Some(LiveConsoleSession::Ps3 { webman, .. }) => {
+                                let info = webman.fetch_console_info().ok()?;
+                                let temps = match (info.temps.cpu_c, info.temps.gpu_c) {
+                                    (Some(c), Some(r)) => format!(" · {c}°C/{r}°C"),
+                                    _ => String::new(),
+                                };
+                                let label = if let Some(game) = info.current_game.as_deref()
+                                    && !game.trim().is_empty()
+                                {
+                                    Some(format!("{game}{temps}"))
+                                } else if !info.firmware.trim().is_empty() {
+                                    Some(format!("PS3 {}{temps}", info.firmware))
+                                } else {
+                                    None
+                                };
+                                Some(label)
+                            }
+                            Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                let (code, msg) = xbdm
+                                    .send_command(
+                                        "consolefeatures ver=2 type=16 params=\"A\\0\\A\\0\\\"",
+                                    )
+                                    .ok()?;
+                                let tid = msg.trim().to_ascii_uppercase();
+                                if code != 200 || tid.is_empty() || tid == "0" || tid == "00000000"
+                                {
+                                    Some(None)
+                                } else {
+                                    Some(Some(format!("Xbox 360 Title {tid}")))
+                                }
+                            }
+                            _ => Some(None),
+                        }
+                    })
+                    .await;
+
+                if let Some(new_label) = probed {
+                    let keep_going = this.update(cx, |shell, cx| {
+                        if shell.state.current_game_label != new_label {
+                            shell.state.current_game_label = new_label;
+                            shell.state.sync_discord_presence();
+                            cx.notify();
+                        }
+                    });
+                    if keep_going.is_err() {
+                        break;
+                    }
+                }
+            }
+        })
+        .detach();
     }
 
     pub fn trigger_dashboard_fetch(&self, cx: &mut Context<Self>) {
@@ -239,6 +412,7 @@ impl ModDeckShell {
         self.state.active_dialog = Some(ActiveDialog::Update {
             checking: true,
             release: self.state.available_update.clone(),
+            staged_script: None,
             status: "Checking GitHub Releases for updates...".into(),
         });
         cx.notify();
@@ -255,6 +429,7 @@ impl ModDeckShell {
                         shell.state.active_dialog = Some(ActiveDialog::Update {
                             checking: false,
                             release: Some(rel.clone()),
+                            staged_script: None,
                             status: format!("Update available: {}", rel.tag_name),
                         });
                     }
@@ -262,6 +437,7 @@ impl ModDeckShell {
                         shell.state.active_dialog = Some(ActiveDialog::Update {
                             checking: false,
                             release: None,
+                            staged_script: None,
                             status: format!(
                                 "You are up to date (ModDeck v{}).",
                                 env!("CARGO_PKG_VERSION")
@@ -272,6 +448,7 @@ impl ModDeckShell {
                         shell.state.active_dialog = Some(ActiveDialog::Update {
                             checking: false,
                             release: None,
+                            staged_script: None,
                             status: format!("Update check failed: {err:#}"),
                         });
                     }
@@ -286,6 +463,7 @@ impl ModDeckShell {
         self.state.active_dialog = Some(ActiveDialog::Update {
             checking: true,
             release: Some(rel.clone()),
+            staged_script: None,
             status: format!(
                 "Downloading & verifying {}...",
                 rel.asset_name.as_deref().unwrap_or(&rel.tag_name)
@@ -311,15 +489,17 @@ impl ModDeckShell {
                             checking: false,
                             release: shell.state.available_update.clone(),
                             status: format!(
-                                "Update verified & staged cleanly. Apply script: {}",
+                                "Update verified & staged cleanly ({}). Click Apply & Relaunch Now.",
                                 script.display()
                             ),
+                            staged_script: Some(script),
                         });
                     }
                     Err(err) => {
                         shell.state.active_dialog = Some(ActiveDialog::Update {
                             checking: false,
                             release: shell.state.available_update.clone(),
+                            staged_script: None,
                             status: format!("Update staging failed: {err:#}"),
                         });
                     }
@@ -365,7 +545,7 @@ impl ModDeckShell {
                         platform,
                         file_path: Some(dest.display().to_string()),
                         url: Some(url),
-                        download_file: moddeck_core::models::DownloadFiles {
+                        download_file: DownloadFiles {
                             name: name.clone(),
                             ..Default::default()
                         },
@@ -395,18 +575,32 @@ impl ModDeckShell {
         .detach();
     }
 
+    /// Streams live console transfer progress over an `mpsc::channel`, resolving
+    /// `{REGION}`/`{USERID}`/`{USBDEV}` placeholders, supporting PS4 Remote Package
+    /// Installer (`:12800`) directly, and recording installed mods on completion.
     pub fn start_console_transfer(
         &mut self,
         title: String,
         filename: String,
-        url: String,
+        url_or_path: String,
+        install_paths: Vec<String>,
         cx: &mut Context<Self>,
     ) {
-        if !self.state.connection.is_connected() {
+        let active_profile = self.state.active_profile().cloned();
+        let is_ps4_rpi = active_profile.as_ref().is_some_and(|p| {
+            p.platform == Platform::Ps4
+                && (p.goldhen
+                    || filename.to_ascii_lowercase().ends_with(".pkg")
+                    || url_or_path.to_ascii_lowercase().ends_with(".pkg"))
+        });
+
+        if !self.state.connection.is_connected() && !is_ps4_rpi {
             if let Some(ActiveDialog::Detail { status_note, .. }) =
                 self.state.active_dialog.as_mut()
             {
                 *status_note = Some("Connect to a console first (click Connect Console).".into());
+            } else {
+                self.state.status_banner = "Connect to a console first.".into();
             }
             cx.notify();
             return;
@@ -419,94 +613,352 @@ impl ModDeckShell {
         let backup_root = PathBuf::from(&self.state.settings.path_app_data).join("Backup Files");
         let backup_existing = self.state.settings.always_backup_game_files;
         let remote_base = self.state.remote_cwd.clone();
+        let active_platform = self.state.active_platform;
+        let saved_region = self
+            .state
+            .settings
+            .game_regions_ps3
+            .first()
+            .and_then(|r| r.region.clone());
 
         self.state.active_dialog = Some(ActiveDialog::Transfer {
             title: title.clone(),
             stage: TransferStage::Downloading,
             message: format!("Starting transfer for {title}..."),
             files_done: 0,
-            files_total: 1,
+            files_total: install_paths.len().max(1),
             bytes_done: 0,
             bytes_total: None,
-            log_lines: vec![format!("Source: {url}"), format!("Target: {remote_base}")],
+            log_lines: vec![
+                format!("Source: {url_or_path}"),
+                format!(
+                    "Target: {}",
+                    if is_ps4_rpi {
+                        "PS4 Remote Package Installer (:12800)".to_string()
+                    } else {
+                        remote_base.clone()
+                    }
+                ),
+            ],
         });
         cx.notify();
 
-        let safe_name = moddeck_core::safe_path::clean_segment(Some(&filename));
-        let local_archive = temp_dir.join(if safe_name.is_empty() {
-            "transfer.zip".to_string()
-        } else {
-            safe_name
-        });
+        let (ev_tx, ev_rx) = mpsc::channel::<TransferEvent>();
+        let (done_tx, done_rx) =
+            mpsc::channel::<anyhow::Result<moddeck_consoles::transfers::TransferOutcome>>();
 
-        let job = TransferJob {
-            title: title.clone(),
-            download_url: Some(url),
-            local_archive_path: Some(local_archive),
-            extract_dir: Some(temp_dir.join("extracted")),
-            remote_base_dir: Some(remote_base),
-            explicit_files: Vec::new(),
-            backup_existing,
-            backup_root: Some(backup_root),
-        };
+        let title_bg = title.clone();
+        let filename_bg = filename.clone();
+        let url_bg = url_or_path.clone();
+        let ps4_host = active_profile
+            .as_ref()
+            .and_then(|p| p.address.clone())
+            .unwrap_or_default();
 
-        cx.spawn(async move |this, cx| {
-            let outcome = cx
-                .background_spawn(async move {
-                    let mut guard = session_arc.lock().unwrap();
-                    let Some(session) = guard.as_mut() else {
-                        anyhow::bail!("Console disconnected");
-                    };
-                    let mut log_sink = Vec::new();
-                    let res = match session {
-                        LiveConsoleSession::Ps3 { ftp, .. } | LiveConsoleSession::Ps4 { ftp } => {
-                            execute_transfer(&job, ftp, &cancel, &mut |ev| {
-                                log_sink.push(ev.message);
-                            })
-                        }
-                        LiveConsoleSession::Xbox360 { xbdm } => {
-                            execute_transfer(&job, xbdm, &cancel, &mut |ev| {
-                                log_sink.push(ev.message);
-                            })
-                        }
-                    };
-                    res.map(|o| (o, log_sink))
-                })
-                .await;
-
-            let _ = this.update(cx, |shell, cx| {
-                match outcome {
-                    Ok((out, logs)) => {
-                        shell.state.active_dialog = Some(ActiveDialog::Transfer {
-                            title,
-                            stage: TransferStage::Completed,
+        std::thread::spawn(move || {
+            let outcome = if is_ps4_rpi && !ps4_host.trim().is_empty() {
+                (|| -> anyhow::Result<moddeck_consoles::transfers::TransferOutcome> {
+                    let _ = ev_tx.send(TransferEvent {
+                        stage: TransferStage::Installing,
+                        message: format!(
+                            "Connecting to PS4 Remote Package Installer on {ps4_host}:12800..."
+                        ),
+                        current_file: None,
+                        files_done: 0,
+                        files_total: 1,
+                        bytes_done: 0,
+                        bytes_total: None,
+                    });
+                    let rpi = Ps4RemotePkgClient::new(&ps4_host, 12800)?;
+                    let local_p = Path::new(&url_bg);
+                    let (resp, _local_server) = if local_p.is_file() {
+                        let _ = ev_tx.send(TransferEvent {
+                            stage: TransferStage::Installing,
                             message: format!(
-                                "Installed {} file(s) ({} bytes uploaded).",
-                                out.files_installed.len(),
-                                out.total_bytes_uploaded
+                                "Streaming local PKG {} via ephemeral HTTP range server...",
+                                local_p.display()
                             ),
-                            files_done: out.files_installed.len(),
-                            files_total: out.files_installed.len(),
-                            bytes_done: out.total_bytes_uploaded,
-                            bytes_total: Some(out.total_bytes_uploaded),
-                            log_lines: logs,
-                        });
-                    }
-                    Err(err) => {
-                        shell.state.active_dialog = Some(ActiveDialog::Transfer {
-                            title,
-                            stage: TransferStage::Failed,
-                            message: format!("Transfer failed: {err:#}"),
+                            current_file: Some(filename_bg.clone()),
                             files_done: 0,
                             files_total: 1,
                             bytes_done: 0,
-                            bytes_total: None,
-                            log_lines: vec![format!("{err:#}")],
+                            bytes_total: std::fs::metadata(local_p).ok().map(|m| m.len()),
                         });
+                        let (r, s) = rpi.install_local_pkg(local_p, None)?;
+                        (r, Some(s))
+                    } else {
+                        (rpi.install_from_urls(std::slice::from_ref(&url_bg))?, None)
+                    };
+
+                    let mut total_bytes = 0u64;
+                    let task_id = resp.task_id;
+                    if task_id >= 0 {
+                        for _ in 0..480 {
+                            if cancel.load(Ordering::Relaxed) {
+                                anyhow::bail!("Transfer cancelled by user");
+                            }
+                            if let Ok(prog) = rpi.get_task_progress(task_id) {
+                                total_bytes = prog.transferred_total;
+                                let _ = ev_tx.send(TransferEvent {
+                                    stage: TransferStage::Installing,
+                                    message: format!(
+                                        "PS4 RPI task #{task_id}: {} / {} bytes",
+                                        prog.transferred_total, prog.length_total
+                                    ),
+                                    current_file: Some(filename_bg.clone()),
+                                    files_done: 0,
+                                    files_total: 1,
+                                    bytes_done: prog.transferred_total,
+                                    bytes_total: (prog.length_total > 0)
+                                        .then_some(prog.length_total),
+                                });
+                                if prog.error != 0 {
+                                    anyhow::bail!("PS4 RPI returned error code {}", prog.error);
+                                }
+                                if prog.length_total > 0
+                                    && prog.transferred_total >= prog.length_total
+                                {
+                                    break;
+                                }
+                            }
+                            std::thread::sleep(Duration::from_millis(250));
+                        }
+                    }
+
+                    Ok(moddeck_consoles::transfers::TransferOutcome {
+                        files_installed: vec![format!(
+                            "ps4-rpi:{}",
+                            resp.title.unwrap_or(filename_bg)
+                        )],
+                        files_backed_up: vec![],
+                        total_bytes_uploaded: total_bytes,
+                    })
+                })()
+            } else {
+                let mut guard = session_arc.lock().unwrap();
+                match guard.as_mut() {
+                    None => Err(anyhow::anyhow!("Console disconnected")),
+                    Some(session) => {
+                        // Resolve {REGION} / {USERID} / {USBDEV} placeholders on live console.
+                        let mut placeholders = TransferPlaceholders {
+                            region: saved_region,
+                            user_id: None,
+                            usb_dev: Some("/dev_usb000".into()),
+                        };
+                        let needs_region = install_paths.iter().any(|p| p.contains("{REGION}"));
+                        let needs_user = install_paths.iter().any(|p| p.contains("{USERID}"));
+                        if needs_region || needs_user {
+                            let svc: &mut dyn moddeck_core::console_service::ConsoleFileService =
+                                match session {
+                                    LiveConsoleSession::Ps3 { ftp, .. }
+                                    | LiveConsoleSession::Ps4 { ftp } => ftp,
+                                    LiveConsoleSession::Xbox360 { xbdm } => xbdm,
+                                };
+                            if needs_region && placeholders.region.is_none() {
+                                placeholders.region =
+                                    detect_ps3_game_regions(svc).into_iter().next();
+                            }
+                            if needs_user {
+                                placeholders.user_id = detect_ps3_user_ids(svc).into_iter().next();
+                            }
+                        }
+
+                        let resolved_base = install_paths
+                            .first()
+                            .and_then(|tpl| resolve_install_path(tpl, &placeholders).ok())
+                            .map(|p| {
+                                if p.ends_with('/') || p.ends_with('\\') {
+                                    p
+                                } else if let Some((dir, _)) = p.rsplit_once('/') {
+                                    format!("{dir}/")
+                                } else {
+                                    p
+                                }
+                            })
+                            .unwrap_or_else(|| remote_base.clone());
+
+                        let local_existing = Path::new(&url_bg).is_file();
+                        let lower = filename_bg.to_ascii_lowercase();
+                        let is_archive = lower.ends_with(".zip")
+                            || lower.ends_with(".rar")
+                            || lower.ends_with(".7z");
+
+                        let job = if local_existing && !is_archive {
+                            let remote_target = install_paths
+                                .first()
+                                .and_then(|tpl| resolve_install_path(tpl, &placeholders).ok())
+                                .unwrap_or_else(|| {
+                                    format!(
+                                        "{}/{}",
+                                        resolved_base.trim_end_matches('/'),
+                                        filename_bg
+                                    )
+                                });
+                            TransferJob {
+                                title: title_bg,
+                                download_url: None,
+                                local_archive_path: None,
+                                extract_dir: None,
+                                remote_base_dir: Some(resolved_base),
+                                explicit_files: vec![PlannedFileTransfer {
+                                    local_path: PathBuf::from(&url_bg),
+                                    remote_path: remote_target,
+                                    backup_local_path: None,
+                                }],
+                                backup_existing,
+                                backup_root: Some(backup_root),
+                            }
+                        } else {
+                            let safe_name =
+                                moddeck_core::safe_path::clean_segment(Some(&filename_bg));
+                            let local_archive = if local_existing {
+                                PathBuf::from(&url_bg)
+                            } else {
+                                temp_dir.join(if safe_name.is_empty() {
+                                    "transfer.zip".to_string()
+                                } else {
+                                    safe_name
+                                })
+                            };
+                            TransferJob {
+                                title: title_bg,
+                                download_url: (!local_existing).then_some(url_bg),
+                                local_archive_path: Some(local_archive),
+                                extract_dir: Some(temp_dir.join("extracted")),
+                                remote_base_dir: Some(resolved_base),
+                                explicit_files: Vec::new(),
+                                backup_existing,
+                                backup_root: Some(backup_root),
+                            }
+                        };
+
+                        match session {
+                            LiveConsoleSession::Ps3 { ftp, .. }
+                            | LiveConsoleSession::Ps4 { ftp } => {
+                                execute_transfer_streaming(&job, ftp, &cancel, &ev_tx)
+                            }
+                            LiveConsoleSession::Xbox360 { xbdm } => {
+                                execute_transfer_streaming(&job, xbdm, &cancel, &ev_tx)
+                            }
+                        }
                     }
                 }
-                cx.notify();
-            });
+            };
+            let _ = done_tx.send(outcome);
+        });
+
+        // Live streaming UI event drain loop (~60ms cadence).
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(60))
+                    .await;
+                let mut batch = Vec::new();
+                while let Ok(ev) = ev_rx.try_recv() {
+                    batch.push(ev);
+                }
+                let finished = done_rx.try_recv().ok();
+                let is_done = finished.is_some();
+
+                if !batch.is_empty() || is_done {
+                    let updated = this.update(cx, |shell, cx| {
+                        if let Some(ActiveDialog::Transfer {
+                            stage,
+                            message,
+                            files_done,
+                            files_total,
+                            bytes_done,
+                            bytes_total,
+                            log_lines,
+                            ..
+                        }) = shell.state.active_dialog.as_mut()
+                        {
+                            for ev in batch {
+                                *stage = ev.stage;
+                                *message = ev.message.clone();
+                                *files_done = ev.files_done;
+                                *files_total = ev.files_total.max(1);
+                                *bytes_done = ev.bytes_done;
+                                *bytes_total = ev.bytes_total;
+                                log_lines.push(ev.message);
+                            }
+                        }
+
+                        if let Some(outcome) = finished {
+                            let prev_logs = match &shell.state.active_dialog {
+                                Some(ActiveDialog::Transfer { log_lines, .. }) => log_lines.clone(),
+                                _ => vec![],
+                            };
+                            match outcome {
+                                Ok(out) => {
+                                    let count = out.files_installed.len();
+                                    let bytes = out.total_bytes_uploaded;
+                                    let mut logs = prev_logs;
+                                    logs.push(format!(
+                                        "Completed: {count} file(s), {bytes} bytes uploaded."
+                                    ));
+                                    shell.state.active_dialog = Some(ActiveDialog::Transfer {
+                                        title: title.clone(),
+                                        stage: TransferStage::Completed,
+                                        message: format!(
+                                            "Installed {count} file(s) ({bytes} bytes uploaded)."
+                                        ),
+                                        files_done: count,
+                                        files_total: count.max(1),
+                                        bytes_done: bytes,
+                                        bytes_total: Some(bytes),
+                                        log_lines: logs,
+                                    });
+                                    // Record in active profile's installed_mods list.
+                                    if let Some(idx) = shell.state.active_profile_idx
+                                        && let Some(profile) =
+                                            shell.state.settings.console_profiles.get_mut(idx)
+                                    {
+                                        let ts = SystemTime::now()
+                                            .duration_since(UNIX_EPOCH)
+                                            .map(|d| d.as_secs().to_string())
+                                            .unwrap_or_default();
+                                        profile.installed_mods.push(InstalledModInfo {
+                                            platform: active_platform,
+                                            name: Some(title.clone()),
+                                            total_files: count as i64,
+                                            date_installed: Some(ts),
+                                            download_files: DownloadFiles {
+                                                name: title.clone(),
+                                                install_paths: out.files_installed,
+                                                ..Default::default()
+                                            },
+                                            ..Default::default()
+                                        });
+                                        shell.state.persist_settings();
+                                    }
+                                    shell.state.status_banner =
+                                        format!("Installed {title} ({count} file(s)).");
+                                }
+                                Err(err) => {
+                                    let mut logs = prev_logs;
+                                    logs.push(format!("ERROR: {err:#}"));
+                                    shell.state.active_dialog = Some(ActiveDialog::Transfer {
+                                        title: title.clone(),
+                                        stage: TransferStage::Failed,
+                                        message: format!("Transfer failed: {err:#}"),
+                                        files_done: 0,
+                                        files_total: 1,
+                                        bytes_done: 0,
+                                        bytes_total: None,
+                                        log_lines: logs,
+                                    });
+                                    shell.state.status_banner = format!("Transfer failed: {err:#}");
+                                }
+                            }
+                        }
+                        cx.notify();
+                    });
+                    if updated.is_err() || is_done {
+                        break;
+                    }
+                }
+            }
         })
         .detach();
     }
@@ -537,6 +989,52 @@ impl ModDeckShell {
         }
         self.state.status_banner = msg;
         cx.notify();
+    }
+
+    pub fn run_xbox_power(&mut self, action: ConsolePowerAction, cx: &mut Context<Self>) {
+        let res = {
+            let mut guard = self.state.session.lock().unwrap();
+            match guard.as_mut() {
+                Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                    xbdm.power(action).map_err(|e| format!("{e:#}"))
+                }
+                _ => Err("Connect to an Xbox 360 console first.".into()),
+            }
+        };
+        let msg = match res {
+            Ok(()) => format!("Sent Xbox 360 power command: {action:?}."),
+            Err(e) => e,
+        };
+        if let Some(ActiveDialog::XboxConsoleManager { feedback, .. }) =
+            self.state.active_dialog.as_mut()
+        {
+            *feedback = msg.clone();
+        }
+        self.state.status_banner = msg;
+        cx.notify();
+    }
+
+    fn handle_key_down(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let key = ev.keystroke.key.as_str();
+        if key == "escape" && self.state.active_dialog.is_some() {
+            self.state.active_dialog = None;
+            cx.notify();
+        } else if key == "f5" {
+            let active = self.state.active_page.clone();
+            if active == page_keys::DASHBOARD {
+                self.trigger_dashboard_fetch(cx);
+            } else if active == page_keys::FILE_MANAGER {
+                self.state.refresh_remote_dir();
+                cx.notify();
+            } else {
+                self.trigger_active_page_fetch(cx);
+            }
+        } else if (ev.keystroke.modifiers.control || ev.keystroke.modifiers.platform)
+            && key.eq_ignore_ascii_case("f")
+        {
+            let fh = self.search_input.read(cx).focus_handle(cx);
+            window.focus(&fh, cx);
+        }
     }
 
     fn render_brand_bar(&self, cx: &mut Context<Self>) -> gpui_kit::Div {
@@ -586,19 +1084,30 @@ impl ModDeckShell {
                             .border_color(theme::border())
                             .gap_1()
                             .child(
-                                pill_button("tab-home", "Home", tab == CommandTab::Home).on_click(
-                                    cx.listener(|this, _, _, cx| {
+                                pill_button(
+                                    "tab-home",
+                                    tr("TAB_HOME", "Home"),
+                                    tab == CommandTab::Home,
+                                )
+                                .on_click(cx.listener(
+                                    |this, _, _, cx| {
                                         this.state.active_tab = CommandTab::Home;
                                         cx.notify();
-                                    }),
-                                ),
+                                    },
+                                )),
                             )
                             .child(
-                                pill_button("tab-tools", "Tools", tab == CommandTab::Tools)
-                                    .on_click(cx.listener(|this, _, _, cx| {
+                                pill_button(
+                                    "tab-tools",
+                                    tr("TAB_TOOLS", "Tools"),
+                                    tab == CommandTab::Tools,
+                                )
+                                .on_click(cx.listener(
+                                    |this, _, _, cx| {
                                         this.state.active_tab = CommandTab::Tools;
                                         cx.notify();
-                                    })),
+                                    },
+                                )),
                             ),
                     ),
             )
@@ -630,9 +1139,17 @@ impl ModDeckShell {
                             .whitespace_nowrap()
                             .cursor_pointer()
                             .hover(|s| s.border_color(theme::accent()))
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::Connections);
-                                cx.notify();
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::Connections {
+                                        scanning: false,
+                                        discovered: vec![],
+                                        scan_status: "Select a saved profile or scan your LAN."
+                                            .into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
                             }))
                             .child(profile_pill),
                     )
@@ -656,7 +1173,7 @@ impl ModDeckShell {
             .border_b_1()
             .border_color(theme::border())
             .px_4()
-            .gap_2()
+            .gap_1p5()
             .items_center()
             .overflow_x_hidden();
 
@@ -667,50 +1184,58 @@ impl ModDeckShell {
                         vermilion_button(
                             "cmd-connect",
                             if connected {
-                                "Console Connected"
+                                tr("LABEL_DISCONNECT", "Console Connected")
                             } else {
-                                "Connect Console"
+                                tr("LABEL_CONNECT", "Connect Console")
                             },
                         )
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.state.active_dialog = Some(ActiveDialog::Connections);
-                            cx.notify();
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.open_dialog(
+                                ActiveDialog::Connections {
+                                    scanning: false,
+                                    discovered: vec![],
+                                    scan_status: "Select a saved profile or scan your LAN.".into(),
+                                },
+                                window,
+                                cx,
+                            );
                         })),
                     )
                     .child(
-                        pill_button("cmd-profiles", "Profiles", false).on_click(cx.listener(
-                            |this, _, window, cx| {
+                        pill_button("cmd-profiles", tr("LABEL_PROFILES", "Profiles"), false)
+                            .on_click(cx.listener(|this, _, window, cx| {
                                 this.state.settings_tab = 1;
                                 this.navigate_to_page(page_keys::SETTINGS, window, cx);
-                            },
-                        )),
+                            })),
                     )
                     .child(
                         pill_button("cmd-updates-finder", "Game Updates", false).on_click(
-                            cx.listener(|this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::GameUpdatesFinder {
-                                    title_id: "BLUS30377".into(),
-                                    results: vec![],
-                                    feedback: "Query Sony CDN title update XML for PS3 Title IDs."
-                                        .into(),
-                                });
-                                cx.notify();
+                            cx.listener(|this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::GameUpdatesFinder {
+                                        title_id: "BLUS30377".into(),
+                                        results: vec![],
+                                        feedback:
+                                            "Query Sony CDN title update XML for PS3 Title IDs."
+                                                .into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
                             }),
                         ),
                     )
                     .child(
                         pill_button("cmd-request", "Request Mods", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::RequestMods);
-                                cx.notify();
+                            |this, _, window, cx| {
+                                this.open_dialog(ActiveDialog::RequestMods, window, cx);
                             },
                         )),
                     )
                     .child(
                         pill_button("cmd-report", "Report Issue", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::ReportIssue);
-                                cx.notify();
+                            |this, _, window, cx| {
+                                this.open_dialog(ActiveDialog::ReportIssue, window, cx);
                             },
                         )),
                     )
@@ -724,7 +1249,7 @@ impl ModDeckShell {
                     .child(
                         pill_button(
                             "cmd-about",
-                            "About",
+                            localized_page_title(page_keys::ABOUT),
                             self.state.active_page == page_keys::ABOUT,
                         )
                         .on_click(cx.listener(|this, _, window, cx| {
@@ -733,125 +1258,237 @@ impl ModDeckShell {
                     );
             }
             CommandTab::Tools => {
-                // Single-row compact PS3 + Xbox 360 tools deck (all backed by real transports).
-                bar =
-                    bar.child(pill_button("tool-ps3-mgr", "PS3 Manager", false).on_click(
-                        cx.listener(|this, _, _, cx| {
-                            this.state.active_dialog = Some(ActiveDialog::Ps3ConsoleManager {
-                                info: None,
-                                idps_input: String::new(),
-                                psid_input: String::new(),
-                                notify_input: "ModDeck Connected".into(),
-                                feedback: "Ready — query PS3 via webMAN/PS3MAPI.".into(),
-                            });
-                            cx.notify();
+                // Full single-row PS3 + Xbox 360 tools deck (all backed by real transports & editable forms).
+                bar = bar
+                    .child(
+                        pill_button("tool-ps3-mgr", "PS3 Mgr", false).on_click(cx.listener(
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::Ps3ConsoleManager {
+                                        info: None,
+                                        idps_input: String::new(),
+                                        psid_input: String::new(),
+                                        notify_input: "ModDeck Connected".into(),
+                                        buzzer_mode: BuzzerMode::Single,
+                                        led_color: LedColor::Green,
+                                        led_mode: LedMode::On,
+                                        feedback: "Ready — query PS3 via webMAN/PS3MAPI.".into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
+                            },
+                        )),
+                    )
+                    .child(
+                        pill_button("tool-ps3-gl", "PS3 Games", false).on_click(cx.listener(
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::Ps3GameLauncher {
+                                        games: vec![],
+                                        feedback: "Load games from webMAN /games.ps3.".into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
+                            },
+                        )),
+                    )
+                    .child(pill_button("tool-ps3-plug", "PS3 Plugins", false).on_click(
+                        cx.listener(|this, _, window, cx| {
+                            this.open_dialog(
+                                ActiveDialog::Ps3BootPlugins {
+                                    lines: vec![],
+                                    feedback: "Load /dev_hdd0/boot_plugins.txt via PS3 FTP.".into(),
+                                },
+                                window,
+                                cx,
+                            );
                         }),
                     ))
                     .child(
-                        pill_button("tool-ps3-gl", "PS3 Launcher", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::Ps3GameLauncher {
-                                    games: vec![],
-                                    feedback: "Load games from webMAN /games.ps3.".into(),
-                                });
-                                cx.notify();
+                        pill_button("tool-ps3-bkp", "Backups", false).on_click(cx.listener(
+                            |this, _, window, cx| {
+                                let files = this.state.list_local_backup_files();
+                                this.open_dialog(
+                                    ActiveDialog::Ps3BackupFiles {
+                                        feedback: format!(
+                                            "Found {} local backup file(s).",
+                                            files.len()
+                                        ),
+                                        files,
+                                    },
+                                    window,
+                                    cx,
+                                );
                             },
                         )),
                     )
                     .child(
                         pill_button("tool-ps3-pkgs", "PS3 PKGs", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::Ps3PackageFiles {
-                                    packages: vec![],
-                                    feedback: "Inspect /dev_hdd0/packages on PS3.".into(),
-                                });
-                                cx.notify();
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::Ps3PackageFiles {
+                                        packages: vec![],
+                                        feedback: "Inspect /dev_hdd0/packages on PS3.".into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
                             },
                         )),
                     )
                     .child(
                         pill_button("tool-ps3-shot", "PS3 Shot", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::Ps3TakeScreenshot {
-                                    endpoint: this.state.screenshot_upload_endpoint.clone(),
-                                    last_saved: None,
-                                    feedback: "Capture via webMAN /screenshot.ps3.".into(),
-                                });
-                                cx.notify();
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::Ps3TakeScreenshot {
+                                        endpoint: this.state.screenshot_upload_endpoint.clone(),
+                                        last_saved: None,
+                                        feedback: "Capture via webMAN /screenshot.ps3.".into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
                             },
                         )),
                     )
                     .child(div().w(px(1.0)).h(px(18.0)).bg(theme::border()))
                     .child(
-                        pill_button("tool-xb-mgr", "Xbox Manager", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::XboxConsoleManager {
-                                    info: None,
-                                    notify_input: "ModDeck Connected".into(),
-                                    feedback: "Ready — query Xbox 360 via XBDM + JRPC2.".into(),
-                                });
-                                cx.notify();
+                        pill_button("tool-xb-mgr", "Xbox Mgr", false).on_click(cx.listener(
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::XboxConsoleManager {
+                                        info: None,
+                                        notify_input: "ModDeck Connected".into(),
+                                        notify_icon: XNotifyType::FlashingHappyFace,
+                                        feedback: "Ready — query Xbox 360 via XBDM + JRPC2.".into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
                             },
                         )),
                     )
                     .child(
                         pill_button("tool-xb-dl", "Dashlaunch", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                let (ini_text, plugins, feedback) =
-                                    this.state.load_dashlaunch_ini();
-                                this.state.active_dialog = Some(ActiveDialog::XboxDashlaunch {
+                            |this, _, window, cx| {
+                                let (
+                                    default_path,
                                     ini_text,
                                     plugins,
+                                    noupdater,
+                                    liveblock,
                                     feedback,
-                                });
-                                cx.notify();
+                                ) = this.state.load_dashlaunch_ini();
+                                this.open_dialog(
+                                    ActiveDialog::XboxDashlaunch {
+                                        default_path,
+                                        ini_text,
+                                        plugins,
+                                        noupdater,
+                                        liveblock,
+                                        feedback,
+                                    },
+                                    window,
+                                    cx,
+                                );
                             },
                         )),
                     )
                     .child(
-                        pill_button("tool-xb-stfs", "Save Resigner", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::XboxSaveResigner {
-                                    file_path: String::new(),
-                                    profile_id: "E0000123456789AB".into(),
-                                    console_id: String::new(),
-                                    device_id: String::new(),
-                                    parsed: None,
-                                    feedback: "Native Rust STFS (CON) resigner ready.".into(),
-                                });
-                                cx.notify();
+                        pill_button("tool-xb-gl", "XEX", false).on_click(cx.listener(
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::XboxGameLauncher {
+                                        xex_path: r"Hdd1:\Aurora\Aurora.xex".into(),
+                                        directory: r"Hdd1:\Aurora".into(),
+                                        feedback: "Launch any .xex title via XBDM magicboot."
+                                            .into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
                             },
                         )),
                     )
-                    .child(pill_button("tool-xb-xuid", "XUID Spoofer", false).on_click(
-                        cx.listener(|this, _, _, cx| {
-                            this.state.active_dialog = Some(ActiveDialog::XboxXuidSpoofer {
-                                address_hex: "838BA820".into(),
-                                xuid_hex: "0009000012345678".into(),
-                                feedback: "Ready — writes 16-hex XUID via JRPC2/XBDM.".into(),
-                            });
-                            cx.notify();
-                        }),
-                    ))
+                    .child(
+                        pill_button("tool-xb-stfs", "Resigner", false).on_click(cx.listener(
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::XboxSaveResigner {
+                                        file_path: String::new(),
+                                        profile_id: "E0000123456789AB".into(),
+                                        console_id: String::new(),
+                                        device_id: String::new(),
+                                        parsed: None,
+                                        embedded_files: vec![],
+                                        console_profiles: vec![],
+                                        feedback: "Native Rust STFS (CON) resigner ready.".into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
+                            },
+                        )),
+                    )
+                    .child(
+                        pill_button("tool-xb-xuid", "XUID", false).on_click(cx.listener(
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::XboxXuidSpoofer {
+                                        address_hex: "838BA820".into(),
+                                        xuid_hex: "0009000012345678".into(),
+                                        feedback: "Ready — writes 16-hex XUID via JRPC2/XBDM."
+                                            .into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
+                            },
+                        )),
+                    )
                     .child(
                         pill_button("tool-xb-mod", "Modules", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::XboxModuleLoader {
-                                    module_path: r"Hdd1:\ModMenu.xex".into(),
-                                    feedback: "Load .xex module via JRPC2.".into(),
-                                });
-                                cx.notify();
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::XboxModuleLoader {
+                                        module_path: r"Hdd1:\ModMenu.xex".into(),
+                                        loaded_modules: vec![],
+                                        feedback: "Load or list .xex modules via JRPC2/XBDM."
+                                            .into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
+                            },
+                        )),
+                    )
+                    .child(
+                        pill_button("tool-xb-shot", "Xbox Shot", false).on_click(cx.listener(
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::XboxTakeScreenshot {
+                                        last_saved: None,
+                                        feedback: "Capture framebuffer via XBDM screenshot.".into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
                             },
                         )),
                     )
                     .child(
                         pill_button("tool-xb-nb", "Neighborhood", false).on_click(cx.listener(
-                            |this, _, _, cx| {
-                                this.state.active_dialog = Some(ActiveDialog::XboxNeighborhood {
-                                    console_name: "ModDeck-360".into(),
-                                    feedback: "Edit Xbox Neighborhood name via XBDM.".into(),
-                                });
-                                cx.notify();
+                            |this, _, window, cx| {
+                                this.open_dialog(
+                                    ActiveDialog::XboxNeighborhood {
+                                        console_name: "ModDeck-360".into(),
+                                        feedback: "Edit Xbox Neighborhood name via XBDM.".into(),
+                                    },
+                                    window,
+                                    cx,
+                                );
                             },
                         )),
                     );
@@ -870,14 +1507,14 @@ impl ModDeckShell {
             .bg(theme::chrome())
             .py_3()
             .gap_1()
-            .child(section_label("GENERAL"))
+            .child(section_label(tr("GROUP_GENERAL", "GENERAL").to_uppercase()))
             .children(
                 GENERAL_NAV
                     .iter()
                     .map(|&key| self.nav_row(key, active == key, cx).into_any_element()),
             )
             .child(div().h(px(10.0)))
-            .child(section_label("LIBRARY"))
+            .child(section_label(tr("GROUP_LIBRARY", "LIBRARY").to_uppercase()))
             .children(
                 lib_leaves
                     .into_iter()
@@ -892,7 +1529,7 @@ impl ModDeckShell {
         cx: &mut Context<Self>,
     ) -> gpui_kit::Stateful<gpui_kit::Div> {
         let icon = ModDeckAssets::nav_icon_path(page_key);
-        let label = page_display_title(page_key);
+        let label = localized_page_title(page_key);
 
         h_flex()
             .id(gpui_kit::SharedString::from(format!("nav-{page_key}")))
@@ -990,11 +1627,23 @@ impl ModDeckShell {
                     .text_color(theme::text_primary())
                     .child(self.state.connection.label()),
             )
+            .when_some(self.state.current_game_label.clone(), |el, game| {
+                el.child(div().w(px(1.0)).h(px(12.0)).bg(theme::border()))
+                    .child(
+                        div()
+                            .font_family(FONT_MONO)
+                            .text_size(px(type_scale::MONO))
+                            .text_color(theme::accent())
+                            .child(game),
+                    )
+            })
             .child(div().w(px(1.0)).h(px(12.0)).bg(theme::border()))
             .child(
                 div()
                     .text_size(px(type_scale::MONO))
                     .text_color(theme::text_muted())
+                    .overflow_hidden()
+                    .whitespace_nowrap()
                     .child(self.state.status_banner.clone()),
             )
             .child(div().flex_1())
@@ -1021,6 +1670,9 @@ impl Render for ModDeckShell {
             .bg(theme::ground())
             .text_color(theme::text_primary())
             .font_family(FONT_SANS)
+            .on_key_down(cx.listener(|this, ev, window, cx| {
+                this.handle_key_down(ev, window, cx);
+            }))
             .child(
                 v_flex()
                     .size_full()
@@ -1058,7 +1710,7 @@ impl Render for ModDeckShell {
     }
 }
 
-fn section_label(text: &'static str) -> gpui_kit::Div {
+fn section_label(text: String) -> gpui_kit::Div {
     div()
         .px_4()
         .py_1()

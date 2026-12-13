@@ -11,6 +11,7 @@
 mod assets;
 mod desktop;
 mod dialogs;
+mod forms;
 mod pages;
 mod shell;
 mod state;

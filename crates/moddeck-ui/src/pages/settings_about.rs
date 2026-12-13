@@ -1,14 +1,18 @@
-//! Settings (with live 6-language switcher, console profiles, transfer toggles,
-//! Discord RPC, and screenshot upload config) and About page (PLAN.md §10.3 / Phase 5 & 8).
+//! Settings (with live 6-language switcher, console profiles with edit/create,
+//! editable transfer & console paths, Discord RPC, and screenshot upload config)
+//! and About page (PLAN.md §10.3 / Phase 5 & 8 + Milestone 2).
 
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::{Context, FontWeight, div, prelude::*, px, svg};
+use moddeck_core::settings::SettingsData;
+use moddeck_core::window_policy::page_keys;
 use moddeck_core::{l10n, urls};
 
 use crate::desktop::{install_desktop_integration, open_external_url};
+use crate::forms::labeled_input;
 use crate::pages::{badge, page_header, pill_button, surface_card, vermilion_button};
 use crate::shell::ModDeckShell;
-use crate::state::{ActiveDialog, platform_full_name};
+use crate::state::{ActiveDialog, localized_page_title, platform_full_name};
 use crate::theme::{self, FONT_MONO, type_scale};
 
 const SETTINGS_TABS: [&str; 4] = [
@@ -33,8 +37,16 @@ pub fn render_settings_page(
         .border_color(theme::border())
         .children(SETTINGS_TABS.iter().enumerate().map(|(i, &label)| {
             pill_button(("set-tab", i), label, tab == i)
-                .on_click(cx.listener(move |this, _, _, cx| {
+                .on_click(cx.listener(move |this, _, window, cx| {
                     this.state.settings_tab = i;
+                    if i == 2 {
+                        this.forms.seed_for_settings(
+                            &this.state.settings,
+                            &this.state.screenshot_upload_endpoint,
+                            window,
+                            cx,
+                        );
+                    }
                     cx.notify();
                 }))
                 .into_any_element()
@@ -51,13 +63,21 @@ pub fn render_settings_page(
         .size_full()
         .bg(theme::ground())
         .child(page_header(
-            "Settings",
+            localized_page_title(page_keys::SETTINGS),
             shell.state.settings_path.display().to_string(),
             vec![
                 pill_button("set-wizard", "Setup Wizard", false)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.state.active_dialog = Some(ActiveDialog::SetupWizard { step: 0 });
-                        cx.notify();
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.open_dialog(
+                            ActiveDialog::SetupWizard {
+                                step: 0,
+                                scanning: false,
+                                discovered: vec![],
+                                scan_status: "Scan your LAN or add a profile manually.".into(),
+                            },
+                            window,
+                            cx,
+                        );
                     }))
                     .into_any_element(),
             ],
@@ -156,6 +176,7 @@ fn render_profiles_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -> 
                 let is_active = active_idx == Some(i);
                 let name = p.name.clone().unwrap_or_else(|| "Console".into());
                 let host = p.address.clone().unwrap_or_else(|| "—".into());
+                let edit_profile = p.clone();
                 h_flex()
                     .w_full()
                     .p_3()
@@ -185,10 +206,11 @@ fn render_profiles_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -> 
                                     .text_size(px(type_scale::MICRO))
                                     .text_color(theme::text_muted())
                                     .child(format!(
-                                        "{} · {}:{}",
+                                        "{} · {}:{}{}",
                                         platform_full_name(p.platform),
                                         host,
-                                        p.port
+                                        p.port,
+                                        if p.goldhen { " · GoldHEN/RPI" } else { "" }
                                     )),
                             ),
                     )
@@ -208,6 +230,34 @@ fn render_profiles_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -> 
                                     },
                                 )),
                             )
+                            .child(pill_button(("prof-edit", i), "Edit", false).on_click(
+                                cx.listener(move |this, _, window, cx| {
+                                    this.open_dialog(
+                                        ActiveDialog::NewProfile {
+                                            edit_idx: Some(i),
+                                            name: edit_profile
+                                                .name
+                                                .clone()
+                                                .unwrap_or_else(|| "Console".into()),
+                                            host: edit_profile.address.clone().unwrap_or_default(),
+                                            port: edit_profile.port.to_string(),
+                                            username: edit_profile
+                                                .username
+                                                .clone()
+                                                .unwrap_or_else(|| "anonymous".into()),
+                                            password: edit_profile
+                                                .password
+                                                .clone()
+                                                .unwrap_or_else(|| "anonymous".into()),
+                                            use_default_login: edit_profile.use_default_login,
+                                            goldhen: edit_profile.goldhen,
+                                            platform: edit_profile.platform,
+                                        },
+                                        window,
+                                        cx,
+                                    );
+                                }),
+                            ))
                             .child(pill_button(("prof-del", i), "Delete", false).on_click(
                                 cx.listener(move |this, _, _, cx| {
                                     if i < this.state.settings.console_profiles.len() {
@@ -234,14 +284,28 @@ fn render_profiles_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -> 
             }))
             .child(h_flex().pt_2().child(
                 vermilion_button("prof-add-btn", "+ New Console Profile").on_click(cx.listener(
-                    |this, _, _, cx| {
-                        this.state.active_dialog = Some(ActiveDialog::NewProfile {
-                            name: "My Console".into(),
-                            host: "192.168.1.50".into(),
-                            port: "21".into(),
-                            platform: this.state.active_platform,
-                        });
-                        cx.notify();
+                    |this, _, window, cx| {
+                        let plat = this.state.active_platform;
+                        let default_port = match plat {
+                            moddeck_core::enums::Platform::Xbox360 => "730",
+                            moddeck_core::enums::Platform::Ps4 => "2121",
+                            moddeck_core::enums::Platform::Ps3 => "21",
+                        };
+                        this.open_dialog(
+                            ActiveDialog::NewProfile {
+                                edit_idx: None,
+                                name: "My Console".into(),
+                                host: "192.168.1.50".into(),
+                                port: default_port.into(),
+                                username: "anonymous".into(),
+                                password: "anonymous".into(),
+                                use_default_login: true,
+                                goldhen: plat == moddeck_core::enums::Platform::Ps4,
+                                platform: plat,
+                            },
+                            window,
+                            cx,
+                        );
                     },
                 )),
             )),
@@ -293,16 +357,88 @@ fn render_transfers_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) ->
             ),
         )
         .child(
-            surface_card("Local & Console Paths", None).child(
+            surface_card(
+                "Local & Console Paths (Editable)",
+                Some(format!("App Data: {}", s.path_app_data).into()),
+            )
+            .child(
                 v_flex()
                     .p_4()
-                    .gap_2()
-                    .child(kv_line("App Data", &s.path_app_data))
-                    .child(kv_line("Downloads", &s.path_downloads))
-                    .child(kv_line("PS3 Boot Plugins", &s.boot_plugins_file_path))
-                    .child(kv_line("PS3 Packages Path", &s.package_install_path_ps3))
-                    .child(kv_line("Xbox 360 launch.ini", &s.launch_ini_file_path))
-                    .child(kv_line("Xbox 360 Aurora Folder", &s.aurora_folder_path)),
+                    .gap_3()
+                    .child(labeled_input("LOCAL DOWNLOADS FOLDER", &shell.forms.f[0]))
+                    .child(labeled_input(
+                        "SCREENSHOT UPLOAD ENDPOINT (HTTP POST)",
+                        &shell.forms.f[1],
+                    ))
+                    .child(labeled_input("PS3 BOOT PLUGINS PATH", &shell.forms.f[2]))
+                    .child(labeled_input("PS3 PACKAGES PATH", &shell.forms.f[3]))
+                    .child(labeled_input("XBOX 360 LAUNCH.INI PATH", &shell.forms.f[4]))
+                    .child(labeled_input(
+                        "XBOX 360 AURORA FOLDER PATH",
+                        &shell.forms.f[5],
+                    ))
+                    .child(
+                        h_flex()
+                            .pt_2()
+                            .gap_2()
+                            .child(vermilion_button("set-save-paths", "Save Paths").on_click(
+                                cx.listener(|this, _, _, cx| {
+                                    let dl = this.forms.get(0, cx).trim().to_string();
+                                    let ep = this.forms.get(1, cx).trim().to_string();
+                                    let bp = this.forms.get(2, cx).trim().to_string();
+                                    let pkg = this.forms.get(3, cx).trim().to_string();
+                                    let ini = this.forms.get(4, cx).trim().to_string();
+                                    let aur = this.forms.get(5, cx).trim().to_string();
+                                    if !dl.is_empty() {
+                                        this.state.settings.path_downloads = dl;
+                                    }
+                                    this.state.screenshot_upload_endpoint = ep;
+                                    if !bp.is_empty() {
+                                        this.state.settings.boot_plugins_file_path = bp;
+                                    }
+                                    if !pkg.is_empty() {
+                                        this.state.settings.package_install_path_ps3 = pkg;
+                                    }
+                                    if !ini.is_empty() {
+                                        this.state.settings.launch_ini_file_path = ini;
+                                    }
+                                    if !aur.is_empty() {
+                                        this.state.settings.aurora_folder_path = aur;
+                                    }
+                                    this.state.persist_settings();
+                                    this.state.status_banner =
+                                        "Saved transfer & console paths.".into();
+                                    cx.notify();
+                                }),
+                            ))
+                            .child(
+                                pill_button("set-reset-paths", "Reset Defaults", false).on_click(
+                                    cx.listener(|this, _, window, cx| {
+                                        let defaults = SettingsData::default();
+                                        this.state.settings.path_downloads =
+                                            defaults.path_downloads;
+                                        this.state.screenshot_upload_endpoint.clear();
+                                        this.state.settings.boot_plugins_file_path =
+                                            "/dev_hdd0/boot_plugins.txt".into();
+                                        this.state.settings.package_install_path_ps3 =
+                                            "/dev_hdd0/packages/".into();
+                                        this.state.settings.launch_ini_file_path =
+                                            r"Hdd1:\launch.ini".into();
+                                        this.state.settings.aurora_folder_path =
+                                            r"Hdd1:\Aurora\".into();
+                                        this.forms.seed_for_settings(
+                                            &this.state.settings,
+                                            &this.state.screenshot_upload_endpoint,
+                                            window,
+                                            cx,
+                                        );
+                                        this.state.persist_settings();
+                                        this.state.status_banner = "Restored default paths.".into();
+                                        cx.notify();
+                                    }),
+                                ),
+                            ),
+                    ),
             ),
         )
 }
@@ -383,7 +519,11 @@ pub fn render_about_page(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -
     v_flex()
         .size_full()
         .bg(theme::ground())
-        .child(page_header("About ModDeck", version.clone(), vec![]))
+        .child(page_header(
+            localized_page_title(page_keys::ABOUT),
+            version.clone(),
+            vec![],
+        ))
         .child(
             v_flex()
                 .p_6()
@@ -445,10 +585,8 @@ pub fn render_about_page(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -
                                         )
                                         .child(
                                             pill_button("about-easter", "Credits", false).on_click(
-                                                cx.listener(|this, _, _, cx| {
-                                                    this.state.active_dialog =
-                                                        Some(ActiveDialog::EasterEgg);
-                                                    cx.notify();
+                                                cx.listener(|this, _, window, cx| {
+                                                    this.open_dialog(ActiveDialog::EasterEgg, window, cx);
                                                 }),
                                             ),
                                         ),
@@ -516,27 +654,5 @@ where
                             theme::text_muted()
                         }),
                 ),
-        )
-}
-
-fn kv_line(k: &'static str, v: &str) -> gpui_kit::Div {
-    h_flex()
-        .w_full()
-        .justify_between()
-        .py_1()
-        .border_b_1()
-        .border_color(theme::border())
-        .child(
-            div()
-                .text_size(px(type_scale::CAPTION))
-                .text_color(theme::text_muted())
-                .child(k),
-        )
-        .child(
-            div()
-                .font_family(FONT_MONO)
-                .text_size(px(type_scale::MONO))
-                .text_color(theme::text_primary())
-                .child(v.to_string()),
         )
 }

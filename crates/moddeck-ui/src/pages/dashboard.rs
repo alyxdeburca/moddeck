@@ -16,7 +16,7 @@ use moddeck_core::window_policy::page_keys;
 use crate::desktop::open_external_url;
 use crate::pages::{page_header, pill_button, surface_card};
 use crate::shell::ModDeckShell;
-use crate::state::format_thousands;
+use crate::state::{format_thousands, localized_page_title};
 use crate::theme::{self, FONT_MONO, type_scale};
 
 pub fn render_dashboard(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -> impl IntoElement {
@@ -39,7 +39,7 @@ pub fn render_dashboard(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) ->
         .size_full()
         .bg(theme::ground())
         .child(page_header(
-            "Dashboard",
+            localized_page_title(page_keys::DASHBOARD),
             format!("{total_games} featured games · {total_mods} featured mods"),
             vec![refresh_btn],
         ))

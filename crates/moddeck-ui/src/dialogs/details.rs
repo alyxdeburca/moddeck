@@ -1,17 +1,17 @@
-//! All 12 Detail Modals (`GameModDialog`, `HomebrewDialog`, `ResourceDialog`,
-//! `PackageDialog`, `GameSaveDialog`, `GameCheatsDialog`, `GamePatchesDialog`,
-//! `TrainerDialog`, `Ps4AppDialog`, `CustomModDialog`, `GameUpdatesFinder`,
-//! `GameRegions`) on shared [`modal_frame`] (PLAN.md §10.3 / Phase 4).
+//! All 12 Detail Modals + Live PS3MAPI Cheats Apply + Live Sony CDN Game Updates
+//! Finder on shared [`modal_frame`] (PLAN.md §10.3 / Phase 4 + Milestone 2).
 
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::{Context, FontWeight, div, prelude::*, px};
+use moddeck_consoles::ps3::webman::{fetch_ps3_game_cheats, fetch_ps3_game_updates};
 use moddeck_core::urls;
 
 use crate::desktop::open_external_url;
 use crate::dialogs::modal_frame;
+use crate::forms::labeled_input;
 use crate::pages::{badge, pill_button, vermilion_button};
 use crate::shell::ModDeckShell;
-use crate::state::{ActiveDialog, DetailPayload};
+use crate::state::{ActiveDialog, DetailPayload, LiveConsoleSession};
 use crate::theme::{self, FONT_MONO, type_scale};
 
 struct DetailProjection {
@@ -19,6 +19,8 @@ struct DetailProjection {
     subtitle: String,
     description: String,
     files: Vec<(String, String, Vec<String>)>,
+    cheat_file: Option<String>,
+    custom_mod_id: Option<i64>,
 }
 
 pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -> gpui_kit::Div {
@@ -26,6 +28,9 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
         payload,
         active_tab,
         selected_file_idx,
+        cheats,
+        processes,
+        selected_pid,
         status_note,
     }) = shell.state.active_dialog.clone()
     else {
@@ -37,6 +42,8 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
         subtitle,
         description,
         files: files_list,
+        cheat_file,
+        custom_mod_id,
     } = match &payload {
         DetailPayload::ModItem { item, .. } => DetailProjection {
             title: item.name.clone(),
@@ -57,6 +64,8 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                 .iter()
                 .map(|f| (f.name.clone(), f.url.clone(), f.install_paths.clone()))
                 .collect(),
+            cheat_file: None,
+            custom_mod_id: None,
         },
         DetailPayload::Package(p) => DetailProjection {
             title: p.name.clone().unwrap_or_else(|| "PS3 Package".into()),
@@ -83,6 +92,8 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                     )]
                 })
                 .unwrap_or_default(),
+            cheat_file: None,
+            custom_mod_id: None,
         },
         DetailPayload::GameSave(s) => DetailProjection {
             title: s.name.clone(),
@@ -101,12 +112,14 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                 .iter()
                 .map(|f| (f.name.clone(), f.url.clone(), f.install_paths.clone()))
                 .collect(),
+            cheat_file: None,
+            custom_mod_id: None,
         },
         DetailPayload::Ps3Cheat(g) => DetailProjection {
             title: g.game.clone(),
             subtitle: format!("PS3 Cheats · {} · v{}", g.region, g.version),
             description: format!(
-                "Cheat definition file: {}\nReady for live PS3MAPI memory writes when connected to webMAN MOD.",
+                "Cheat definition file: {}\nLoad the cheats list below and apply individual codes live via PS3MAPI setmem.",
                 g.file
             ),
             files: vec![(
@@ -117,6 +130,8 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                 ),
                 vec!["PS3MAPI setmem".into()],
             )],
+            cheat_file: Some(g.file.clone()),
+            custom_mod_id: None,
         },
         DetailPayload::Trainer(t) => DetailProjection {
             title: t
@@ -134,6 +149,8 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                 .iter()
                 .map(|tr| (tr.name.clone(), tr.url.clone(), tr.install_paths.clone()))
                 .collect(),
+            cheat_file: None,
+            custom_mod_id: None,
         },
         DetailPayload::Ps4App(a) => {
             let tid = a.title_id.clone().unwrap_or_default();
@@ -148,12 +165,14 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                 description: a
                     .description
                     .clone()
-                    .unwrap_or_else(|| "PlayStation 4 Homebrew application.".into()),
+                    .unwrap_or_else(|| "PlayStation 4 Homebrew application (supports direct PS4 Remote PKG Installer :12800).".into()),
                 files: a
                     .download_files
                     .iter()
                     .map(|f| (f.name.clone(), f.file_url(&tid), vec![f.install_path.clone()]))
                     .collect(),
+                cheat_file: None,
+                custom_mod_id: None,
             }
         }
         DetailPayload::CustomMod(c) => DetailProjection {
@@ -178,6 +197,8 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                     )
                 })
                 .collect(),
+            cheat_file: None,
+            custom_mod_id: Some(c.id),
         },
         DetailPayload::GameCategory(c) => DetailProjection {
             title: c.title.clone(),
@@ -191,6 +212,8 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                 }
             ),
             files: vec![],
+            cheat_file: None,
+            custom_mod_id: None,
         },
     };
 
@@ -214,7 +237,11 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
         .child(
             pill_button(
                 "detail-tab-files",
-                format!("Downloads ({})", files_list.len()),
+                if cheat_file.is_some() {
+                    format!("Cheats ({})", cheats.len())
+                } else {
+                    format!("Downloads ({})", files_list.len())
+                },
                 active_tab == 1,
             )
             .on_click(cx.listener(|this, _, _, cx| {
@@ -236,6 +263,157 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                     .text_color(theme::text_primary())
                     .child(description),
             )
+            .when_some(cheat_file.clone(), |el, cf| {
+                el.child(
+                    h_flex().gap_2().child(
+                        vermilion_button("cheat-load-btn", "Load Cheat Codes & PS3 Processes")
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                let cf_bg = cf.clone();
+                                let procs = {
+                                    let guard = this.state.session.lock().unwrap();
+                                    match guard.as_ref() {
+                                        Some(LiveConsoleSession::Ps3 { webman, .. }) => {
+                                            webman.list_processes().unwrap_or_default()
+                                        }
+                                        _ => vec![],
+                                    }
+                                };
+                                cx.spawn(async move |this, cx| {
+                                    let res = cx
+                                        .background_spawn(async move { fetch_ps3_game_cheats(&cf_bg) })
+                                        .await;
+                                    let _ = this.update(cx, |shell, cx| {
+                                        if let Some(ActiveDialog::Detail {
+                                            active_tab,
+                                            cheats,
+                                            processes,
+                                            selected_pid,
+                                            status_note,
+                                            ..
+                                        }) = shell.state.active_dialog.as_mut()
+                                        {
+                                            *processes = procs.clone();
+                                            *selected_pid = procs.first().map(|p| p.pid);
+                                            match res {
+                                                Ok(list) => {
+                                                    *status_note = Some(format!(
+                                                        "Loaded {} cheat code(s); {} PS3 process(es) detected.",
+                                                        list.len(),
+                                                        procs.len()
+                                                    ));
+                                                    *cheats = list;
+                                                    *active_tab = 1;
+                                                }
+                                                Err(e) => {
+                                                    *status_note = Some(format!("Failed to load cheats: {e:#}"));
+                                                }
+                                            }
+                                        }
+                                        cx.notify();
+                                    });
+                                })
+                                .detach();
+                            })),
+                    ),
+                )
+            })
+            .into_any_element()
+    } else if cheat_file.is_some() {
+        // Live PS3MAPI cheats tab
+        v_flex()
+            .gap_2()
+            .when(!processes.is_empty(), |el| {
+                el.child(
+                    h_flex()
+                        .flex_wrap()
+                        .gap_1()
+                        .items_center()
+                        .child(
+                            div()
+                                .font_family(FONT_MONO)
+                                .text_size(px(type_scale::MICRO))
+                                .text_color(theme::text_muted())
+                                .child("Target PID:"),
+                        )
+                        .children(processes.iter().enumerate().map(|(i, p)| {
+                            let pid = p.pid;
+                            let active = selected_pid == Some(pid);
+                            pill_button(("cheat-pid", i), format!("{} ({})", p.name, pid), active)
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    if let Some(ActiveDialog::Detail { selected_pid, .. }) =
+                                        this.state.active_dialog.as_mut()
+                                    {
+                                        *selected_pid = Some(pid);
+                                        cx.notify();
+                                    }
+                                }))
+                        })),
+                )
+            })
+            .children(cheats.iter().enumerate().map(|(i, ch)| {
+                let writes = ch.writes.clone();
+                let cname = ch.name.clone();
+                let pid_opt = selected_pid;
+                h_flex()
+                    .p_2p5()
+                    .rounded_md()
+                    .bg(theme::raised())
+                    .border_1()
+                    .border_color(theme::border())
+                    .justify_between()
+                    .items_center()
+                    .child(
+                        v_flex().child(ch.name.clone()).child(
+                            div()
+                                .font_family(FONT_MONO)
+                                .text_size(px(type_scale::MICRO))
+                                .text_color(theme::text_muted())
+                                .child(format!("{} memory write(s)", ch.writes.len())),
+                        ),
+                    )
+                    .child(
+                        vermilion_button(("cheat-apply", i), "Apply (PS3MAPI)").on_click(
+                            cx.listener(move |this, _, _, cx| {
+                                let res = {
+                                    let guard = this.state.session.lock().unwrap();
+                                    match (guard.as_ref(), pid_opt) {
+                                        (
+                                            Some(LiveConsoleSession::Ps3 { webman, .. }),
+                                            Some(pid),
+                                        ) => {
+                                            let mut err = None;
+                                            for (addr, data) in &writes {
+                                                if let Err(e) = webman.set_memory(pid, *addr, data)
+                                                {
+                                                    err = Some(format!("{e:#}"));
+                                                    break;
+                                                }
+                                            }
+                                            match err {
+                                                Some(e) => Err(e),
+                                                None => Ok(format!(
+                                                    "Applied cheat '{cname}' to PID {pid}."
+                                                )),
+                                            }
+                                        }
+                                        (Some(LiveConsoleSession::Ps3 { .. }), None) => {
+                                            Err("No running PS3 game process selected.".into())
+                                        }
+                                        _ => Err("Connect to a PS3 console first.".into()),
+                                    }
+                                };
+                                if let Some(ActiveDialog::Detail { status_note, .. }) =
+                                    this.state.active_dialog.as_mut()
+                                {
+                                    *status_note = Some(match res {
+                                        Ok(m) | Err(m) => m,
+                                    });
+                                }
+                                cx.notify();
+                            }),
+                        ),
+                    )
+            }))
             .into_any_element()
     } else if files_list.is_empty() {
         div()
@@ -341,7 +519,20 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
             .into_any_element(),
     ];
 
-    if let Some((fname, url, _)) = selected_file {
+    if let Some(cm_id) = custom_mod_id {
+        footer.push(
+            pill_button("detail-del-custom", "Delete Custom Mod", false)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.state.settings.custom_mods.retain(|c| c.id != cm_id);
+                    this.state.persist_settings();
+                    this.state.active_dialog = None;
+                    cx.notify();
+                }))
+                .into_any_element(),
+        );
+    }
+
+    if let Some((fname, url, install_paths)) = selected_file {
         let dl_url = url.clone();
         let dl_name = fname.clone();
         footer.push(
@@ -358,6 +549,7 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                         title_for_xfer.clone(),
                         fname.clone(),
                         url.clone(),
+                        install_paths.clone(),
                         cx,
                     );
                 }))
@@ -377,7 +569,7 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
     modal_frame(
         title,
         Some(subtitle.into()),
-        680.0,
+        700.0,
         body.into_any_element(),
         footer,
         cx,
@@ -389,9 +581,7 @@ pub fn render_game_updates_dialog(
     cx: &mut Context<ModDeckShell>,
 ) -> gpui_kit::Div {
     let Some(ActiveDialog::GameUpdatesFinder {
-        title_id,
-        results,
-        feedback,
+        results, feedback, ..
     }) = shell.state.active_dialog.clone()
     else {
         return div();
@@ -399,31 +589,96 @@ pub fn render_game_updates_dialog(
 
     let body = v_flex()
         .gap_3()
-        .child(
-            div()
-                .font_family(FONT_MONO)
-                .text_size(px(type_scale::BODY))
-                .text_color(theme::text_primary())
-                .child(format!("Title ID: {title_id}")),
-        )
+        .child(labeled_input(
+            "PS3 TITLE ID (E.G. BLUS30377)",
+            &shell.forms.f[0],
+        ))
+        .child(h_flex().gap_2().child(
+            vermilion_button("guf-query", "Query Sony CDN Updates").on_click(cx.listener(
+                |this, _, _, cx| {
+                    let tid = this.forms.get(0, cx);
+                    if let Some(ActiveDialog::GameUpdatesFinder {
+                        title_id, feedback, ..
+                    }) = this.state.active_dialog.as_mut()
+                    {
+                        *title_id = tid.clone();
+                        *feedback = format!("Querying Sony CDN for {tid}...");
+                    }
+                    cx.notify();
+                    cx.spawn(async move |this, cx| {
+                        let res = cx
+                            .background_spawn(async move { fetch_ps3_game_updates(&tid) })
+                            .await;
+                        let _ = this.update(cx, |shell, cx| {
+                            if let Some(ActiveDialog::GameUpdatesFinder {
+                                results, feedback, ..
+                            }) = shell.state.active_dialog.as_mut()
+                            {
+                                match res {
+                                    Ok(list) => {
+                                        *feedback = format!(
+                                            "Found {} official update package(s).",
+                                            list.len()
+                                        );
+                                        *results = list;
+                                    }
+                                    Err(e) => {
+                                        *feedback = format!("Lookup failed: {e:#}");
+                                    }
+                                }
+                            }
+                            cx.notify();
+                        });
+                    })
+                    .detach();
+                },
+            )),
+        ))
         .child(
             div()
                 .text_size(px(type_scale::CAPTION))
                 .text_color(theme::text_muted())
                 .child(feedback),
         )
-        .children(results.into_iter().map(|r| {
-            div()
-                .p_2p5()
-                .rounded_md()
-                .bg(theme::raised())
-                .border_1()
-                .border_color(theme::border())
-                .font_family(FONT_MONO)
-                .text_size(px(type_scale::MONO))
-                .text_color(theme::status_ok())
-                .child(r)
-        }));
+        .children(
+            results
+                .into_iter()
+                .enumerate()
+                .map(|(i, (ver, size, url))| {
+                    let dl_url = url.clone();
+                    let dl_name = format!("update-v{ver}.pkg");
+                    h_flex()
+                        .p_2p5()
+                        .rounded_md()
+                        .bg(theme::raised())
+                        .border_1()
+                        .border_color(theme::border())
+                        .justify_between()
+                        .items_center()
+                        .child(
+                            v_flex()
+                                .child(
+                                    div()
+                                        .font_family(FONT_MONO)
+                                        .text_size(px(type_scale::BODY))
+                                        .text_color(theme::status_ok())
+                                        .child(format!("v{ver} · {size} bytes")),
+                                )
+                                .child(
+                                    div()
+                                        .font_family(FONT_MONO)
+                                        .text_size(px(type_scale::MICRO))
+                                        .text_color(theme::text_muted())
+                                        .child(url),
+                                ),
+                        )
+                        .child(pill_button(("guf-dl", i), "Download PKG", false).on_click(
+                            cx.listener(move |this, _, _, cx| {
+                                this.start_download_to_pc(dl_name.clone(), dl_url.clone(), cx);
+                            }),
+                        ))
+                }),
+        );
 
     let footer = vec![
         pill_button("guf-close", "Close", false)
@@ -437,7 +692,7 @@ pub fn render_game_updates_dialog(
     modal_frame(
         "PS3 Game Updates Finder",
         Some("Sony CDN Title Patch XML".into()),
-        560.0,
+        620.0,
         body.into_any_element(),
         footer,
         cx,

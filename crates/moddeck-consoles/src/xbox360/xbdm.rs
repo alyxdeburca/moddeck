@@ -20,6 +20,14 @@ use moddeck_core::console_service::{
 
 pub const DEFAULT_XBDM_PORT: u16 = 731;
 
+/// One loaded Xbox 360 `.xex` module returned by XBDM `modules`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct XboxModuleEntry {
+    pub name: String,
+    pub base_address: u32,
+    pub size: u32,
+}
+
 /// Configuration for connecting to an RGH/JTAG Xbox 360 running XBDM.
 #[derive(Debug, Clone)]
 pub struct XbdmConfig {
@@ -146,6 +154,39 @@ impl XbdmClient {
             }
         }
         Ok(drives)
+    }
+
+    /// Lists loaded Xbox 360 modules (`modules` multiline XBDM command).
+    pub fn list_modules(&mut self) -> Result<Vec<XboxModuleEntry>> {
+        let lines = self.send_multiline("modules")?;
+        let mut out = Vec::new();
+        for line in lines {
+            if let Some(name) = extract_quoted_field(&line, "name=") {
+                out.push(XboxModuleEntry {
+                    name,
+                    base_address: extract_hex_u64(&line, "base=").unwrap_or(0) as u32,
+                    size: extract_hex_u64(&line, "size=").unwrap_or(0) as u32,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Scans `Hdd1:\Content\` for 16-hex-character Xbox 360 Profile IDs (excluding `0000000000000000`).
+    pub fn list_profiles(&mut self) -> Result<Vec<String>> {
+        let entries = self.list_dir(r"Hdd1:\Content\")?;
+        let mut ids: Vec<String> = entries
+            .into_iter()
+            .filter(|e| {
+                e.is_dir
+                    && e.name.len() == 16
+                    && e.name.chars().all(|c| c.is_ascii_hexdigit())
+                    && !e.name.chars().all(|c| c == '0')
+            })
+            .map(|e| e.name.to_ascii_uppercase())
+            .collect();
+        ids.sort();
+        Ok(ids)
     }
 
     /// Reads raw bytes from Xbox 360 memory (`getmem addr=0x... length=0x...`).

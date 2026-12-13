@@ -8,5 +8,8 @@ pub mod xbdm;
 
 pub use dashlaunch::{DEFAULT_LAUNCH_INI_PATH, LaunchIni};
 pub use jrpc::{JrpcClient, XNotifyType};
-pub use stfs::{StfsMagic, StfsMetadata, StfsResignIds, parse_stfs_metadata, resign_stfs_in_place};
-pub use xbdm::{DEFAULT_XBDM_PORT, XbdmClient, XbdmConfig};
+pub use stfs::{
+    StfsFileEntry, StfsMagic, StfsMetadata, StfsResignIds, extract_stfs_file, list_stfs_files,
+    parse_stfs_metadata, rehash_stfs_l0_table, resign_stfs_in_place,
+};
+pub use xbdm::{DEFAULT_XBDM_PORT, XbdmClient, XbdmConfig, XboxModuleEntry};

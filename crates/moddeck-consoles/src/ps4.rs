@@ -1,15 +1,319 @@
-//! PlayStation 4 transports: FTP session + USB copy (PLAN.md §9.3 — parity with
-//! `Ps4ConnectChecks` and `Ps4UsbCopyChecks`).
-//!
-//! Direct PS4 remote PKG installation remains explicitly deferred (documented in `TODO.MD`).
+//! PlayStation 4 transports: FTP session, safe USB copy, and Direct Remote
+//! Package Installer (`:12800` HTTP JSON API + ephemeral local HTTP range server,
+//! unlocking TODO.MD §4).
 
-use std::fs;
+use std::fs::{self, File};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
+use std::net::TcpListener;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
+use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use moddeck_core::safe_path;
+use serde::{Deserialize, Serialize};
+use serde_json::json;
 
 pub use crate::ps3::ftp::{ConsoleFtpSession as Ps4FtpSession, FtpConfig};
+
+pub const DEFAULT_PS4_RPI_PORT: u16 = 12800;
+
+/// Progress snapshot from PS4 Remote Package Installer (`POST /api/get_task_progress`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Ps4TaskProgress {
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub bits: u64,
+    #[serde(default)]
+    pub error: i64,
+    #[serde(default)]
+    pub length: u64,
+    #[serde(default)]
+    pub transferred: u64,
+    #[serde(default)]
+    pub length_total: u64,
+    #[serde(default)]
+    pub transferred_total: u64,
+    #[serde(default)]
+    pub rest_sec: u64,
+}
+
+/// Response from PS4 `POST /api/install`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Ps4InstallResponse {
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub task_id: i64,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub error: Option<String>,
+}
+
+/// Client for the PS4 Remote Package Installer / GoldHEN Package Installer HTTP API.
+#[derive(Clone)]
+pub struct Ps4RemotePkgClient {
+    base_url: String,
+    http: reqwest::blocking::Client,
+}
+
+impl Ps4RemotePkgClient {
+    pub fn new(host: &str, port: u16) -> Result<Self> {
+        let host = host.trim();
+        if host.is_empty() {
+            bail!("PS4 host is empty");
+        }
+        let port = if port == 0 {
+            DEFAULT_PS4_RPI_PORT
+        } else {
+            port
+        };
+        let base_url = if host.starts_with("http://") || host.starts_with("https://") {
+            host.trim_end_matches('/').to_string()
+        } else {
+            format!("http://{host}:{port}")
+        };
+        let http = reqwest::blocking::Client::builder()
+            .timeout(Duration::from_secs(20))
+            .user_agent("ModDeck-PS4-RPI")
+            .build()?;
+        Ok(Self { base_url, http })
+    }
+
+    pub fn base_url(&self) -> &str {
+        &self.base_url
+    }
+
+    fn post_json<T: serde::de::DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &serde_json::Value,
+    ) -> Result<T> {
+        let url = format!("{}{path}", self.base_url);
+        let resp = self
+            .http
+            .post(&url)
+            .json(body)
+            .send()
+            .with_context(|| format!("POST {url}"))?
+            .error_for_status()
+            .with_context(|| format!("PS4 RPI error from {url}"))?;
+        let text = resp.text()?;
+        serde_json::from_str(&text).with_context(|| format!("parsing PS4 RPI reply: {text}"))
+    }
+
+    /// Checks whether a title (`CUSAxxxxx`) is installed on the PS4 (`POST /api/is_exists`).
+    pub fn is_exists(&self, title_id: &str) -> Result<bool> {
+        let val: serde_json::Value =
+            self.post_json("/api/is_exists", &json!({ "title_id": title_id }))?;
+        Ok(val
+            .get("exists")
+            .and_then(|v| v.as_str().map(|s| s == "true").or_else(|| v.as_bool()))
+            .unwrap_or(false))
+    }
+
+    /// Instructs the PS4 to install one or more remote HTTP `.pkg` URLs directly.
+    pub fn install_from_urls(&self, pkg_urls: &[String]) -> Result<Ps4InstallResponse> {
+        if pkg_urls.is_empty() {
+            bail!("no package URLs provided");
+        }
+        let resp: Ps4InstallResponse = self.post_json(
+            "/api/install",
+            &json!({
+                "type": "direct",
+                "packages": pkg_urls,
+            }),
+        )?;
+        if resp.status.eq_ignore_ascii_case("fail") {
+            bail!(
+                "PS4 rejected package install: {}",
+                resp.error.unwrap_or_else(|| "unknown error".into())
+            );
+        }
+        Ok(resp)
+    }
+
+    /// Starts an ephemeral local HTTP range server for `local_pkg` and sends its
+    /// LAN URL to the PS4 Remote Package Installer. Keep the returned
+    /// [`LocalPkgServer`] alive until the PS4 finishes downloading.
+    pub fn install_local_pkg(
+        &self,
+        local_pkg: &Path,
+        advertise_host: Option<&str>,
+    ) -> Result<(Ps4InstallResponse, LocalPkgServer)> {
+        let server = LocalPkgServer::start(local_pkg, advertise_host)?;
+        let resp = self.install_from_urls(std::slice::from_ref(&server.url))?;
+        Ok((resp, server))
+    }
+
+    /// Queries progress of an active PS4 install task (`POST /api/get_task_progress`).
+    pub fn get_task_progress(&self, task_id: i64) -> Result<Ps4TaskProgress> {
+        self.post_json("/api/get_task_progress", &json!({ "task_id": task_id }))
+    }
+
+    /// Uninstalls a PS4 game by Title ID (`POST /api/uninstall_game`).
+    pub fn uninstall_game(&self, title_id: &str) -> Result<()> {
+        let val: serde_json::Value =
+            self.post_json("/api/uninstall_game", &json!({ "title_id": title_id }))?;
+        if val.get("status").and_then(|v| v.as_str()) == Some("fail") {
+            bail!("PS4 uninstall_game failed: {val}");
+        }
+        Ok(())
+    }
+
+    /// Uninstalls a PS4 game patch (`POST /api/uninstall_patch`).
+    pub fn uninstall_patch(&self, title_id: &str) -> Result<()> {
+        let val: serde_json::Value =
+            self.post_json("/api/uninstall_patch", &json!({ "title_id": title_id }))?;
+        if val.get("status").and_then(|v| v.as_str()) == Some("fail") {
+            bail!("PS4 uninstall_patch failed: {val}");
+        }
+        Ok(())
+    }
+
+    /// Uninstalls a PS4 DLC by Content ID (`POST /api/uninstall_dlc`).
+    pub fn uninstall_dlc(&self, content_id: &str) -> Result<()> {
+        let val: serde_json::Value =
+            self.post_json("/api/uninstall_dlc", &json!({ "content_id": content_id }))?;
+        if val.get("status").and_then(|v| v.as_str()) == Some("fail") {
+            bail!("PS4 uninstall_dlc failed: {val}");
+        }
+        Ok(())
+    }
+}
+
+/// Ephemeral single-file HTTP/1.1 server supporting `HEAD` and `Range: bytes=…`
+/// (`206 Partial Content`) so PS4 Remote Package Installer can stream local `.pkg`
+/// files directly from this machine over the LAN.
+pub struct LocalPkgServer {
+    pub url: String,
+    stop: Arc<AtomicBool>,
+}
+
+impl LocalPkgServer {
+    pub fn start(local_pkg: &Path, advertise_host: Option<&str>) -> Result<Self> {
+        if !local_pkg.is_file() {
+            bail!("local package does not exist: {}", local_pkg.display());
+        }
+        let listener = TcpListener::bind("0.0.0.0:0").context("binding local PKG HTTP server")?;
+        let port = listener.local_addr()?.port();
+        listener.set_nonblocking(true)?;
+
+        let host = advertise_host
+            .map(str::to_string)
+            .or_else(|| crate::discovery::detect_local_ipv4().map(|ip| ip.to_string()))
+            .unwrap_or_else(|| "127.0.0.1".to_string());
+        let fname = local_pkg
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(|n| safe_path::clean_segment(Some(n)))
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "package.pkg".to_string());
+        let url = format!("http://{host}:{port}/{fname}");
+
+        let path = local_pkg.to_path_buf();
+        let stop = Arc::new(AtomicBool::new(false));
+        let stop_bg = Arc::clone(&stop);
+
+        thread::spawn(move || {
+            while !stop_bg.load(Ordering::Relaxed) {
+                match listener.accept() {
+                    Ok((stream, _)) => {
+                        let p = path.clone();
+                        thread::spawn(move || {
+                            let _ = serve_pkg_request(stream, &p);
+                        });
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                        thread::sleep(Duration::from_millis(10));
+                    }
+                    Err(_) => break,
+                }
+            }
+        });
+
+        Ok(Self { url, stop })
+    }
+}
+
+impl Drop for LocalPkgServer {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+    }
+}
+
+fn serve_pkg_request(mut stream: std::net::TcpStream, pkg_path: &Path) -> Result<()> {
+    let _ = stream.set_nonblocking(false);
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
+    let mut reader = BufReader::new(stream.try_clone()?);
+    let mut req_line = String::new();
+    if reader.read_line(&mut req_line)? == 0 {
+        return Ok(());
+    }
+    let method = req_line.split_whitespace().next().unwrap_or("GET");
+
+    let mut range_header = None;
+    loop {
+        let mut h = String::new();
+        let n = reader.read_line(&mut h)?;
+        if n == 0 || h == "\r\n" || h == "\n" {
+            break;
+        }
+        if let Some((k, v)) = h.split_once(':')
+            && k.trim().eq_ignore_ascii_case("Range")
+        {
+            range_header = Some(v.trim().to_string());
+        }
+    }
+
+    let mut file = File::open(pkg_path)?;
+    let total = file.metadata()?.len();
+    let (start, end, partial) = match range_header.and_then(|r| parse_byte_range(&r, total)) {
+        Some((s, e)) => (s, e, true),
+        None => (0, total.saturating_sub(1), false),
+    };
+    let len = if total == 0 { 0 } else { end - start + 1 };
+
+    if partial {
+        write!(
+            stream,
+            "HTTP/1.1 206 Partial Content\r\nContent-Type: application/octet-stream\r\nAccept-Ranges: bytes\r\nContent-Range: bytes {start}-{end}/{total}\r\nContent-Length: {len}\r\nConnection: close\r\n\r\n"
+        )?;
+    } else {
+        write!(
+            stream,
+            "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nAccept-Ranges: bytes\r\nContent-Length: {len}\r\nConnection: close\r\n\r\n"
+        )?;
+    }
+
+    if !method.eq_ignore_ascii_case("HEAD") && len > 0 {
+        file.seek(SeekFrom::Start(start))?;
+        let mut limited = file.take(len);
+        std::io::copy(&mut limited, &mut stream)?;
+    }
+    stream.flush()?;
+    Ok(())
+}
+
+fn parse_byte_range(header: &str, total: u64) -> Option<(u64, u64)> {
+    let spec = header.strip_prefix("bytes=")?;
+    let (s, e) = spec.split_once('-')?;
+    let start: u64 = s.trim().parse().ok()?;
+    let end: u64 = if e.trim().is_empty() {
+        total.saturating_sub(1)
+    } else {
+        e.trim().parse::<u64>().ok()?.min(total.saturating_sub(1))
+    };
+    if start <= end && start < total {
+        Some((start, end))
+    } else {
+        None
+    }
+}
 
 /// Copies a local PS4 `.pkg` or homebrew file safely onto a mounted USB drive
 /// (`Ps4UsbCopy` parity), guarding against path traversal and blank filenames.
@@ -85,6 +389,29 @@ mod tests {
         assert_eq!(fs::read(&copied).unwrap(), b"PKG-DATA");
 
         assert!(copy_to_usb(&src, &usb_dir, Some("../escape")).is_err());
+        let _ = fs::remove_dir_all(base);
+    }
+
+    #[test]
+    fn local_pkg_server_supports_full_and_range_requests() {
+        let base = std::env::temp_dir().join(format!("moddeck-ps4-srv-{}", std::process::id()));
+        fs::create_dir_all(&base).unwrap();
+        let pkg = base.join("test.pkg");
+        fs::write(&pkg, b"0123456789ABCDEF").unwrap();
+
+        let srv = LocalPkgServer::start(&pkg, Some("127.0.0.1")).unwrap();
+        let client = reqwest::blocking::Client::new();
+        let full = client.get(&srv.url).send().unwrap().bytes().unwrap();
+        assert_eq!(&full[..], b"0123456789ABCDEF");
+
+        let partial = client
+            .get(&srv.url)
+            .header("Range", "bytes=4-9")
+            .send()
+            .unwrap();
+        assert_eq!(partial.status().as_u16(), 206);
+        assert_eq!(&partial.bytes().unwrap()[..], b"456789");
+
         let _ = fs::remove_dir_all(base);
     }
 }

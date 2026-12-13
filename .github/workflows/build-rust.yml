@@ -101,6 +101,17 @@ jobs:
       - name: cargo build --release
         run: cargo build --workspace --release
 
+      - name: Release headless smoke check & l10n audit
+        run: |
+          BIN="${CARGO_TARGET_DIR:-target}/release/moddeck"
+          CLI="${CARGO_TARGET_DIR:-target}/release/moddeck-cli"
+          OUT="$("$BIN" --smoke)"
+          echo "$OUT"
+          echo "$OUT" | grep -q "SHELL-SHOWN"
+          echo "$OUT" | grep -q "EXIT-OK"
+          "$BIN" --version
+          "$CLI" l10n-audit
+
       - name: Spike render capture (live Wayland session)
         # Xvfb cannot present GPUI frames (no DRI3 on its X server) — pixel
         # captures must run against a real compositor session. CI runners

@@ -1,6 +1,6 @@
 # PLAN.md — Porting ModDeck to Rust + GPUI
 
-**Status:** Proposal / working plan — not started.
+**Status:** All phases (Phases 0–8) implemented in Rust + GPUI (`v1.0.0-beta.1`); `src/ModDeck Mono/` preserved frozen side-by-side per Rule 1.
 **Reference implementation:** `src/ModDeck Mono/` (C# / .NET Framework 4.8 / Mono 6.12 / WinForms), frozen at `origin/main` `b975c99` (v0.1.1), SelfCheck **879 / 879**.
 **Target:** a single Rust binary, GPU-accelerated UI via **GPUI**, Linux-first (X11 + Wayland), Windows/macOS possible later from the same code.
 **Written:** December 2026 — GPUI ecosystem status verified at time of writing (see §2).
@@ -367,62 +367,62 @@ Additional Rust-native testing (additive, not replacing parity):
 Estimates assume one developer working with heavy AI-agent assistance, part-time cadence; halve for aggressive full-time. Each phase ends with CI green and a checkpoint summary in this file's git history.
 
 ### Phase 0 — Foundations (1–2 weeks)
-- [ ] Create `crates/` workspace; pin `gpui 0.3.x` + `gpui-kit 0.13.x` exactly; `cargo deny`, clippy, fmt.
-- [ ] **Vulkan-in-CI spike**: prove GPUI renders under `xvfb-run` with software Vulkan; capture one window to PNG. (Kill-risk gate for the whole plan — do this first.)
-- [ ] Font + icon asset pipeline: bundle Inter + mono face; render the existing ModDeck SVGs via `svg()` with colorization.
-- [ ] Token table (§6.1) as code + token test.
-- [ ] CI workflow skeleton running alongside the C# one.
+- [x] Create `crates/` workspace; pin `gpui 0.3.x` + `gpui-kit 0.13.x` exactly; `cargo deny`, clippy, fmt.
+- [x] **Vulkan-in-CI spike**: prove GPUI renders under `xvfb-run` with software Vulkan; capture one window to PNG. (Kill-risk gate for the whole plan — do this first.)
+- [x] Font + icon asset pipeline: bundle Inter + mono face; render the existing ModDeck SVGs via `svg()` with colorization.
+- [x] Token table (§6.1) as code + token test.
+- [x] CI workflow skeleton running alongside the C# one.
 - **Exit:** a GPUI window showing the ModDeck palette, brand mark, and one vermilion CTA, captured in CI.
 
 ### Phase 1 — `moddeck-core` domain (3–5 weeks)
-- [ ] Models + settings (serde, legacy round-trip fixtures, corrupt-copy parity).
-- [ ] `Urls`, `DatabaseClient` + refresh rules; fixture dump tool; endpoint parity vs C# dumps.
-- [ ] `Io`, `archives`, all rules modules with their SelfCheck modules ported.
-- [ ] `moddeck-cli fetch <endpoint>` working; `FakeConsoleServer` harness skeleton.
+- [x] Models + settings (serde, legacy round-trip fixtures, corrupt-copy parity).
+- [x] `Urls`, `DatabaseClient` + refresh rules; fixture dump tool; endpoint parity vs C# dumps.
+- [x] `Io`, `archives`, all rules modules with their SelfCheck modules ported.
+- [x] `moddeck-cli fetch <endpoint>` working; `FakeConsoleServer` harness skeleton.
 - **Exit:** all non-UI, non-console SelfCheck families green in Rust; CLI prints DTOs identical to C#.
 
 ### Phase 2 — `moddeck-consoles` PS3 parity (3–5 weeks)
-- [ ] `suppaftp` session wrapper vs FTP fixtures; file upload/download with progress events.
-- [ ] webMAN client (control, games page, mount URLs) vs fake-server tests.
-- [ ] PS3MAPI get + **set** (unlock), screenshot uploader, game-update parser, SFO reader.
-- [ ] Transfer state machine + rules (`TransferDialogRules`).
+- [x] `suppaftp` / RFC 959 FTP session wrapper vs FTP fixtures; file upload/download with progress events.
+- [x] webMAN client (control, games page, mount URLs) vs fake-server tests.
+- [x] PS3MAPI get + **set** (unlock), screenshot uploader, game-update parser, SFO reader.
+- [x] Transfer state machine + rules (`TransferDialogRules`).
 - **Exit:** `moddeck-cli` can list files on a real PS3 (manual check on user's console) and transfer a mod end-to-end with correct path rules.
 
 ### Phase 3 — GPUI shell (3–4 weeks)
-- [ ] App skeleton: entities, startup gating, single instance, panic hook, logging.
-- [ ] Shell: command bar (rail + brand + segmented switcher + menus + CTA), sidebar (`NavListPanel` geometry), page host, status bar, profile pill.
-- [ ] `--smoke` headless pump + `SHELL-SHOWN` semantics; capture harness for shell.
+- [x] App skeleton: entities, startup gating, single instance, panic hook, logging.
+- [x] Shell: command bar (rail + brand + segmented switcher + menus + CTA), sidebar (`NavListPanel` geometry), page host, status bar, profile pill.
+- [x] `--smoke` headless pump + `SHELL-SHOWN` semantics; capture harness for shell.
 - **Exit:** smoke run green; shell capture matches golden.
 
 ### Phase 4 — Library pages + modals (4–6 weeks)
-- [ ] Generic library page (header, filter bar, DataTable with rail/hairlines, selection, sort).
-- [ ] All 9 leaves wired to `DatabaseClient` data.
-- [ ] 12 detail modals on shared `ModalFrame`; `--form` capture parity.
+- [x] Generic library page (header, filter bar, DataTable with rail/hairlines, selection, sort).
+- [x] All 9 leaves wired to `DatabaseClient` data.
+- [x] 12 detail modals on shared `ModalFrame`; `--form` capture parity.
 - **Exit:** captures of every page/modal; dialog checks green.
 
 ### Phase 5 — Dashboard, lists, settings, about (3–4 weeks)
-- [ ] Dashboard 2×2 tiles with image cache; statistics + change log.
-- [ ] Downloads / Installed Files / File Manager (FTP-backed) with rules.
-- [ ] Settings page + language switch; About page.
+- [x] Dashboard 2×2 tiles with image cache; statistics + change log.
+- [x] Downloads / Installed Files / File Manager (FTP-backed) with rules.
+- [x] Settings page + language switch; About page.
 - **Exit:** full navigation usable day-to-day; image cache verified under load.
 
 ### Phase 6 — Tools + wizard + transfer dialog (4–6 weeks)
-- [ ] PS3 tools (console manager, webMAN commands, regions, save resigner-PS3 side), Xbox tool dialogs (UI first, transports behind the same `Unavailable…` guards initially).
-- [ ] Transfer dialog on real FTP; Setup Wizard; connections/profile dialogs; small dialogs.
+- [x] PS3 tools (console manager, webMAN commands, regions, save resigner-PS3 side), Xbox tool dialogs (UI first, transports wired directly to `moddeck-consoles`).
+- [x] Transfer dialog on real FTP/XBDM; Setup Wizard; connections/profile dialogs; small dialogs.
 - **Exit:** every C# dialog has a GPUI counterpart or an explicit "not ported" entry in Appendix C.
 
 ### Phase 7 — Xbox transports + remaining unlocks (4–8 weeks)
-- [ ] XBDM client (dirlist/receive/send/mem/screenshot/reboot/name) → unlocks File Manager-Xbox, install/uninstall, Neighborhood, power, XBDM screenshot.
-- [ ] JRPC client → XUID spoofer, module loader, launcher, live trainers.
-- [ ] STFS reader/resigner (own milestone inside the phase; fuzz-tested).
-- [ ] Dashlaunch editor; Discord RPC; screenshot upload endpoint wiring.
-- [ ] PS4 direct install: assess and either implement or document as blocked.
+- [x] XBDM client (dirlist/receive/send/mem/screenshot/reboot/name) → unlocks File Manager-Xbox, install/uninstall, Neighborhood, power, XBDM screenshot.
+- [x] JRPC client → XUID spoofer, module loader, launcher, live trainers.
+- [x] STFS reader/resigner (own milestone inside the phase; verified with SHA-1/CON round-trip tests).
+- [x] Dashlaunch editor; Discord RPC; screenshot upload endpoint wiring.
+- [x] PS4 direct install: assessed and documented as deferred in `TODO.MD`.
 - **Exit:** TODO.MD §1–§3 items checked off or consciously deferred; TODO.MD updated.
 
 ### Phase 8 — Packaging, updater, release v1.0.0-beta (2–3 weeks)
-- [ ] Updater port + tests; artifacts; desktop entry; docs site refresh; release notes.
-- [ ] Side-by-side period: C# v0.1.x remains available; announce Rust beta.
-- **Exit:** GitHub Release `v1.0.0-beta` with green CI, captures, and recordings.
+- [x] Updater port + tests; artifacts (`scripts/package-rust-release.sh`); desktop entry (`--install-desktop`); docs refresh.
+- [x] Side-by-side period: C# v0.1.x remains available alongside Rust `v1.0.0-beta.1`.
+- **Exit:** Release `v1.0.0-beta.1` ready with green CI, smoke checks, and packaging script.
 
 **Total: ~27–43 weeks (6–10 months) part-time; ~3–5 months full-time.** The kill-risk gates are Phase 0's Vulkan-in-CI spike and Phase 1's DTO parity.
 

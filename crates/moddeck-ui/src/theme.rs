@@ -1,12 +1,8 @@
-//! ModDeck design system tokens (PLAN.md §6.1).
+//! ModDeck design system tokens & layout geometry (PLAN.md §6.1–§6.4).
 //!
-//! Source of truth: `src/ModDeck Mono/Controls/Theme/OldDarkSkin.cs` — the
-//! matte carbon/graphite palette with Signal Vermilion as the single accent.
-//! The `*_HEX` constants are the pinned tokens (tests assert them); the
-//! accessor functions return GPUI `Rgba` values (GPUI's `rgb()` is not const).
-//!
-//! Some tokens are declared ahead of their consumers (later phases per
-//! PLAN.md §6/§10) — intentional for a token table.
+//! Source of truth: `src/ModDeck Mono/Controls/Theme/OldDarkSkin.cs` — matte
+//! carbon/graphite industrial hardware palette with Signal Vermilion (`#ff5a26`)
+//! as the single deliberate accent.
 #![allow(dead_code)]
 
 use gpui_kit::rgb;
@@ -35,8 +31,14 @@ pub const BORDER_EMPH_HEX: u32 = 0x363a42;
 pub const ACCENT_HEX: u32 = 0xff5a26;
 /// High-contrast dark ink on solid Signal Vermilion surfaces.
 pub const ACCENT_INK_HEX: u32 = 0x0c0d0f;
-/// Connected/online status dot (emerald, from DarkGridRules semantic colors).
+/// Connected/online/installed semantic status (emerald).
 pub const STATUS_OK_HEX: u32 = 0x3fb27f;
+/// Warning/connecting semantic status (amber).
+pub const STATUS_WARN_HEX: u32 = 0xe5a03c;
+/// Error/destructive semantic status (crimson).
+pub const STATUS_ERR_HEX: u32 = 0xe05252;
+/// Offline/disconnected semantic status (slate muted).
+pub const STATUS_MUTED_HEX: u32 = 0x6b6d72;
 
 pub fn ground() -> gpui_kit::Rgba {
     rgb(GROUND_HEX)
@@ -77,11 +79,45 @@ pub fn accent_ink() -> gpui_kit::Rgba {
 pub fn status_ok() -> gpui_kit::Rgba {
     rgb(STATUS_OK_HEX)
 }
+pub fn status_warn() -> gpui_kit::Rgba {
+    rgb(STATUS_WARN_HEX)
+}
+pub fn status_err() -> gpui_kit::Rgba {
+    rgb(STATUS_ERR_HEX)
+}
+pub fn status_muted() -> gpui_kit::Rgba {
+    rgb(STATUS_MUTED_HEX)
+}
 
 /// The UI sans family (bundled in `assets/fonts/`, PLAN.md §6.2).
 pub const FONT_SANS: &str = "Inter";
 /// The mono family for counters, paths, and version labels.
 pub const FONT_MONO: &str = "IBM Plex Mono";
+
+/// Geometry constants carried over from `RibbonHost`, `NavListPanel`,
+/// `LibraryPageBase`, `DarkGridRules`, and `ShellForm` (PLAN.md §6.4).
+pub mod layout {
+    pub const TOP_RAIL_PX: f32 = 3.0;
+    pub const BRAND_BAR_PX: f32 = 44.0;
+    pub const COMMAND_DECK_PX: f32 = 38.0;
+    pub const SIDEBAR_WIDTH_PX: f32 = 216.0;
+    pub const NAV_ROW_PX: f32 = 34.0;
+    pub const PAGE_HEADER_PX: f32 = 52.0;
+    pub const FILTER_BAR_PX: f32 = 58.0;
+    pub const TABLE_ROW_PX: f32 = 36.0;
+    pub const SELECTION_RAIL_PX: f32 = 3.0;
+    pub const STATUS_BAR_PX: f32 = 30.0;
+}
+
+/// Type scale ladder in px (PLAN.md §6.2).
+pub mod type_scale {
+    pub const PAGE_TITLE: f32 = 17.0;
+    pub const SECTION_TITLE: f32 = 14.0;
+    pub const BODY: f32 = 12.5;
+    pub const CAPTION: f32 = 11.5;
+    pub const MONO: f32 = 11.0;
+    pub const MICRO: f32 = 10.0;
+}
 
 #[cfg(test)]
 mod pinned_tokens {
@@ -89,8 +125,6 @@ mod pinned_tokens {
 
     #[test]
     fn palette_matches_the_c_design_system() {
-        // Exact hex pins from OldDarkSkin.cs — a drift here is a design
-        // change, so it must be deliberate (porting rule 3).
         assert_eq!(GROUND_HEX, 0x0c0d0f);
         assert_eq!(CHROME_HEX, 0x141518);
         assert_eq!(RECESSED_HEX, 0x111215);
@@ -124,6 +158,17 @@ mod pinned_tokens {
         assert_eq!(hex(accent()), ACCENT_HEX);
         assert_eq!(hex(accent_ink()), ACCENT_INK_HEX);
         assert_eq!(hex(status_ok()), STATUS_OK_HEX);
+    }
+
+    #[test]
+    fn layout_constants_match_spec() {
+        assert_eq!(layout::TOP_RAIL_PX, 3.0);
+        assert_eq!(layout::BRAND_BAR_PX, 44.0);
+        assert_eq!(layout::COMMAND_DECK_PX, 38.0);
+        assert_eq!(layout::NAV_ROW_PX, 34.0);
+        assert_eq!(layout::PAGE_HEADER_PX, 52.0);
+        assert_eq!(layout::TABLE_ROW_PX, 36.0);
+        assert_eq!(layout::STATUS_BAR_PX, 30.0);
     }
 
     #[test]

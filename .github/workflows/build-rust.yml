@@ -18,6 +18,8 @@ on:
 
 # Cancel superseded runs: key on the head SHA so a push and its PR-sync event
 # share one group instead of running the whole matrix twice.
+# Runs on GitHub (GARM-provisioned moddeck-x64 runners) and on the Gitea
+# mirror via GARM's gitea forge — same file, same gates, both forges.
 concurrency:
   group: build-rust-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}

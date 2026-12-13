@@ -6,6 +6,7 @@
 //! `Tests/SelfCheck`.
 
 pub mod announcements;
+pub mod console_paths;
 pub mod database;
 pub mod enums;
 pub mod game_updates;
@@ -16,6 +17,7 @@ pub mod rules;
 pub mod safe_path;
 pub mod settings;
 pub mod shims;
+pub mod simple_cache;
 pub mod urls;
 
 /// Application name, matching the C# implementation's user-visible branding.

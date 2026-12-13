@@ -1,6 +1,23 @@
 //! User data folders (port of `src/ModDeck Mono/Io/UserFolders.cs` and
-//! `UserDataRoot.cs`) — the layout under `~/.config/ModDeck/` shared with
-//! the C# releases.
+//! `UserDataRoot.cs`) — cross-platform layout under `~/.config/ModDeck/` (Linux),
+//! `~/Library/Application Support/ModDeck/` (macOS), and `%APPDATA%\ModDeck\` (Windows).
+
+/// Returns true when `p` is a rooted absolute path on Unix (`/…`) or Windows
+/// (`\\…`, `C:\…`, `C:/…`).
+fn is_rooted_path(p: &str) -> bool {
+    let trimmed = p.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    if trimmed.starts_with('/') || trimmed.starts_with('\\') {
+        return true;
+    }
+    let bytes = trimmed.as_bytes();
+    bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (bytes[2] == b'\\' || bytes[2] == b'/')
+}
 
 /// Port of `UserDataRoot.Resolve` — pure; pass values in, read nothing.
 ///
@@ -14,10 +31,7 @@ pub fn resolve_user_data_root(
     home_folder: Option<&str>,
 ) -> String {
     fn is_rooted(p: Option<&str>) -> bool {
-        match p {
-            Some(v) if !v.trim().is_empty() => v.starts_with('/') || v.starts_with('\\'),
-            _ => false,
-        }
+        p.is_some_and(is_rooted_path)
     }
 
     if is_rooted(application_data_folder) {
@@ -27,16 +41,54 @@ pub fn resolve_user_data_root(
         return xdg_config_home.unwrap().to_string();
     }
     if is_rooted(home_folder) {
-        return format!("{}/.config", home_folder.unwrap().trim_end_matches('/'));
+        let home = home_folder.unwrap();
+        if home.contains('\\') {
+            return format!("{}\\.config", home.trim_end_matches('\\'));
+        }
+        return format!("{}/.config", home.trim_end_matches('/'));
     }
     application_data_folder.unwrap_or_default().to_string()
 }
 
 /// The resolved root for this machine and user (C# `UserDataRoot.Current`).
 pub fn user_data_root() -> String {
-    let home = std::env::var("HOME").ok();
-    let xdg = std::env::var("XDG_CONFIG_HOME").ok();
-    resolve_user_data_root(None, xdg.as_deref(), home.as_deref())
+    #[cfg(target_os = "windows")]
+    {
+        let appdata = std::env::var("APPDATA")
+            .ok()
+            .filter(|v| !v.trim().is_empty());
+        let profile = std::env::var("USERPROFILE")
+            .ok()
+            .filter(|v| !v.trim().is_empty());
+        let fallback_appdata = profile
+            .as_deref()
+            .map(|p| format!("{}\\AppData\\Roaming", p.trim_end_matches('\\')));
+        resolve_user_data_root(
+            appdata.as_deref().or(fallback_appdata.as_deref()),
+            None,
+            profile.as_deref(),
+        )
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let home = std::env::var("HOME").ok();
+        let xdg = std::env::var("XDG_CONFIG_HOME").ok();
+        let mac_app_support = home
+            .as_deref()
+            .filter(|h| is_rooted_path(h))
+            .map(|h| format!("{}/Library/Application Support", h.trim_end_matches('/')));
+        resolve_user_data_root(
+            xdg.as_deref().or(mac_app_support.as_deref()),
+            None,
+            home.as_deref(),
+        )
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        let home = std::env::var("HOME").ok();
+        let xdg = std::env::var("XDG_CONFIG_HOME").ok();
+        resolve_user_data_root(None, xdg.as_deref(), home.as_deref())
+    }
 }
 
 // ---- DefaultLocalFolder (port of `src/ModDeck Mono/Io/DefaultLocalFolder.cs`) ----
@@ -55,11 +107,7 @@ pub fn resolve_default_local_folder(
 ) -> String {
     fn usable(v: Option<&str>, exists: &impl Fn(&str) -> bool) -> bool {
         match v {
-            Some(path) => {
-                !path.trim().is_empty()
-                    && path.starts_with('/')
-                    && directory_exists_impl(path, exists)
-            }
+            Some(path) => is_rooted_path(path) && directory_exists_impl(path, exists),
             None => false,
         }
     }
@@ -77,9 +125,7 @@ pub fn resolve_default_local_folder(
         return application_data_folder.unwrap().to_string();
     }
     match current_folder {
-        Some(current) if !current.trim().is_empty() && current.starts_with('/') => {
-            current.to_string()
-        }
+        Some(current) if is_rooted_path(current) => current.to_string(),
         _ => String::new(),
     }
 }
@@ -87,12 +133,21 @@ pub fn resolve_default_local_folder(
 /// The default folder for this machine and user (C# `DefaultLocalFolder.Current`).
 /// Never throws and never creates a folder. Returns "" when nothing is usable.
 pub fn default_local_folder() -> String {
-    let home = std::env::var("HOME").ok().filter(|h| !h.trim().is_empty());
-    let desktop = home.as_ref().map(|h| format!("{h}/Desktop"));
+    let home = std::env::var("HOME")
+        .or_else(|_| std::env::var("USERPROFILE"))
+        .ok()
+        .filter(|h| !h.trim().is_empty());
+    let desktop = home.as_ref().map(|h| {
+        std::path::Path::new(h)
+            .join("Desktop")
+            .to_string_lossy()
+            .into_owned()
+    });
+    let app_data = user_data_root();
     resolve_default_local_folder(
         desktop.as_deref(),
         home.as_deref(),
-        None,
+        (!app_data.trim().is_empty()).then_some(app_data.as_str()),
         std::env::current_dir()
             .ok()
             .as_deref()
@@ -119,15 +174,16 @@ pub struct UserFolders {
 
 impl UserFolders {
     pub fn from_root(root: &str) -> Self {
-        let root = root.trim_end_matches('/');
-        let app_data = format!("{root}/ModDeck");
+        let sep = if root.contains('\\') { '\\' } else { '/' };
+        let root = root.trim_end_matches(['/', '\\']);
+        let app_data = format!("{root}{sep}ModDeck");
         Self {
             app_data: app_data.clone(),
-            settings_data: format!("{app_data}/SettingsData.json"),
-            backup_files_data: format!("{app_data}/BackupFilesData.json"),
-            backup_files: format!("{app_data}/Backup Files"),
-            xbox_profiles: format!("{app_data}/Xbox Profiles"),
-            logs: format!("{app_data}/Logs"),
+            settings_data: format!("{app_data}{sep}SettingsData.json"),
+            backup_files_data: format!("{app_data}{sep}BackupFilesData.json"),
+            backup_files: format!("{app_data}{sep}Backup Files"),
+            xbox_profiles: format!("{app_data}{sep}Xbox Profiles"),
+            logs: format!("{app_data}{sep}Logs"),
         }
     }
 
@@ -191,5 +247,24 @@ mod resolve {
         assert_eq!(f.backup_files, "/home/alyx/.config/ModDeck/Backup Files");
         assert_eq!(f.xbox_profiles, "/home/alyx/.config/ModDeck/Xbox Profiles");
         assert_eq!(f.logs, "/home/alyx/.config/ModDeck/Logs");
+    }
+
+    #[test]
+    fn windows_drive_and_macos_roots_resolve_cleanly() {
+        assert_eq!(
+            resolve_user_data_root(Some(r"C:\Users\Alyx\AppData\Roaming"), None, None),
+            r"C:\Users\Alyx\AppData\Roaming"
+        );
+        let win = UserFolders::from_root(r"C:\Users\Alyx\AppData\Roaming\");
+        assert_eq!(win.app_data, r"C:\Users\Alyx\AppData\Roaming\ModDeck");
+        assert_eq!(
+            win.settings_data,
+            r"C:\Users\Alyx\AppData\Roaming\ModDeck\SettingsData.json"
+        );
+        let mac = UserFolders::from_root("/Users/alyx/Library/Application Support");
+        assert_eq!(
+            mac.app_data,
+            "/Users/alyx/Library/Application Support/ModDeck"
+        );
     }
 }

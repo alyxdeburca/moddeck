@@ -572,14 +572,11 @@ impl AppState {
         };
         let plat = platform_full_name(self.active_platform);
         let activity = PresenceActivity::browsing(&page_title, plat);
-        #[cfg(unix)]
-        {
-            if let Ok(mut client) = DiscordRpcClient::connect(DEFAULT_DISCORD_APP_ID) {
-                let _ = client.set_activity(&activity);
-                self.discord_connected = true;
-            } else {
-                self.discord_connected = false;
-            }
+        if let Ok(mut client) = DiscordRpcClient::connect(DEFAULT_DISCORD_APP_ID) {
+            let _ = client.set_activity(&activity);
+            self.discord_connected = true;
+        } else {
+            self.discord_connected = false;
         }
     }
 

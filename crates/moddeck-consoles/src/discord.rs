@@ -1,14 +1,17 @@
-//! Native Linux Discord Rich Presence IPC client (PLAN.md §7 — unlocks TODO.MD §4).
+//! Native cross-platform Discord Rich Presence IPC client (PLAN.md §7 — unlocks TODO.MD §5).
 //!
-//! Speaks Discord's local Unix-socket IPC protocol directly
-//! (`$XDG_RUNTIME_DIR/discord-ipc-0..9` and Flatpak/Snap variants) with zero
-//! external dependencies. Fails gracefully when Discord is not running.
+//! Speaks Discord's local IPC protocol directly with zero external dependencies:
+//! - **Linux & macOS** (`#[cfg(unix)]`): Unix domain sockets
+//!   (`$XDG_RUNTIME_DIR/discord-ipc-0..9`, `$TMPDIR/discord-ipc-0..9`, Flatpak/Snap variants)
+//! - **Windows** (`#[cfg(windows)]`): Named pipes (`\\.\pipe\discord-ipc-0..9`)
+//!
+//! Fails gracefully when Discord is not running.
 
 use std::io::{Read, Write};
 use std::path::PathBuf;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use serde_json::json;
 
 /// Default ModDeck Discord Application Client ID.
@@ -69,7 +72,7 @@ pub fn decode_ipc_frame(reader: &mut dyn Read) -> Result<(u32, serde_json::Value
     Ok((opcode, json))
 }
 
-/// Returns candidate Unix socket paths where Discord listens on Linux.
+/// Returns candidate Unix socket paths where Discord listens on Linux & macOS.
 pub fn candidate_socket_paths() -> Vec<PathBuf> {
     let mut bases = Vec::new();
     for var in ["XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"] {
@@ -93,29 +96,66 @@ pub fn candidate_socket_paths() -> Vec<PathBuf> {
     out
 }
 
-/// Connected Discord Rich Presence IPC client (Unix sockets on Linux).
-#[cfg(unix)]
-pub struct DiscordRpcClient {
-    stream: std::os::unix::net::UnixStream,
-    nonce: u64,
+/// Returns candidate Windows named pipe paths where Discord listens.
+pub fn candidate_windows_pipes() -> Vec<String> {
+    (0..10)
+        .map(|idx| format!(r"\\.\pipe\discord-ipc-{idx}"))
+        .collect()
 }
 
 #[cfg(unix)]
+type IpcStream = std::os::unix::net::UnixStream;
+#[cfg(windows)]
+type IpcStream = std::fs::File;
+
+/// Connected Discord Rich Presence IPC client (Linux, macOS, and Windows).
+pub struct DiscordRpcClient {
+    stream: IpcStream,
+    nonce: u64,
+}
+
 impl DiscordRpcClient {
-    /// Connects to the first available Discord IPC socket and completes handshake.
+    /// Connects to the first available Discord IPC endpoint and completes handshake.
     pub fn connect(client_id: &str) -> Result<Self> {
-        for path in candidate_socket_paths() {
-            if path.exists()
-                && let Ok(client) = Self::connect_path(&path, client_id)
-            {
-                return Ok(client);
+        #[cfg(unix)]
+        {
+            for path in candidate_socket_paths() {
+                if path.exists()
+                    && let Ok(client) = Self::connect_path(&path, client_id)
+                {
+                    return Ok(client);
+                }
             }
+            bail!("Discord IPC socket not found (is Discord running?)")
         }
-        bail!("Discord IPC socket not found (is Discord running?)")
+        #[cfg(windows)]
+        {
+            for pipe in candidate_windows_pipes() {
+                if let Ok(mut stream) = std::fs::OpenOptions::new()
+                    .read(true)
+                    .write(true)
+                    .open(&pipe)
+                {
+                    let handshake =
+                        encode_ipc_frame(OP_HANDSHAKE, &json!({ "v": 1, "client_id": client_id }))?;
+                    if stream.write_all(&handshake).is_ok()
+                        && stream.flush().is_ok()
+                        && decode_ipc_frame(&mut stream).is_ok()
+                    {
+                        return Ok(Self { stream, nonce: 1 });
+                    }
+                }
+            }
+            bail!("Discord named pipe not found (is Discord running?)")
+        }
     }
 
-    /// Connects to a specific Unix socket path (also used by unit tests).
+    /// Connects to a specific Unix socket path (used on Unix and by unit tests).
+    #[cfg(unix)]
     pub fn connect_path(path: &std::path::Path, client_id: &str) -> Result<Self> {
+        use anyhow::Context;
+        use std::time::Duration;
+
         let mut stream = std::os::unix::net::UnixStream::connect(path)
             .with_context(|| format!("connecting Discord IPC socket {}", path.display()))?;
         stream.set_read_timeout(Some(Duration::from_secs(3)))?;
@@ -181,14 +221,24 @@ impl DiscordRpcClient {
     }
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod tests {
     use super::*;
-    use std::os::unix::net::UnixListener;
-    use std::thread;
 
     #[test]
+    fn windows_pipe_candidates_cover_0_through_9() {
+        let pipes = candidate_windows_pipes();
+        assert_eq!(pipes.len(), 10);
+        assert_eq!(pipes[0], r"\\.\pipe\discord-ipc-0");
+        assert_eq!(pipes[9], r"\\.\pipe\discord-ipc-9");
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn discord_ipc_handshake_and_set_activity_round_trip() {
+        use std::os::unix::net::UnixListener;
+        use std::thread;
+
         let sock_path = std::env::temp_dir().join(format!(
             "moddeck-discord-ipc-test-{}.sock",
             std::process::id()

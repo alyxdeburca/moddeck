@@ -453,7 +453,7 @@ fn render_integrations_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>)
             .gap_3()
             .child(toggle_row(
                 "tog-discord",
-                "Enable Discord Rich Presence (Linux Unix IPC)",
+                "Enable Discord Rich Presence (Linux / macOS / Windows IPC)",
                 discord_on,
                 cx.listener(|this, _, _, cx| {
                     this.state.settings.always_show_presence =
@@ -492,7 +492,7 @@ fn render_integrations_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>)
                 h_flex().pt_2().gap_2().child(
                     pill_button(
                         "install-desktop-btn",
-                        "Install Linux Desktop Entry & Icons",
+                        "Install Desktop Shortcut / App Integration",
                         false,
                     )
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -558,7 +558,7 @@ pub fn render_about_page(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -
                                                     div()
                                                         .text_size(px(type_scale::CAPTION))
                                                         .text_color(theme::text_muted())
-                                                        .child("Independent Linux native console mod manager for PlayStation 3, PlayStation 4, and Xbox 360."),
+                                                        .child("Independent native console mod manager for PlayStation 3, PlayStation 4, and Xbox 360."),
                                                 ),
                                         ),
                                 )

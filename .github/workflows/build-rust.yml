@@ -70,6 +70,13 @@ jobs:
       - name: cargo test
         run: cargo test --workspace
 
+      - name: Cross-check Windows target (x86_64-pc-windows-gnu)
+        if: matrix.os == 'moddeck-x64'
+        run: |
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+          rustup target add x86_64-pc-windows-gnu
+          cargo check --target x86_64-pc-windows-gnu --workspace
+
   # Gated on `checks`: if fmt/clippy/tests fail on either runner, the release
   # build and capture never start.
   release:
@@ -138,3 +145,56 @@ jobs:
           name: rust-spike-captures-${{ matrix.os }}
           path: captures/
           if-no-files-found: warn
+
+  checks-cross-os:
+    name: Rust checks (${{ matrix.os }})
+    if: github.server_url == 'https://github.com'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "."
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace
+
+      - name: Release headless smoke check & l10n audit (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          cargo build --workspace
+          BIN="${CARGO_TARGET_DIR:-target}/debug/moddeck"
+          CLI="${CARGO_TARGET_DIR:-target}/debug/moddeck-cli"
+          OUT="$("$BIN" --smoke)"
+          echo "$OUT"
+          echo "$OUT" | grep -q "SHELL-SHOWN"
+          echo "$OUT" | grep -q "EXIT-OK"
+          "$CLI" l10n-audit
+
+      - name: Release headless smoke check & l10n audit (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cargo build --workspace
+          $targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "target" }
+          $bin = Join-Path $targetDir "debug\moddeck.exe"
+          $cli = Join-Path $targetDir "debug\moddeck-cli.exe"
+          $out = & $bin --smoke
+          Write-Host $out
+          if (-not ($out -match "SHELL-SHOWN") -or -not ($out -match "EXIT-OK")) {
+            throw "Windows smoke check failed"
+          }
+          & $cli l10n-audit

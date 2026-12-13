@@ -1051,7 +1051,21 @@ pub mod updater {
     /// Port of `ModDeckUpdater.ParseLatestReleaseJson`: parses a GitHub
     /// `/releases/latest` JSON object into [`ModDeckReleaseInfo`]. Pure.
     /// `None` for blank text, bad JSON, a draft release, or a missing/bad tag.
+    /// Port of `ModDeckUpdater.ParseLatestReleaseJson`: parses the GitHub
+    /// `/releases/latest` payload, selecting the legacy `linux-mono` `.zip`
+    /// asset when present (or the first `.zip` otherwise).
     pub fn parse_latest_release_json(json: Option<&str>) -> Option<ModDeckReleaseInfo> {
+        parse_latest_release_json_for_target(json, "linux", "mono")
+    }
+
+    /// Parses a GitHub/Gitea `/releases/latest` JSON payload and selects the
+    /// `.zip` archive best matching `(target_os, target_arch)` (e.g.
+    /// `("linux", "x86_64")`, `("macos", "aarch64")`, `("windows", "x86_64")`).
+    pub fn parse_latest_release_json_for_target(
+        json: Option<&str>,
+        target_os: &str,
+        target_arch: &str,
+    ) -> Option<ModDeckReleaseInfo> {
         let json = json?;
         if json.trim().is_empty() {
             return None;
@@ -1064,7 +1078,8 @@ pub mod updater {
 
         let tag_name = root.get("tag_name").and_then(|v| v.as_str())?;
         let version = normalize_version_tag(Some(tag_name))?;
-        if super::update_feed::compare(Some("0.0.0"), Some(&version))
+        let core_ver = version.split(['-', '+']).next().unwrap_or(&version);
+        if super::update_feed::compare(Some("0.0.0"), Some(core_ver))
             == super::update_feed::VersionRelation::Invalid
         {
             return None;
@@ -1103,7 +1118,11 @@ pub mod updater {
         };
 
         if let Some(assets) = root.get("assets").and_then(|v| v.as_array()) {
-            let mut best_zip: Option<&serde_json::Value> = None;
+            let os_lc = target_os.to_ascii_lowercase();
+            let arch_lc = target_arch.to_ascii_lowercase();
+            let exact_token = format!("{os_lc}-{arch_lc}");
+            let mut best_zip: Option<(&serde_json::Value, u8)> = None;
+
             for token in assets {
                 let asset = match token.as_object() {
                     Some(obj) => obj,
@@ -1123,14 +1142,37 @@ pub mod updater {
                     continue;
                 }
 
-                if name.to_ascii_lowercase().ends_with(".zip")
-                    && (best_zip.is_none() || name.to_ascii_lowercase().contains("linux-mono"))
-                {
-                    best_zip = Some(token);
+                let name_lc = name.to_ascii_lowercase();
+                let is_downloadable = name_lc.ends_with(".zip")
+                    || name_lc.ends_with(".appimage")
+                    || name_lc.ends_with(".dmg")
+                    || name_lc.ends_with(".exe");
+                if !is_downloadable {
+                    continue;
+                }
+                let ext_bonus: u8 = match os_lc.as_str() {
+                    "linux" if name_lc.ends_with(".appimage") => 2,
+                    "macos" if name_lc.ends_with(".dmg") => 2,
+                    "windows" if name_lc.ends_with(".exe") => 2,
+                    _ if name_lc.ends_with(".zip") => 1,
+                    _ => 0,
+                };
+                let match_score: u8 = if name_lc.contains(&exact_token) {
+                    6
+                } else if name_lc.contains(&os_lc) {
+                    4
+                } else if name_lc.contains("linux-mono") {
+                    2
+                } else {
+                    0
+                };
+                let score = match_score + ext_bonus;
+                if best_zip.is_none_or(|(_, best_score)| score > best_score) {
+                    best_zip = Some((token, score));
                 }
             }
 
-            if let Some(best) = best_zip {
+            if let Some((best, _)) = best_zip {
                 info.asset_name = best
                     .get("name")
                     .and_then(|v| v.as_str())
@@ -1258,6 +1300,40 @@ pub mod updater {
         sb.push_str("else\n");
         sb.push_str("  nohup mono \"$INSTALL_DIR/ArisenStudioMono.exe\" >/dev/null 2>&1 &\n");
         sb.push_str("fi\n");
+        sb
+    }
+
+    /// Builds a Windows `.cmd` helper script that waits for `parent_pid` to
+    /// exit, copies staged files into `install_dir`, cleans `staging_root`,
+    /// and relaunches `moddeck.exe`. Pure.
+    pub fn build_windows_swap_and_relaunch_script(
+        parent_pid: i32,
+        staging_root: &str,
+        payload_dir: &str,
+        install_dir: &str,
+    ) -> String {
+        let mut sb = String::new();
+        sb.push_str("@echo off\r\n");
+        sb.push_str("setlocal\r\n");
+        sb.push_str(&format!("set \"OLD_PID={parent_pid}\"\r\n"));
+        sb.push_str(&format!("set \"STAGE_ROOT={staging_root}\"\r\n"));
+        sb.push_str(&format!("set \"PAYLOAD_DIR={payload_dir}\"\r\n"));
+        sb.push_str(&format!("set \"INSTALL_DIR={install_dir}\"\r\n"));
+        sb.push_str("set /a COUNT=0\r\n");
+        sb.push_str(":wait_loop\r\n");
+        sb.push_str("tasklist /FI \"PID eq %OLD_PID%\" /NH 2>nul | find \"%OLD_PID%\" >nul\r\n");
+        sb.push_str("if %errorlevel%==0 (\r\n");
+        sb.push_str("  set /a COUNT+=1\r\n");
+        sb.push_str("  if %COUNT% LSS 30 (\r\n");
+        sb.push_str("    timeout /t 1 /nobreak >nul\r\n");
+        sb.push_str("    goto wait_loop\r\n");
+        sb.push_str("  )\r\n");
+        sb.push_str(")\r\n");
+        sb.push_str("xcopy /E /Y /I \"%PAYLOAD_DIR%\\*\" \"%INSTALL_DIR%\\\" >nul\r\n");
+        sb.push_str(
+            "if exist \"%INSTALL_DIR%\\moddeck.exe\" start \"\" \"%INSTALL_DIR%\\moddeck.exe\"\r\n",
+        );
+        sb.push_str("rmdir /S /Q \"%STAGE_ROOT%\" 2>nul\r\n");
         sb
     }
 
@@ -1822,5 +1898,48 @@ mod sha256_known_answers {
             sha256_hex(b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
             "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
         );
+    }
+
+    #[test]
+    fn selects_per_os_single_file_release_assets() {
+        use super::updater::{
+            build_windows_swap_and_relaunch_script, parse_latest_release_json_for_target,
+        };
+
+        let json = r#"{
+            "tag_name": "v1.0.0-beta.1",
+            "name": "ModDeck v1.0.0-beta.1",
+            "assets": [
+                {"name": "ModDeck-1.0.0-beta.1-linux-x86_64.AppImage", "browser_download_url": "https://github.com/alyxdeburca/moddeck/releases/download/v1.0.0-beta.1/ModDeck-1.0.0-beta.1-linux-x86_64.AppImage"},
+                {"name": "ModDeck-1.0.0-beta.1-macos-aarch64.dmg", "browser_download_url": "https://github.com/alyxdeburca/moddeck/releases/download/v1.0.0-beta.1/ModDeck-1.0.0-beta.1-macos-aarch64.dmg"},
+                {"name": "ModDeck-1.0.0-beta.1-windows-x86_64-setup.exe", "browser_download_url": "https://github.com/alyxdeburca/moddeck/releases/download/v1.0.0-beta.1/ModDeck-1.0.0-beta.1-windows-x86_64-setup.exe"},
+                {"name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/alyxdeburca/moddeck/releases/download/v1.0.0-beta.1/SHA256SUMS.txt"}
+            ]
+        }"#;
+
+        let lin = parse_latest_release_json_for_target(Some(json), "linux", "x86_64").unwrap();
+        assert_eq!(
+            lin.asset_name.as_deref(),
+            Some("ModDeck-1.0.0-beta.1-linux-x86_64.AppImage")
+        );
+        let mac = parse_latest_release_json_for_target(Some(json), "macos", "aarch64").unwrap();
+        assert_eq!(
+            mac.asset_name.as_deref(),
+            Some("ModDeck-1.0.0-beta.1-macos-aarch64.dmg")
+        );
+        let win = parse_latest_release_json_for_target(Some(json), "windows", "x86_64").unwrap();
+        assert_eq!(
+            win.asset_name.as_deref(),
+            Some("ModDeck-1.0.0-beta.1-windows-x86_64-setup.exe")
+        );
+
+        let cmd = build_windows_swap_and_relaunch_script(
+            42,
+            r"C:\Temp\stage",
+            r"C:\Temp\stage\payload",
+            r"C:\Program Files\ModDeck",
+        );
+        assert!(cmd.contains("set \"OLD_PID=42\""));
+        assert!(cmd.contains("moddeck.exe"));
     }
 }

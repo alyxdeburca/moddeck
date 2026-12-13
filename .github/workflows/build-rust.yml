@@ -67,7 +67,10 @@ jobs:
       - name: cargo test
         run: cargo test --workspace
 
+  # Gated on `checks`: if fmt/clippy/tests fail on either runner, the release
+  # build and capture never start.
   release:
+    needs: [checks]
     name: Rust release + capture (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:

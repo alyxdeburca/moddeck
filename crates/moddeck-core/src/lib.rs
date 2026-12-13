@@ -5,13 +5,16 @@
 //! families follow in the next slices, check-for-check against
 //! `Tests/SelfCheck`.
 
+pub mod announcements;
 pub mod database;
 pub mod enums;
+pub mod game_updates;
 pub mod io;
 pub mod models;
 pub mod rules;
 pub mod safe_path;
 pub mod settings;
+pub mod shims;
 pub mod urls;
 
 /// Application name, matching the C# implementation's user-visible branding.

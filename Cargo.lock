@@ -4195,6 +4195,7 @@ name = "moddeck-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "jiff 1.1.1",
  "quick-xml 0.38.4",
  "reqwest",
  "serde",

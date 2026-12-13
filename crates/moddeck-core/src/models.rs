@@ -505,3 +505,85 @@ pub struct StatsData {
     #[serde(default)]
     pub total_mods: i64,
 }
+
+// ---- Backup files (port of `Models/Resources/BackupFilesData.cs`) ----
+
+/// Port of `BackupFile`.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "PascalCase", default)]
+pub struct BackupFile {
+    pub platform: crate::enums::Platform,
+    pub category_id: Option<String>,
+    pub file_name: Option<String>,
+    pub local_path: Option<String>,
+    pub install_path: Option<String>,
+    pub created_date: Option<String>,
+}
+
+impl Default for BackupFile {
+    fn default() -> Self {
+        Self {
+            platform: crate::enums::Platform::Ps3,
+            category_id: None,
+            file_name: None,
+            local_path: None,
+            install_path: None,
+            created_date: None,
+        }
+    }
+}
+
+/// Port of `BackupFilesData` — the records only; the FTP download part of
+/// `CreateBackupFile` belongs to the console layer (Phase 2).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "PascalCase", default)]
+pub struct BackupFilesData {
+    #[serde(default, rename = "BackupFiles")]
+    pub backup_files: Vec<BackupFile>,
+}
+
+impl BackupFilesData {
+    /// Port of `GetGameFileBackup`: platform equal, category id and file name
+    /// and install path contained ignoring case.
+    pub fn get_game_file_backup(
+        &self,
+        platform: crate::enums::Platform,
+        game_id: &str,
+        file_name: &str,
+        install_path: &str,
+    ) -> Option<&BackupFile> {
+        self.backup_files.iter().find(|item| {
+            item.platform == platform
+                && item
+                    .category_id
+                    .as_deref()
+                    .is_some_and(|c| c.eq_ignore_ascii_case(game_id))
+                && item.file_name.as_deref().is_some_and(|f| {
+                    f.to_ascii_lowercase()
+                        .contains(&file_name.to_ascii_lowercase())
+                })
+                && item.install_path.as_deref().is_some_and(|p| {
+                    p.to_ascii_lowercase()
+                        .contains(&install_path.to_ascii_lowercase())
+                })
+        })
+    }
+
+    /// Port of `GetGameBackupFolder(ModItemData)`: Backup Files + category id.
+    pub fn game_backup_folder(&self, category_id: &str) -> String {
+        format!(
+            "{}/{}",
+            crate::io::UserFolders::current().backup_files,
+            category_id
+        )
+    }
+
+    /// Port of `UpdateBackupFile`: add when the index is `None`, else replace.
+    pub fn update_backup_file(&mut self, index: Option<usize>, backup_file: BackupFile) {
+        match index {
+            None => self.backup_files.push(backup_file),
+            Some(i) if i < self.backup_files.len() => self.backup_files[i] = backup_file,
+            Some(_) => self.backup_files.push(backup_file),
+        }
+    }
+}

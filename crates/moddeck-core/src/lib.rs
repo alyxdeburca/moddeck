@@ -11,6 +11,7 @@ pub mod enums;
 pub mod game_updates;
 pub mod io;
 pub mod models;
+pub mod ps3_tools;
 pub mod rules;
 pub mod safe_path;
 pub mod settings;

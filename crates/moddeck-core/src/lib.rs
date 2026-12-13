@@ -46,3 +46,4 @@ mod smoke {
         assert_eq!(super::APP_DIR_NAME, "ModDeck");
     }
 }
+

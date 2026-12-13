@@ -1,0 +1,143 @@
+name: release-rust
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0-beta.1)"
+        required: true
+        default: "v1.0.0-beta.1"
+
+permissions:
+  contents: write
+
+jobs:
+  package-linux-x64:
+    name: Build & Publish Linux x86_64 Release
+    runs-on: moddeck-x64
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "."
+
+      - name: Install build & packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config zip curl jq \
+            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libxcb1-dev libxcb-render0-dev libxcb-shm0-dev libxcb-xfixes0-dev \
+            libgl1 libegl1 libvulkan1
+
+      - name: Build release binaries
+        run: cargo build --workspace --release
+
+      - name: Verify release smoke check & l10n audit
+        run: |
+          BIN="${CARGO_TARGET_DIR:-target}/release/moddeck"
+          CLI="${CARGO_TARGET_DIR:-target}/release/moddeck-cli"
+          OUT="$("$BIN" --smoke)"
+          echo "$OUT"
+          echo "$OUT" | grep -q "SHELL-SHOWN"
+          echo "$OUT" | grep -q "EXIT-OK"
+          "$BIN" --version
+          "$CLI" l10n-audit
+
+      - name: Package release archives & SHA256SUMS
+        id: pkg
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            TAG="${{ github.event.inputs.tag }}"
+          fi
+          VERSION="${TAG#v}"
+          chmod +x scripts/package-rust-release.sh
+          scripts/package-rust-release.sh "$VERSION" dist
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: moddeck-${{ steps.pkg.outputs.version }}-linux-x86_64
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/SHA256SUMS.txt
+
+      - name: Publish release on forge
+        env:
+          FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.pkg.outputs.tag }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+        run: |
+          set -euo pipefail
+          PRERELEASE=false
+          if [[ "$TAG" == *-* ]]; then
+            PRERELEASE=true
+          fi
+
+          BODY=$(cat <<EOF
+          ## ModDeck ${TAG} (Native Rust + GPUI)
+
+          Pre-release build of the native Rust + GPUI desktop client for Linux (\`x86_64\`), tested against PlayStation 3, PlayStation 4, and Xbox 360 consoles.
+
+          ### Highlights
+          - **Native Rust + GPUI Shell**: Zero Mono/WinForms runtime dependency; matte carbon/graphite UI with Signal Vermilion accents, virtualized \`uniform_list\` library tables (7,000+ PKG Store items), Favorites toggle & filter, 6 embedded languages, and global keyboard shortcuts (\`Ctrl+F\`, \`F5\`, \`Escape\`).
+          - **Console Transports & LAN Auto-Discovery**: Parallel LAN subnet scanner for PS3 (FTP + webMAN/PS3MAPI), PS4 (FTP + direct Remote Package Installer \`:12800\` with built-in HTTP/1.1 range server), and Xbox 360 (XBDM + JRPC2 + Dashlaunch + STFS save resigner with embedded file extraction & L0 hash recalculation).
+          - **Interactive Tools & File Manager**: Full editable forms across all tool dialogs and Settings paths, File Manager CRUD (upload, download, mkdir, rename, delete), live streaming transfers with \`{REGION}\`/\`{USERID}\`/\`{USBDEV}\` resolution, Discord Rich Presence + 15s live game poller, and built-in GitHub Releases auto-updater.
+
+          ### Included Assets
+          - \`moddeck-${VERSION}-linux-x86_64.tar.gz\` (\`moddeck\`, \`moddeck-cli\`, icons, docs)
+          - \`moddeck-${VERSION}-linux-x86_64.zip\`
+          - \`SHA256SUMS.txt\`
+          EOF
+          )
+
+          if [[ "$GITHUB_SERVER_URL" == "https://github.com" ]]; then
+            FLAGS=()
+            if [[ "$PRERELEASE" == "true" ]]; then
+              FLAGS+=(--prerelease)
+            fi
+            gh release create "$TAG" dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt \
+              --title "ModDeck ${TAG}" \
+              --notes "$BODY" \
+              "${FLAGS[@]}"
+          else
+            API="${GITHUB_SERVER_URL}/api/v1/repos/${GITHUB_REPOSITORY}"
+            EXISTING=$(curl -sS -H "Authorization: token ${FORGE_TOKEN}" "${API}/releases/tags/${TAG}" | jq -r '.id // empty')
+            if [[ -n "$EXISTING" ]]; then
+              REL_ID="$EXISTING"
+            else
+              PAYLOAD=$(jq -n \
+                --arg tag "$TAG" \
+                --arg name "ModDeck ${TAG}" \
+                --arg body "$BODY" \
+                --argjson pre "$PRERELEASE" \
+                '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: $pre}')
+              REL_ID=$(curl -sfS -X POST \
+                -H "Authorization: token ${FORGE_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -d "$PAYLOAD" \
+                "${API}/releases" | jq -r '.id')
+            fi
+            echo "Gitea release ID: ${REL_ID}"
+            for f in dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt; do
+              [[ -f "$f" ]] || continue
+              FNAME="$(basename "$f")"
+              echo "Uploading ${FNAME}..."
+              curl -sfS -X POST \
+                -H "Authorization: token ${FORGE_TOKEN}" \
+                -F "attachment=@${f}" \
+                "${API}/releases/${REL_ID}/assets?name=${FNAME}" >/dev/null
+            done
+          fi

@@ -176,7 +176,7 @@ pub struct GameSaveItemData {
 }
 
 /// Port of `AppItemFile` (PS4 package file entry).
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct AppItemFile {
     #[serde(default)]
@@ -229,6 +229,27 @@ pub struct AppItemData {
     pub description: Option<String>,
     #[serde(default, rename = "DownloadFiles")]
     pub download_files: Vec<AppItemFile>,
+}
+
+/// Manual so `created_by` matches the serde default ("Unknown"), keeping
+/// `Default` coherent with `Deserialize`.
+impl Default for AppItemData {
+    fn default() -> Self {
+        AppItemData {
+            platform: None,
+            id: 0,
+            category_id: String::new(),
+            name: String::new(),
+            created_by: default_unknown(),
+            submitted_by: None,
+            version: None,
+            playable_version: None,
+            content_id: None,
+            title_id: None,
+            description: None,
+            download_files: Vec::new(),
+        }
+    }
 }
 
 /// Port of `PackageItemData` (PS3 PKG store entries).

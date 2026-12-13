@@ -6,30 +6,30 @@
 //! `Tests/SelfCheck`.
 
 pub mod announcements;
+pub mod app_install;
+pub mod app_texts;
 pub mod console_paths;
 pub mod database;
 pub mod downloads;
 pub mod enums;
 pub mod game_updates;
+pub mod hdkey;
 pub mod installed_filter;
 pub mod io;
+pub mod l10n;
+pub mod library_text;
 pub mod models;
+pub mod platform_text;
 pub mod ps3_tools;
 pub mod rules;
+pub mod runtime_rules;
 pub mod safe_path;
 pub mod settings;
 pub mod shims;
 pub mod simple_cache;
-pub mod urls;
-pub mod hdkey;
-pub mod library_text;
-pub mod platform_text;
-pub mod webman_rules;
-pub mod runtime_rules;
-pub mod app_install;
 pub mod tool_rules;
-pub mod app_texts;
-pub mod l10n;
+pub mod urls;
+pub mod webman_rules;
 
 /// Application name, matching the C# implementation's user-visible branding.
 pub const APP_NAME: &str = "ModDeck";

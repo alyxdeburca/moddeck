@@ -4,7 +4,6 @@
 //! `Forms/Dashboard/DashboardModels.cs`).
 
 use crate::safe_path::ensure_under_root;
-use anyhow::Result;
 use std::path::Path;
 
 /// What the Downloads page's Delete All command would remove. Filled by

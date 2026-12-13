@@ -10,6 +10,7 @@ pub mod console_paths;
 pub mod database;
 pub mod enums;
 pub mod game_updates;
+pub mod installed_filter;
 pub mod io;
 pub mod models;
 pub mod ps3_tools;

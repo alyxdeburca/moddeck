@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/moddeck-core",
+    "crates/moddeck-consoles",
     "crates/moddeck-ui",
     "crates/moddeck-cli",
 ]

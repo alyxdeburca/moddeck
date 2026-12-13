@@ -1,0 +1,467 @@
+//! Xbox 360 XBDM (Xbox Debug Monitor) TCP client — port 731 (PLAN.md §9.2).
+//!
+//! Unlocks TODO.MD §1–§2:
+//! - Console connection, Neighborhood name (`dbgname`), and console info
+//! - File Manager & TransferDialog via [`ConsoleFileService`] (`dirlist`, `getfile`, `sendfile`, `mkdir`, `delete`, `rename`)
+//! - Memory read/write (`getmem`, `setmem`)
+//! - Screenshot capture (`screenshot`), power/reboot (`magicboot` / `reboot`)
+
+use std::fs::File;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use anyhow::{Context, Result, anyhow, bail};
+use moddeck_core::console_service::{
+    ByteProgress, ConsoleFileService, ConsolePowerAction, RemoteEntry,
+};
+
+pub const DEFAULT_XBDM_PORT: u16 = 731;
+
+/// Configuration for connecting to an RGH/JTAG Xbox 360 running XBDM.
+#[derive(Debug, Clone)]
+pub struct XbdmConfig {
+    pub host: String,
+    pub port: u16,
+    pub timeout: Duration,
+}
+
+impl XbdmConfig {
+    pub fn new(host: impl Into<String>, port: u16) -> Self {
+        Self {
+            host: host.into(),
+            port: if port == 0 { DEFAULT_XBDM_PORT } else { port },
+            timeout: Duration::from_secs(12),
+        }
+    }
+}
+
+/// Live XBDM TCP session implementing [`ConsoleFileService`].
+pub struct XbdmClient {
+    config: XbdmConfig,
+    reader: BufReader<TcpStream>,
+}
+
+impl XbdmClient {
+    pub fn connect(config: XbdmConfig) -> Result<Self> {
+        let addr: SocketAddr = (config.host.as_str(), config.port)
+            .to_socket_addrs()
+            .with_context(|| format!("resolving XBDM {}:{}", config.host, config.port))?
+            .next()
+            .ok_or_else(|| anyhow!("no address for XBDM {}:{}", config.host, config.port))?;
+        let stream = TcpStream::connect_timeout(&addr, config.timeout)
+            .with_context(|| format!("connecting to XBDM {addr}"))?;
+        stream.set_read_timeout(Some(config.timeout))?;
+        stream.set_write_timeout(Some(config.timeout))?;
+
+        let mut client = Self {
+            config,
+            reader: BufReader::new(stream),
+        };
+        let (code, msg) = client.read_status_line()?;
+        if code != 201 {
+            bail!("unexpected XBDM greeting ({code}): {msg}");
+        }
+        Ok(client)
+    }
+
+    pub fn send_command(&mut self, cmd: &str) -> Result<(u16, String)> {
+        if cmd.contains('\r') || cmd.contains('\n') {
+            bail!("XBDM command contains CR/LF characters");
+        }
+        {
+            let stream = self.reader.get_mut();
+            write!(stream, "{cmd}\r\n")?;
+            stream.flush()?;
+        }
+        self.read_status_line()
+    }
+
+    pub fn send_multiline(&mut self, cmd: &str) -> Result<Vec<String>> {
+        let (code, msg) = self.send_command(cmd)?;
+        if code != 202 {
+            bail!("XBDM expected 202 multiline response for `{cmd}`, got {code}: {msg}");
+        }
+        let mut lines = Vec::new();
+        loop {
+            let mut line = String::new();
+            let n = self.reader.read_line(&mut line)?;
+            if n == 0 {
+                bail!("XBDM closed connection mid-multiline response");
+            }
+            let trimmed = line.trim_end_matches(['\r', '\n']);
+            if trimmed == "." {
+                break;
+            }
+            lines.push(trimmed.to_string());
+        }
+        Ok(lines)
+    }
+
+    fn read_status_line(&mut self) -> Result<(u16, String)> {
+        let mut line = String::new();
+        let n = self.reader.read_line(&mut line)?;
+        if n == 0 {
+            bail!("XBDM closed connection");
+        }
+        let trimmed = line.trim_end_matches(['\r', '\n']);
+        if trimmed.len() < 3 {
+            bail!("malformed XBDM status line: {trimmed:?}");
+        }
+        let code: u16 = trimmed[..3]
+            .parse()
+            .with_context(|| format!("parsing XBDM status code from {trimmed:?}"))?;
+        let rest = trimmed[3..].trim_start_matches(['-', ' ']).to_string();
+        Ok((code, rest))
+    }
+
+    /// Reads the Xbox Neighborhood console name (`dbgname`).
+    pub fn get_console_name(&mut self) -> Result<String> {
+        let (code, msg) = self.send_command("dbgname")?;
+        if code != 200 {
+            bail!("XBDM dbgname failed ({code}): {msg}");
+        }
+        Ok(msg)
+    }
+
+    /// Updates the Xbox Neighborhood console name (`dbgname name="..."`).
+    pub fn set_console_name(&mut self, name: &str) -> Result<()> {
+        let safe = sanitize_xbdm_arg(name)?;
+        let (code, msg) = self.send_command(&format!("dbgname name=\"{safe}\""))?;
+        if code != 200 {
+            bail!("XBDM set dbgname failed ({code}): {msg}");
+        }
+        Ok(())
+    }
+
+    /// Lists available Xbox drives (`drivelist`), e.g. `Hdd1:`, `Usb0:`, `Flash:`.
+    pub fn list_drives(&mut self) -> Result<Vec<String>> {
+        let lines = self.send_multiline("drivelist")?;
+        let mut drives = Vec::new();
+        for line in lines {
+            if let Some(name) = extract_quoted_field(&line, "drivename=") {
+                drives.push(format!("{name}:\\"));
+            }
+        }
+        Ok(drives)
+    }
+
+    /// Reads raw bytes from Xbox 360 memory (`getmem addr=0x... length=0x...`).
+    pub fn get_memory(&mut self, address: u32, length: usize) -> Result<Vec<u8>> {
+        if length == 0 || length > 64 * 1024 {
+            bail!("XBDM getmem length out of range: {length}");
+        }
+        let lines =
+            self.send_multiline(&format!("getmem addr=0x{address:08X} length=0x{length:X}"))?;
+        let hex: String = lines
+            .join("")
+            .chars()
+            .filter(|c| c.is_ascii_hexdigit())
+            .collect();
+        let mut out = Vec::with_capacity(length);
+        for chunk in hex.as_bytes().as_chunks::<2>().0 {
+            if out.len() >= length {
+                break;
+            }
+            let s = std::str::from_utf8(chunk)?;
+            out.push(u8::from_str_radix(s, 16)?);
+        }
+        Ok(out)
+    }
+
+    /// Writes bytes to Xbox 360 memory (`setmem addr=0x... data=...`).
+    pub fn set_memory(&mut self, address: u32, data: &[u8]) -> Result<()> {
+        if data.is_empty() {
+            bail!("XBDM setmem payload is empty");
+        }
+        let hex: String = data.iter().map(|b| format!("{b:02X}")).collect();
+        let (code, msg) = self.send_command(&format!("setmem addr=0x{address:08X} data={hex}"))?;
+        if code != 200 {
+            bail!("XBDM setmem failed ({code}): {msg}");
+        }
+        Ok(())
+    }
+
+    /// Launches a `.xex` executable (`magicboot title="..." directory="..."`).
+    pub fn launch_xex(&mut self, title_xex: &str, directory: &str) -> Result<()> {
+        let title = normalize_xbox_path(title_xex)?;
+        let dir = normalize_xbox_path(directory)?;
+        let (code, msg) =
+            self.send_command(&format!("magicboot title=\"{title}\" directory=\"{dir}\""))?;
+        if code != 200 {
+            bail!("XBDM magicboot failed ({code}): {msg}");
+        }
+        Ok(())
+    }
+
+    /// Sends a reboot/shutdown command (`magicboot COLD` / `reboot`).
+    pub fn power(&mut self, action: ConsolePowerAction) -> Result<()> {
+        let cmd = match action {
+            ConsolePowerAction::SoftReboot => "magicboot",
+            ConsolePowerAction::HardReboot => "magicboot COLD",
+            ConsolePowerAction::Shutdown => "shutdown",
+        };
+        let (code, msg) = self.send_command(cmd)?;
+        if code != 200 {
+            bail!("XBDM power `{cmd}` failed ({code}): {msg}");
+        }
+        Ok(())
+    }
+
+    /// Captures framebuffer bytes via `screenshot` (`203- binary response`).
+    pub fn capture_screenshot(&mut self) -> Result<Vec<u8>> {
+        let (code, msg) = self.send_command("screenshot")?;
+        if code != 203 {
+            bail!("XBDM screenshot failed ({code}): {msg}");
+        }
+        // Binary header line followed by raw length-prefixed payload (4-byte LE size).
+        let mut len_buf = [0u8; 4];
+        self.reader.read_exact(&mut len_buf)?;
+        let size = u32::from_le_bytes(len_buf) as usize;
+        if size == 0 || size > 32 * 1024 * 1024 {
+            bail!("XBDM screenshot returned invalid size {size}");
+        }
+        let mut data = vec![0u8; size];
+        self.reader.read_exact(&mut data)?;
+        Ok(data)
+    }
+
+    pub fn bye(&mut self) {
+        let _ = self.send_command("bye");
+    }
+}
+
+impl ConsoleFileService for XbdmClient {
+    fn endpoint_label(&self) -> String {
+        format!("Xbox 360 XBDM {}:{}", self.config.host, self.config.port)
+    }
+
+    fn ping(&mut self) -> Result<()> {
+        let _ = self.get_console_name()?;
+        Ok(())
+    }
+
+    fn list_dir(&mut self, remote_dir: &str) -> Result<Vec<RemoteEntry>> {
+        let dir = normalize_xbox_path(remote_dir)?;
+        let lines = self.send_multiline(&format!("dirlist name=\"{dir}\""))?;
+        let base = dir.trim_end_matches('\\');
+        let mut out = Vec::new();
+        for line in lines {
+            let Some(name) = extract_quoted_field(&line, "name=") else {
+                continue;
+            };
+            if name == "." || name == ".." {
+                continue;
+            }
+            let is_dir = line.split_whitespace().any(|t| t == "directory");
+            let size_hi = extract_hex_u64(&line, "sizehi=").unwrap_or(0);
+            let size_lo = extract_hex_u64(&line, "sizelo=").unwrap_or(0);
+            let size = (size_hi << 32) | size_lo;
+            out.push(RemoteEntry {
+                full_path: format!("{base}\\{name}"),
+                name,
+                is_dir,
+                size,
+                modified: None,
+            });
+        }
+        Ok(out)
+    }
+
+    fn file_exists(&mut self, remote_path: &str) -> Result<bool> {
+        let path = normalize_xbox_path(remote_path)?;
+        let (code, _) = self.send_command(&format!("getfileattributes name=\"{path}\""))?;
+        Ok(code == 202 || code == 200)
+    }
+
+    fn create_dir_all(&mut self, remote_dir: &str) -> Result<()> {
+        let dir = normalize_xbox_path(remote_dir)?;
+        let mut parts = dir.split('\\').filter(|s| !s.is_empty());
+        let Some(drive) = parts.next() else {
+            return Ok(());
+        };
+        let mut current = drive.to_string();
+        for seg in parts {
+            current.push('\\');
+            current.push_str(seg);
+            let (code, msg) = self.send_command(&format!("mkdir name=\"{current}\""))?;
+            // 200 = created, 410 = already exists.
+            if code != 200 && code != 410 {
+                bail!("XBDM mkdir `{current}` failed ({code}): {msg}");
+            }
+        }
+        Ok(())
+    }
+
+    fn upload_file(
+        &mut self,
+        local_path: &Path,
+        remote_path: &str,
+        cancel: &AtomicBool,
+        on_progress: &mut dyn FnMut(ByteProgress),
+    ) -> Result<u64> {
+        let remote = normalize_xbox_path(remote_path)?;
+        if let Some((parent, _)) = remote.rsplit_once('\\')
+            && parent.contains('\\')
+        {
+            let _ = self.create_dir_all(parent);
+        }
+        let mut file = File::open(local_path)
+            .with_context(|| format!("opening local file {}", local_path.display()))?;
+        let total = file.metadata()?.len();
+
+        let (code, msg) =
+            self.send_command(&format!("sendfile name=\"{remote}\" length=0x{total:X}"))?;
+        if code != 204 {
+            bail!("XBDM sendfile rejected ({code}): {msg}");
+        }
+
+        let mut buf = [0u8; 32 * 1024];
+        let mut sent = 0u64;
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                bail!("XBDM upload cancelled");
+            }
+            let n = file.read(&mut buf)?;
+            if n == 0 {
+                break;
+            }
+            self.reader.get_mut().write_all(&buf[..n])?;
+            sent += n as u64;
+            on_progress(ByteProgress {
+                bytes_done: sent,
+                bytes_total: Some(total),
+                label: remote.clone(),
+            });
+        }
+        self.reader.get_mut().flush()?;
+
+        let (done_code, done_msg) = self.read_status_line()?;
+        if done_code != 200 {
+            bail!("XBDM sendfile completion error ({done_code}): {done_msg}");
+        }
+        Ok(sent)
+    }
+
+    fn download_file(
+        &mut self,
+        remote_path: &str,
+        local_path: &Path,
+        cancel: &AtomicBool,
+        on_progress: &mut dyn FnMut(ByteProgress),
+    ) -> Result<u64> {
+        let remote = normalize_xbox_path(remote_path)?;
+        let (code, msg) = self.send_command(&format!("getfile name=\"{remote}\""))?;
+        if code != 203 {
+            bail!("XBDM getfile rejected ({code}): {msg}");
+        }
+
+        let mut len_buf = [0u8; 4];
+        self.reader.read_exact(&mut len_buf)?;
+        let total = u32::from_le_bytes(len_buf) as u64;
+
+        if let Some(parent) = local_path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let mut out = File::create(local_path)?;
+        let mut buf = [0u8; 32 * 1024];
+        let mut remaining = total;
+        let mut got = 0u64;
+
+        while remaining > 0 {
+            if cancel.load(Ordering::Relaxed) {
+                bail!("XBDM download cancelled");
+            }
+            let to_read = (remaining as usize).min(buf.len());
+            let n = self.reader.read(&mut buf[..to_read])?;
+            if n == 0 {
+                bail!("XBDM connection closed during getfile");
+            }
+            out.write_all(&buf[..n])?;
+            remaining -= n as u64;
+            got += n as u64;
+            on_progress(ByteProgress {
+                bytes_done: got,
+                bytes_total: Some(total),
+                label: remote.clone(),
+            });
+        }
+        out.flush()?;
+        Ok(got)
+    }
+
+    fn delete_file(&mut self, remote_path: &str) -> Result<()> {
+        let remote = normalize_xbox_path(remote_path)?;
+        let (code, msg) = self.send_command(&format!("delete name=\"{remote}\""))?;
+        if code != 200 {
+            bail!("XBDM delete `{remote}` failed ({code}): {msg}");
+        }
+        Ok(())
+    }
+
+    fn delete_dir(&mut self, remote_dir: &str) -> Result<()> {
+        let remote = normalize_xbox_path(remote_dir)?;
+        let (code, msg) = self.send_command(&format!("delete name=\"{remote}\" dir"))?;
+        if code != 200 {
+            bail!("XBDM delete dir `{remote}` failed ({code}): {msg}");
+        }
+        Ok(())
+    }
+
+    fn rename(&mut self, from_path: &str, to_path: &str) -> Result<()> {
+        let from = normalize_xbox_path(from_path)?;
+        let to = normalize_xbox_path(to_path)?;
+        let (code, msg) = self.send_command(&format!("rename name=\"{from}\" newname=\"{to}\""))?;
+        if code != 200 {
+            bail!("XBDM rename failed ({code}): {msg}");
+        }
+        Ok(())
+    }
+}
+
+/// Validates and normalizes an Xbox 360 drive path (e.g. `Hdd1:\Content\0000000000000000`).
+pub fn normalize_xbox_path(raw: &str) -> Result<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        bail!("Xbox path is empty");
+    }
+    if trimmed.contains('\r') || trimmed.contains('\n') || trimmed.contains('"') {
+        bail!("Xbox path contains disallowed characters: {raw}");
+    }
+    let normalized = trimmed.replace('/', "\\");
+    for seg in normalized.split('\\') {
+        if seg == ".." {
+            bail!("Xbox path traversal (`..`) is forbidden: {raw}");
+        }
+    }
+    Ok(normalized)
+}
+
+fn sanitize_xbdm_arg(raw: &str) -> Result<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.contains(['\r', '\n', '"']) {
+        bail!("invalid XBDM argument: {raw:?}");
+    }
+    Ok(trimmed.to_string())
+}
+
+fn extract_quoted_field(line: &str, prefix: &str) -> Option<String> {
+    let idx = line.find(prefix)?;
+    let rest = &line[idx + prefix.len()..];
+    let after_open = rest.strip_prefix('"')?;
+    let end = after_open.find('"')?;
+    Some(after_open[..end].to_string())
+}
+
+fn extract_hex_u64(line: &str, prefix: &str) -> Option<u64> {
+    let idx = line.find(prefix)?;
+    let rest = &line[idx + prefix.len()..];
+    let token = rest.split_whitespace().next()?;
+    let hex = token
+        .strip_prefix("0x")
+        .or_else(|| token.strip_prefix("0X"))
+        .unwrap_or(token);
+    u64::from_str_radix(hex, 16).ok()
+}

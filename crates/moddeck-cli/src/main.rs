@@ -38,6 +38,8 @@ fn fetch_value(key: &str) -> anyhow::Result<serde_json::Value> {
         "xbox360/game-mods" => serde_json::to_value(c.fetch_game_mods_x360()?)?,
         "xbox360/homebrew" => serde_json::to_value(c.fetch_homebrew_x360()?)?,
         "xbox360/trainers" => serde_json::to_value(c.fetch_trainers_x360()?)?,
+        "game-saves" => serde_json::to_value(c.fetch_game_saves()?)?,
+        "moddeck-releases" => serde_json::to_value(c.fetch_moddeck_releases()?)?,
         "stats" => serde_json::to_value(c.fetch_stats()?)?,
         other => anyhow::bail!("unknown fetch key: {other} (see `fetchable`)"),
     };
@@ -60,6 +62,107 @@ fn run() -> anyhow::Result<ExitCode> {
             for (key, url) in urls::FETCHABLE {
                 println!("{key:24} {url}");
             }
+        }
+        "l10n-audit" => {
+            let rows = moddeck_core::l10n::audit_embedded_languages();
+            for row in rows {
+                println!(
+                    "{:6} {:22} entries={:4} missing_from_en={:4} problem={}",
+                    row.culture,
+                    row.display_name,
+                    row.entry_count,
+                    row.missing_from_english,
+                    row.problem.as_deref().unwrap_or("none")
+                );
+            }
+        }
+        "ps3-sfo" => {
+            let path = args
+                .next()
+                .ok_or_else(|| anyhow::anyhow!("usage: moddeck-cli ps3-sfo <PARAM.SFO>"))?;
+            let sfo = moddeck_consoles::ps3::ParamSfo::from_file(std::path::Path::new(&path))?;
+            for (k, v) in &sfo.entries {
+                println!("{k} = {v:?}");
+            }
+        }
+        "ps3-ls" => {
+            let host = args.next().ok_or_else(|| {
+                anyhow::anyhow!("usage: moddeck-cli ps3-ls <host> [remote_dir] [port]")
+            })?;
+            let dir = args.next().unwrap_or_else(|| "/dev_hdd0".to_string());
+            let port = args
+                .next()
+                .and_then(|s| s.parse::<u16>().ok())
+                .unwrap_or(21);
+            use moddeck_core::console_service::ConsoleFileService;
+            let mut ftp = moddeck_consoles::ps3::ConsoleFtpSession::connect(
+                moddeck_consoles::ps3::FtpConfig::ps3(host, port, "anonymous", "anonymous"),
+            )?;
+            for entry in ftp.list_dir(&dir)? {
+                let kind = if entry.is_dir { "DIR " } else { "FILE" };
+                println!("{kind} {:>10}  {}", entry.size, entry.full_path);
+            }
+            ftp.quit();
+        }
+        "ps3-webman" => {
+            let host = args
+                .next()
+                .ok_or_else(|| anyhow::anyhow!("usage: moddeck-cli ps3-webman <host> [port]"))?;
+            let port = args
+                .next()
+                .and_then(|s| s.parse::<u16>().ok())
+                .unwrap_or(80);
+            let wm = moddeck_consoles::ps3::WebManClient::new(&host, port)?;
+            let info = wm.fetch_console_info()?;
+            println!("{}", serde_json::to_string_pretty(&info)?);
+        }
+        "xbox-ls" => {
+            let host = args.next().ok_or_else(|| {
+                anyhow::anyhow!("usage: moddeck-cli xbox-ls <host> [remote_dir] [port]")
+            })?;
+            let dir = args.next().unwrap_or_else(|| r"Hdd1:\".to_string());
+            let port = args
+                .next()
+                .and_then(|s| s.parse::<u16>().ok())
+                .unwrap_or(moddeck_consoles::xbox360::DEFAULT_XBDM_PORT);
+            use moddeck_core::console_service::ConsoleFileService;
+            let mut xbdm = moddeck_consoles::xbox360::XbdmClient::connect(
+                moddeck_consoles::xbox360::XbdmConfig::new(host, port),
+            )?;
+            for entry in xbdm.list_dir(&dir)? {
+                let kind = if entry.is_dir { "DIR " } else { "FILE" };
+                println!("{kind} {:>10}  {}", entry.size, entry.full_path);
+            }
+            xbdm.bye();
+        }
+        "xbox-resign" => {
+            let path = args.next().ok_or_else(|| {
+                anyhow::anyhow!(
+                    "usage: moddeck-cli xbox-resign <save_file> <profile_id_hex> [console_id_hex] [device_id_hex]"
+                )
+            })?;
+            let profile = args
+                .next()
+                .ok_or_else(|| anyhow::anyhow!("missing profile_id_hex (16 hex chars)"))?;
+            let console = args.next();
+            let device = args.next();
+            let ids = moddeck_consoles::xbox360::StfsResignIds::from_hex(
+                &profile,
+                console.as_deref(),
+                device.as_deref(),
+            )?;
+            let (mut bytes, before) =
+                moddeck_consoles::xbox360::stfs::read_stfs_file(std::path::Path::new(&path))?;
+            let after = moddeck_consoles::xbox360::resign_stfs_in_place(&mut bytes, &ids)?;
+            std::fs::write(&path, &bytes)?;
+            println!(
+                "Resigned {} ({}) profile {} -> {} (hash valid: {})",
+                before.title_name,
+                before.title_id_hex(),
+                before.profile_id_hex(),
+                after.profile_id_hex(),
+                after.header_hash_valid()
+            );
         }
         "dump-fixtures" => {
             let dir = args

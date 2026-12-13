@@ -122,6 +122,96 @@ impl DatabaseClient {
     pub fn fetch_stats(&self) -> Result<StatsData> {
         self.fetch(urls::STATS_DATA)
     }
+
+    /// Fetches ModDeck's own GitHub Releases for the Dashboard Change Log panel
+    /// (`https://api.github.com/repos/alyxdeburca/moddeck/releases`).
+    pub fn fetch_moddeck_releases(&self) -> Result<Vec<ModDeckGitHubRelease>> {
+        let text = self
+            .http
+            .get(urls::MODDECK_GITHUB_RELEASES)
+            .header("Accept", "application/vnd.github+json")
+            .header("User-Agent", "ModDeck")
+            .send()
+            .context("GET ModDeck GitHub releases failed")?
+            .error_for_status()
+            .context("ModDeck GitHub releases returned error status")?
+            .text()
+            .context("reading ModDeck GitHub releases body")?;
+        let releases: Vec<ModDeckGitHubRelease> =
+            serde_json::from_str(&text).context("parsing ModDeck GitHub releases JSON")?;
+        Ok(releases.into_iter().filter(|r| !r.draft).collect())
+    }
+
+    /// Fetches the latest ModDeck GitHub Release JSON raw body (for `ModDeckUpdater`).
+    pub fn fetch_latest_moddeck_release_json(&self) -> Result<String> {
+        let text = self
+            .http
+            .get(urls::MODDECK_LATEST_RELEASE_API)
+            .header("Accept", "application/vnd.github+json")
+            .header("User-Agent", "ModDeck-Updater")
+            .send()
+            .context("GET latest ModDeck release failed")?
+            .error_for_status()
+            .context("latest ModDeck release returned error status")?
+            .text()
+            .context("reading latest ModDeck release body")?;
+        Ok(text)
+    }
+
+    /// Fetches raw Xbox 360 Title IDs JSON map.
+    pub fn fetch_title_ids_x360(&self) -> Result<serde_json::Value> {
+        self.fetch(urls::GAME_TITLE_IDS_XBOX)
+    }
+}
+
+/// GitHub Release item used by the Dashboard Change Log panel.
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct ModDeckGitHubRelease {
+    #[serde(default)]
+    pub tag_name: String,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub body: Option<String>,
+    #[serde(default)]
+    pub html_url: String,
+    #[serde(default)]
+    pub published_at: Option<String>,
+    #[serde(default)]
+    pub draft: bool,
+    #[serde(default)]
+    pub prerelease: bool,
+}
+
+/// Cleans GitHub release Markdown into plain readable bullets for the Change Log card.
+pub fn clean_release_markdown(body: &str) -> String {
+    let mut lines = Vec::new();
+    for raw in body.lines() {
+        let line = raw.trim();
+        if line.is_empty() {
+            if !lines.is_empty() && lines.last().map(String::as_str) != Some("") {
+                lines.push(String::new());
+            }
+            continue;
+        }
+        let cleaned = line
+            .trim_start_matches('#')
+            .trim()
+            .replace("**", "")
+            .replace('`', "");
+        if let Some(rest) = cleaned
+            .strip_prefix("- ")
+            .or_else(|| cleaned.strip_prefix("* "))
+        {
+            lines.push(format!("• {rest}"));
+        } else {
+            lines.push(cleaned);
+        }
+    }
+    while lines.last().map(String::as_str) == Some("") {
+        lines.pop();
+    }
+    lines.join("\n")
 }
 
 /// Which PS3 package store to fetch.

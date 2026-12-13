@@ -1464,3 +1464,115 @@ impl LanguageStartup {
         }
     }
 }
+
+/// Embedded `.resx` resource opener containing all 6 ModDeck language files
+/// compiled directly into the binary (PLAN.md §11).
+pub struct EmbeddedResxOpener;
+
+impl EmbeddedResxOpener {
+    pub fn bytes_for_culture(culture: &str) -> Option<&'static [u8]> {
+        match culture {
+            "en_US" => Some(include_bytes!(
+                "../../../src/Arisen Studio/Languages/en_US.resx"
+            )),
+            "es_ES" => Some(include_bytes!(
+                "../../../src/Arisen Studio/Languages/es_ES.resx"
+            )),
+            "pt_BR" => Some(include_bytes!(
+                "../../../src/Arisen Studio/Languages/pt_BR.resx"
+            )),
+            "ro_RO" => Some(include_bytes!(
+                "../../../src/Arisen Studio/Languages/ro_RO.resx"
+            )),
+            "sv_SE" => Some(include_bytes!(
+                "../../../src/Arisen Studio/Languages/sv_SE.resx"
+            )),
+            "tr_TR" => Some(include_bytes!(
+                "../../../src/Arisen Studio/Languages/tr_TR.resx"
+            )),
+            _ => None,
+        }
+    }
+}
+
+impl ResourceOpener for EmbeddedResxOpener {
+    fn open(&mut self, culture: &str) -> Result<Option<Vec<u8>>, String> {
+        Ok(Self::bytes_for_culture(culture).map(|b| b.to_vec()))
+    }
+}
+
+/// Installs one of the 6 embedded languages (e.g. `"English"`, `"Español"`,
+/// `"es_ES"`) into the global `ResourceText` dictionary.
+pub fn install_embedded_language(saved_language: Option<&str>) -> LanguageLoadResult {
+    let culture = culture_for(saved_language);
+    let mut opener = EmbeddedResxOpener;
+    LanguageStartup::install(&culture, true, Some(&mut opener), None)
+}
+
+/// Per-culture localization audit report (PLAN.md §11 audit gate).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LanguageAuditEntry {
+    pub culture: &'static str,
+    pub display_name: &'static str,
+    pub entry_count: usize,
+    pub missing_from_english: usize,
+    pub problem: Option<String>,
+}
+
+/// Parses every embedded `.resx` catalog and checks coverage against `en_US`.
+pub fn audit_embedded_languages() -> Vec<LanguageAuditEntry> {
+    let (en_map, _) = load_stream(EmbeddedResxOpener::bytes_for_culture("en_US").unwrap_or(&[]));
+    SUPPORTED_CULTURES
+        .iter()
+        .map(|&culture| {
+            let bytes = EmbeddedResxOpener::bytes_for_culture(culture).unwrap_or(&[]);
+            let (map, problem) = load_stream(bytes);
+            let missing_from_english = en_map.keys().filter(|k| !map.contains_key(*k)).count();
+            LanguageAuditEntry {
+                culture,
+                display_name: name_for_culture(culture),
+                entry_count: map.len(),
+                missing_from_english,
+                problem,
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod embedded_l10n_tests {
+    use super::*;
+
+    #[test]
+    fn all_six_embedded_cultures_parse_without_error() {
+        let audit = audit_embedded_languages();
+        assert_eq!(audit.len(), 6);
+        for row in &audit {
+            assert!(
+                row.problem.is_none(),
+                "culture {} had parse problem: {:?}",
+                row.culture,
+                row.problem
+            );
+            assert!(
+                row.entry_count > 100,
+                "culture {} has unexpectedly few entries: {}",
+                row.culture,
+                row.entry_count
+            );
+        }
+    }
+
+    #[test]
+    fn install_embedded_language_loads_spanish_with_english_fallback() {
+        let res = install_embedded_language(Some("Espa\u{00f1}ol"));
+        assert!(res.installed);
+        assert!(res.requested_loaded);
+        assert_eq!(res.requested, "es_ES");
+        assert!(res.entry_count > 100);
+        // Reset back to English so global tests remain deterministic.
+        let en = install_embedded_language(Some("English"));
+        assert!(en.installed);
+        assert_eq!(en.requested, "en_US");
+    }
+}

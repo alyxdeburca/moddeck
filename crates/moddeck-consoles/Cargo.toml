@@ -1,0 +1,13 @@
+[package]
+name = "moddeck-consoles"
+description = "ModDeck console transports: PS3 (FTP, webMAN, PS3MAPI, SFO), PS4 (FTP, USB), Xbox 360 (XBDM, JRPC, STFS, Dashlaunch), Discord RPC"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+moddeck-core = { path = "../moddeck-core" }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -4185,8 +4185,20 @@ name = "moddeck-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "moddeck-consoles",
  "moddeck-core",
  "reqwest",
+ "serde_json",
+]
+
+[[package]]
+name = "moddeck-consoles"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "moddeck-core",
+ "reqwest",
+ "serde",
  "serde_json",
 ]
 

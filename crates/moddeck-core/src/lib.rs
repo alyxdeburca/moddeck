@@ -8,7 +8,9 @@
 pub mod announcements;
 pub mod app_install;
 pub mod app_texts;
+pub mod archives;
 pub mod console_paths;
+pub mod console_service;
 pub mod database;
 pub mod downloads;
 pub mod enums;
@@ -30,6 +32,7 @@ pub mod simple_cache;
 pub mod tool_rules;
 pub mod urls;
 pub mod webman_rules;
+pub mod window_policy;
 
 /// Application name, matching the C# implementation's user-visible branding.
 pub const APP_NAME: &str = "ModDeck";

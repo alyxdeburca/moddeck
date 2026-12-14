@@ -182,57 +182,101 @@ jobs:
   checks-windows:
     name: Rust checks (windows-latest)
     runs-on: windows-latest
+    env:
+      CARGO_HOME: C:\cargo
+      RUSTUP_HOME: C:\rustup
+      CARGO_TARGET_DIR: C:\moddeck-target
 
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Ensure Windows build toolchain (MSVC, Windows SDK fxc.exe, Rust)
-        shell: pwsh
+      - name: Checkout repository (pure PowerShell)
+        shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
+          $env:GIT_TERMINAL_PROMPT = "0"
+          $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          git init .
+          git remote add origin "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY.git"
+          git fetch --depth 1 origin "$env:GITHUB_SHA"
+          git checkout --force FETCH_HEAD
+
+      - name: Ensure Windows build toolchain (MSVC, Windows SDK fxc.exe, Rust)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
           $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
           $hasFxc = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter "fxc.exe" -ErrorAction SilentlyContinue | Select-Object -First 1)
           $hasVs = (Test-Path "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC") -or (Test-Path "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC")
           if (-not $hasFxc -or -not $hasVs) {
-            choco install -y --no-progress visualstudio2022buildtools --package-parameters "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --quiet --wait"
+            New-Item -ItemType Directory -Force -Path "C:\temp" | Out-Null
+            $vsExe = "C:\temp\vs_buildtools.exe"
+            & curl.exe -fsSL -o $vsExe "https://aka.ms/vs/17/release/vs_buildtools.exe"
+            if ($LASTEXITCODE -ne 0) { throw "curl.exe failed to download vs_buildtools.exe ($LASTEXITCODE)" }
+            $vsArgs = @(
+              "--quiet", "--wait", "--norestart", "--nocache",
+              "--add", "Microsoft.VisualStudio.Workload.VCTools",
+              "--add", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+              "--includeRecommended"
+            )
+            $p = Start-Process -FilePath $vsExe -ArgumentList $vsArgs -Wait -PassThru
+            if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { throw "vs_buildtools.exe failed with $($p.ExitCode)" }
           }
-          $cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
-          if (-not (Get-Command rustup -ErrorAction SilentlyContinue) -and -not (Test-Path (Join-Path $cargoBin "rustup.exe"))) {
-            $initExe = Join-Path $env:TEMP "rustup-init.exe"
-            Invoke-WebRequest -UseBasicParsing -Uri "https://win.rustup.rs/x86_64" -OutFile $initExe
-            & $initExe -y --default-toolchain stable-x86_64-pc-windows-msvc --profile minimal
+          $cargoBin = "C:\cargo\bin"
+          if (-not (Test-Path (Join-Path $cargoBin "cargo.exe")) -and -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            New-Item -ItemType Directory -Force -Path C:\cargo, C:\rustup, C:\temp | Out-Null
+            $initExe = "C:\temp\rustup-init.exe"
+            & curl.exe -fsSL -o $initExe "https://win.rustup.rs/x86_64"
+            if ($LASTEXITCODE -ne 0) { throw "curl.exe failed to download rustup-init.exe ($LASTEXITCODE)" }
+            & $initExe -y --default-toolchain stable-x86_64-pc-windows-msvc --profile minimal --component clippy
             if ($LASTEXITCODE -ne 0) { throw "rustup-init failed with $LASTEXITCODE" }
           }
-          Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+          if ($env:GITHUB_PATH) { Add-Content -Path $env:GITHUB_PATH -Value $cargoBin }
           $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
-          if ($fxc) { Add-Content -Path $env:GITHUB_ENV -Value "GPUI_FXC_PATH=$($fxc.FullName)" }
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: "."
+          if ($fxc -and $env:GITHUB_ENV) { Add-Content -Path $env:GITHUB_ENV -Value "GPUI_FXC_PATH=$($fxc.FullName)" }
 
       - name: cargo clippy
-        shell: pwsh
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:Path = "C:\cargo\bin;" + [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          if (-not $env:GPUI_FXC_PATH) {
+            $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+            if ($fxc) { $env:GPUI_FXC_PATH = $fxc.FullName }
+          }
+          cargo clippy --workspace --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw "cargo clippy failed with $LASTEXITCODE" }
 
       - name: cargo test
-        shell: pwsh
-        run: cargo test --workspace
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:Path = "C:\cargo\bin;" + [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          if (-not $env:GPUI_FXC_PATH) {
+            $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+            if ($fxc) { $env:GPUI_FXC_PATH = $fxc.FullName }
+          }
+          cargo test --workspace
+          if ($LASTEXITCODE -ne 0) { throw "cargo test failed with $LASTEXITCODE" }
 
       - name: Headless smoke check & l10n audit (Windows)
-        shell: pwsh
+        shell: powershell
         run: |
+          $ErrorActionPreference = "Stop"
+          $env:Path = "C:\cargo\bin;" + [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          if (-not $env:GPUI_FXC_PATH) {
+            $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+            if ($fxc) { $env:GPUI_FXC_PATH = $fxc.FullName }
+          }
           cargo build --workspace
-          $targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "target" }
-          $bin = Join-Path $targetDir "debug\moddeck.exe"
-          $cli = Join-Path $targetDir "debug\moddeck-cli.exe"
-          $out = & $bin --smoke
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed with $LASTEXITCODE" }
+          $bin = Join-Path $env:CARGO_TARGET_DIR "debug\moddeck.exe"
+          $cli = Join-Path $env:CARGO_TARGET_DIR "debug\moddeck-cli.exe"
+          $out = (& $bin --smoke) -join "`n"
+          if ($LASTEXITCODE -ne 0) { throw "moddeck.exe --smoke failed with $LASTEXITCODE" }
           Write-Host $out
           if (-not ($out -match "SHELL-SHOWN") -or -not ($out -match "EXIT-OK")) {
             throw "Windows smoke check failed"
           }
           & $cli l10n-audit
+          if ($LASTEXITCODE -ne 0) { throw "moddeck-cli.exe l10n-audit failed with $LASTEXITCODE" }

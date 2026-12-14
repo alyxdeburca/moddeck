@@ -307,7 +307,9 @@ jobs:
 
           foreach ($old in @($existing | Where-Object { $_.name -eq $setupFile.Name })) {
             Write-Host "Deleting previous asset $($old.name) (id $($old.id))..."
-            Invoke-RestMethod -Uri "$api/releases/$relId/assets/$($old.id)" -Headers $headers -Method Delete | Out-Null
+            try {
+              & curl.exe -fsS -X DELETE -H "Authorization: token $env:FORGE_TOKEN" "$api/releases/$relId/assets/$($old.id)" | Out-Null
+            } catch {}
           }
           Write-Host "Uploading $($setupFile.Name) ($($setupFile.Length) bytes)..."
           & curl.exe -fsS -X POST -H "Authorization: token $env:FORGE_TOKEN" -F "attachment=@$($setupFile.FullName)" "$api/releases/$relId/assets?name=$($setupFile.Name)" | Out-Null
@@ -322,7 +324,9 @@ jobs:
               $rawLines = @(& curl.exe -fsSL -H "Authorization: token $env:FORGE_TOKEN" $oldSums.browser_download_url)
               $existingLines = @($rawLines | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.EndsWith($setupFile.Name) })
             } catch {}
-            Invoke-RestMethod -Uri "$api/releases/$relId/assets/$($oldSums.id)" -Headers $headers -Method Delete | Out-Null
+            try {
+              & curl.exe -fsS -X DELETE -H "Authorization: token $env:FORGE_TOKEN" "$api/releases/$relId/assets/$($oldSums.id)" | Out-Null
+            } catch {}
           }
           $mergedSumsPath = (Join-Path (Resolve-Path "dist").Path "SHA256SUMS.txt")
           $allLines = @($existingLines) + @($winSum)

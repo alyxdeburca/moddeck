@@ -23,6 +23,7 @@ if (-not (Test-Path $Bin)) {
 }
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+$OutDir = (Resolve-Path $OutDir).Path
 
 # Generate a clean .ico from assets/moddeck-mark.png when ImageMagick is available.
 $IconPath = Join-Path $OutDir "moddeck.ico"

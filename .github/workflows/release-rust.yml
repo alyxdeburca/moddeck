@@ -278,6 +278,7 @@ jobs:
           FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
           [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
           $tag = "${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}"
           $api = "$env:GITHUB_SERVER_URL/api/v1/repos/$env:GITHUB_REPOSITORY"
@@ -300,11 +301,11 @@ jobs:
           $relId = $rel.id
           Write-Host "Publishing Windows installer to Gitea release ID: $relId ($tag)"
 
-          $existing = Invoke-RestMethod -Uri "$api/releases/$relId/assets" -Headers $headers -Method Get
+          $existing = @(Invoke-RestMethod -Uri "$api/releases/$relId/assets" -Headers $headers -Method Get)
           $setupFile = Get-ChildItem "dist\*.exe" | Select-Object -First 1
           if (-not $setupFile) { throw "No setup .exe found in dist/" }
 
-          foreach ($old in ($existing | Where-Object { $_.name -eq $setupFile.Name })) {
+          foreach ($old in @($existing | Where-Object { $_.name -eq $setupFile.Name })) {
             Write-Host "Deleting previous asset $($old.name) (id $($old.id))..."
             Invoke-RestMethod -Uri "$api/releases/$relId/assets/$($old.id)" -Headers $headers -Method Delete | Out-Null
           }
@@ -318,13 +319,16 @@ jobs:
           $oldSums = $existing | Where-Object { $_.name -eq "SHA256SUMS.txt" } | Select-Object -First 1
           if ($oldSums) {
             try {
-              $rawSums = Invoke-WebRequest -UseBasicParsing -Uri $oldSums.browser_download_url -Headers $headers
-              $existingLines = ($rawSums.Content -split "`r?`n") | Where-Object { $_ -and -not $_.EndsWith($setupFile.Name) }
+              $rawLines = @(& curl.exe -fsSL -H "Authorization: token $env:FORGE_TOKEN" $oldSums.browser_download_url)
+              $existingLines = @($rawLines | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.EndsWith($setupFile.Name) })
             } catch {}
             Invoke-RestMethod -Uri "$api/releases/$relId/assets/$($oldSums.id)" -Headers $headers -Method Delete | Out-Null
           }
-          $mergedSumsPath = Join-Path "dist" "SHA256SUMS.txt"
-          (($existingLines + $winSum) -join "`n") + "`n" | Set-Content -Encoding Ascii -NoNewline $mergedSumsPath
+          $mergedSumsPath = (Join-Path (Resolve-Path "dist").Path "SHA256SUMS.txt")
+          $allLines = @($existingLines) + @($winSum)
+          (($allLines -join "`n") + "`n") | Set-Content -Encoding Ascii -NoNewline $mergedSumsPath
+          Write-Host "Uploading SHA256SUMS.txt:"
+          Get-Content $mergedSumsPath
           & curl.exe -fsS -X POST -H "Authorization: token $env:FORGE_TOKEN" -F "attachment=@$mergedSumsPath" "$api/releases/$relId/assets?name=SHA256SUMS.txt" | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "curl upload of SHA256SUMS.txt failed" }
           Write-Host "Published $($setupFile.Name) and updated SHA256SUMS.txt on Gitea!"

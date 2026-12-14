@@ -171,7 +171,6 @@ jobs:
               Write-Host "Downloaded vs_buildtools.exe ($((Get-Item $vsExe).Length) bytes). Running installer..."
               $vsArgs = @(
                 "--quiet", "--wait", "--norestart", "--nocache",
-                "--installPath", "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools",
                 "--add", "Microsoft.VisualStudio.Workload.VCTools",
                 "--add", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
                 "--includeRecommended"

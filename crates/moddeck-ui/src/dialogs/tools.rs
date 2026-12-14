@@ -902,7 +902,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                 let res = if let Some(p) = this.state.active_profile()
                                     && let Some(host) = p.address.as_deref()
                                 {
-                                    JrpcClient::connect(host, u16::try_from(p.port).unwrap_or(731))
+                                    JrpcClient::connect(host, u16::try_from(p.port).unwrap_or(730))
                                         .and_then(|mut j| j.xnotify(&nmsg, notify_icon))
                                         .map_err(|e| format!("{e:#}"))
                                 } else {
@@ -945,7 +945,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
 
             modal_frame(
                 "Xbox 360 Console Manager",
-                Some("Native XBDM (TCP 731) + JRPC2".into()),
+                Some("Native XBDM (TCP 730) + JRPC2".into()),
                 640.0,
                 body.into_any_element(),
                 vec![close_btn],
@@ -1155,7 +1155,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                         match res {
                                             Ok(ids) => {
                                                 *feedback = format!(
-                                                    "Found {} profile(s) in Hdd1:\\Content\\. Click one to select.",
+                                                    "Found {} profile(s) in HDD:\\Content\\. Click one to select.",
                                                     ids.len()
                                                 );
                                                 *console_profiles = ids;
@@ -1349,7 +1349,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                     let res = if let Some(p) = this.state.active_profile()
                         && let Some(host) = p.address.as_deref()
                     {
-                        JrpcClient::connect(host, u16::try_from(p.port).unwrap_or(731))
+                        JrpcClient::connect(host, u16::try_from(p.port).unwrap_or(730))
                             .and_then(|mut j| j.load_module(&mp))
                             .map_err(|e| format!("{e:#}"))
                     } else {
@@ -1555,7 +1555,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                             .as_deref()
                             .ok_or_else(|| anyhow::anyhow!("Profile IP missing"))?;
                         let mut jrpc =
-                            JrpcClient::connect(host, u16::try_from(p.port).unwrap_or(731))?;
+                            JrpcClient::connect(host, u16::try_from(p.port).unwrap_or(730))?;
                         jrpc.spoof_xuid(addr, &xh)
                     })();
                     if let Some(ActiveDialog::XboxXuidSpoofer { feedback, .. }) =

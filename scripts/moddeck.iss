@@ -1,6 +1,6 @@
 ; Inno Setup 6 installer script for ModDeck (Windows x86_64 single-file setup .exe).
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0-beta.1"
+  #define MyAppVersion "1.0.0-beta.2"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\target\release"

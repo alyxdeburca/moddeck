@@ -120,7 +120,7 @@ fn run() -> anyhow::Result<ExitCode> {
             let host = args.next().ok_or_else(|| {
                 anyhow::anyhow!("usage: moddeck-cli xbox-ls <host> [remote_dir] [port]")
             })?;
-            let dir = args.next().unwrap_or_else(|| r"Hdd1:\".to_string());
+            let dir = args.next().unwrap_or_else(|| r"HDD:\".to_string());
             let port = args
                 .next()
                 .and_then(|s| s.parse::<u16>().ok())

@@ -4182,7 +4182,7 @@ dependencies = [
 
 [[package]]
 name = "moddeck-cli"
-version = "1.0.0-beta.1"
+version = "1.0.0-beta.2"
 dependencies = [
  "anyhow",
  "moddeck-consoles",
@@ -4193,7 +4193,7 @@ dependencies = [
 
 [[package]]
 name = "moddeck-consoles"
-version = "1.0.0-beta.1"
+version = "1.0.0-beta.2"
 dependencies = [
  "anyhow",
  "moddeck-core",
@@ -4204,7 +4204,7 @@ dependencies = [
 
 [[package]]
 name = "moddeck-core"
-version = "1.0.0-beta.1"
+version = "1.0.0-beta.2"
 dependencies = [
  "anyhow",
  "jiff 1.1.1",
@@ -4217,7 +4217,7 @@ dependencies = [
 
 [[package]]
 name = "moddeck-ui"
-version = "1.0.0-beta.1"
+version = "1.0.0-beta.2"
 dependencies = [
  "anyhow",
  "gpui-kit",

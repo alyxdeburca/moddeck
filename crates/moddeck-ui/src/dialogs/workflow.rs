@@ -508,14 +508,14 @@ pub fn render_workflow_dialog(
                                 })),
                         )
                         .child(
-                            pill_button("np-x360", "Xbox 360 (XBDM 731)", platform == Platform::Xbox360)
+                            pill_button("np-x360", "Xbox 360 (XBDM 730)", platform == Platform::Xbox360)
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     if let Some(ActiveDialog::NewProfile { platform, .. }) =
                                         this.state.active_dialog.as_mut()
                                     {
                                         *platform = Platform::Xbox360;
                                     }
-                                    this.forms.set_slot(2, "731", window, cx);
+                                    this.forms.set_slot(2, "730", window, cx);
                                     cx.notify();
                                 })),
                         )
@@ -599,7 +599,7 @@ pub fn render_workflow_dialog(
                 let name = this.forms.get(0, cx);
                 let host = this.forms.get(1, cx);
                 let port = this.forms.get(2, cx).parse::<i32>().unwrap_or(match platform {
-                    Platform::Xbox360 => 731,
+                    Platform::Xbox360 => 730,
                     Platform::Ps4 => 2121,
                     Platform::Ps3 => 21,
                 });

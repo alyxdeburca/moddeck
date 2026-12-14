@@ -1,4 +1,4 @@
-//! Xbox 360 XBDM (Xbox Debug Monitor) TCP client — port 731 (PLAN.md §9.2).
+//! Xbox 360 XBDM (Xbox Debug Monitor) TCP client — port 730 (PLAN.md §9.2).
 //!
 //! Unlocks TODO.MD §1–§2:
 //! - Console connection, Neighborhood name (`dbgname`), and console info
@@ -18,7 +18,7 @@ use moddeck_core::console_service::{
     ByteProgress, ConsoleFileService, ConsolePowerAction, RemoteEntry,
 };
 
-pub const DEFAULT_XBDM_PORT: u16 = 731;
+pub const DEFAULT_XBDM_PORT: u16 = 730;
 
 /// One loaded Xbox 360 `.xex` module returned by XBDM `modules`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,6 +50,7 @@ impl XbdmConfig {
 pub struct XbdmClient {
     config: XbdmConfig,
     reader: BufReader<TcpStream>,
+    cached_drives: Option<Vec<String>>,
 }
 
 impl XbdmClient {
@@ -67,6 +68,7 @@ impl XbdmClient {
         let mut client = Self {
             config,
             reader: BufReader::new(stream),
+            cached_drives: None,
         };
         let (code, msg) = client.read_status_line()?;
         if code != 201 {
@@ -144,7 +146,7 @@ impl XbdmClient {
         Ok(())
     }
 
-    /// Lists available Xbox drives (`drivelist`), e.g. `Hdd1:`, `Usb0:`, `Flash:`.
+    /// Lists available Xbox drives (`drivelist`), e.g. `HDD:\`, `USB0:\`, `Flash:\`.
     pub fn list_drives(&mut self) -> Result<Vec<String>> {
         let lines = self.send_multiline("drivelist")?;
         let mut drives = Vec::new();
@@ -153,28 +155,74 @@ impl XbdmClient {
                 drives.push(format!("{name}:\\"));
             }
         }
+        self.cached_drives = Some(drives.clone());
         Ok(drives)
     }
 
-    /// Lists loaded Xbox 360 modules (`modules` multiline XBDM command).
+    /// Normalizes an Xbox path and adapts its drive root (`Hdd1:\` ↔ `HDD:\`,
+    /// `Usb0:\` ↔ `USB0:\`, etc.) to match the console's live `drivelist`.
+    pub fn resolve_console_path(&mut self, raw: &str) -> Result<String> {
+        let normalized = normalize_xbox_path(raw)?;
+        let Some((drive_part, rest)) = normalized.split_once(':') else {
+            return Ok(normalized);
+        };
+        if self.cached_drives.is_none() {
+            // Best-effort drive list fetch; fall back gracefully if unavailable.
+            let _ = self.list_drives();
+        }
+        let Some(drives) = self.cached_drives.as_deref() else {
+            return Ok(normalized);
+        };
+        // Exact case-insensitive match against reported drives (e.g. `Usb0` -> `USB0`).
+        for d in drives {
+            let d_name = d.trim_end_matches(['\\', ':']);
+            if d_name.eq_ignore_ascii_case(drive_part) {
+                return Ok(format!("{d_name}:{rest}"));
+            }
+        }
+        // Common Dashlaunch ↔ XBDM HDD alias (`Hdd1` / `Hdd0` <-> `HDD`).
+        let drive_lc = drive_part.to_ascii_lowercase();
+        if matches!(drive_lc.as_str(), "hdd1" | "hdd0" | "hdd") {
+            for candidate in ["HDD", "Hdd1", "Hdd0"] {
+                if let Some(found) = drives.iter().find(|d| {
+                    d.trim_end_matches(['\\', ':'])
+                        .eq_ignore_ascii_case(candidate)
+                }) {
+                    let d_name = found.trim_end_matches(['\\', ':']);
+                    return Ok(format!("{d_name}:{rest}"));
+                }
+            }
+        }
+        Ok(normalized)
+    }
+
+    /// Lists configured Xbox 360 `.xex` plugins safely from `launch.ini`.
+    ///
+    /// NOTE: Raw XBDM `modules` is intentionally NOT sent because it hangs/crashes
+    /// retail-patched RGH/JTAG `xbdm.xex` builds.
     pub fn list_modules(&mut self) -> Result<Vec<XboxModuleEntry>> {
-        let lines = self.send_multiline("modules")?;
+        let ini = super::dashlaunch::LaunchIni::read_from_console(
+            self,
+            super::dashlaunch::DEFAULT_LAUNCH_INI_PATH,
+        )?;
         let mut out = Vec::new();
-        for line in lines {
-            if let Some(name) = extract_quoted_field(&line, "name=") {
+        for (_key, val) in ini.plugins() {
+            let trimmed = val.trim();
+            if !trimmed.is_empty() {
                 out.push(XboxModuleEntry {
-                    name,
-                    base_address: extract_hex_u64(&line, "base=").unwrap_or(0) as u32,
-                    size: extract_hex_u64(&line, "size=").unwrap_or(0) as u32,
+                    name: trimmed.to_string(),
+                    base_address: 0,
+                    size: 0,
                 });
             }
         }
         Ok(out)
     }
 
-    /// Scans `Hdd1:\Content\` for 16-hex-character Xbox 360 Profile IDs (excluding `0000000000000000`).
+    /// Scans `HDD:\Content\` (or `Hdd1:\Content\`) for 16-hex-character Xbox 360
+    /// Profile IDs (excluding `0000000000000000`).
     pub fn list_profiles(&mut self) -> Result<Vec<String>> {
-        let entries = self.list_dir(r"Hdd1:\Content\")?;
+        let entries = self.list_dir(r"HDD:\Content\")?;
         let mut ids: Vec<String> = entries
             .into_iter()
             .filter(|e| {
@@ -285,7 +333,7 @@ impl ConsoleFileService for XbdmClient {
     }
 
     fn list_dir(&mut self, remote_dir: &str) -> Result<Vec<RemoteEntry>> {
-        let dir = normalize_xbox_path(remote_dir)?;
+        let dir = self.resolve_console_path(remote_dir)?;
         let lines = self.send_multiline(&format!("dirlist name=\"{dir}\""))?;
         let base = dir.trim_end_matches('\\');
         let mut out = Vec::new();
@@ -312,13 +360,24 @@ impl ConsoleFileService for XbdmClient {
     }
 
     fn file_exists(&mut self, remote_path: &str) -> Result<bool> {
-        let path = normalize_xbox_path(remote_path)?;
+        let path = self.resolve_console_path(remote_path)?;
         let (code, _) = self.send_command(&format!("getfileattributes name=\"{path}\""))?;
-        Ok(code == 202 || code == 200)
+        if code == 202 {
+            // Drain multiline body up to "." so the TCP stream stays synchronized.
+            loop {
+                let mut line = String::new();
+                let n = self.reader.read_line(&mut line)?;
+                if n == 0 || line.trim_end_matches(['\r', '\n']) == "." {
+                    break;
+                }
+            }
+            return Ok(true);
+        }
+        Ok(code == 200)
     }
 
     fn create_dir_all(&mut self, remote_dir: &str) -> Result<()> {
-        let dir = normalize_xbox_path(remote_dir)?;
+        let dir = self.resolve_console_path(remote_dir)?;
         let mut parts = dir.split('\\').filter(|s| !s.is_empty());
         let Some(drive) = parts.next() else {
             return Ok(());
@@ -343,7 +402,7 @@ impl ConsoleFileService for XbdmClient {
         cancel: &AtomicBool,
         on_progress: &mut dyn FnMut(ByteProgress),
     ) -> Result<u64> {
-        let remote = normalize_xbox_path(remote_path)?;
+        let remote = self.resolve_console_path(remote_path)?;
         if let Some((parent, _)) = remote.rsplit_once('\\')
             && parent.contains('\\')
         {
@@ -393,7 +452,7 @@ impl ConsoleFileService for XbdmClient {
         cancel: &AtomicBool,
         on_progress: &mut dyn FnMut(ByteProgress),
     ) -> Result<u64> {
-        let remote = normalize_xbox_path(remote_path)?;
+        let remote = self.resolve_console_path(remote_path)?;
         let (code, msg) = self.send_command(&format!("getfile name=\"{remote}\""))?;
         if code != 203 {
             bail!("XBDM getfile rejected ({code}): {msg}");
@@ -434,7 +493,7 @@ impl ConsoleFileService for XbdmClient {
     }
 
     fn delete_file(&mut self, remote_path: &str) -> Result<()> {
-        let remote = normalize_xbox_path(remote_path)?;
+        let remote = self.resolve_console_path(remote_path)?;
         let (code, msg) = self.send_command(&format!("delete name=\"{remote}\""))?;
         if code != 200 {
             bail!("XBDM delete `{remote}` failed ({code}): {msg}");
@@ -443,7 +502,7 @@ impl ConsoleFileService for XbdmClient {
     }
 
     fn delete_dir(&mut self, remote_dir: &str) -> Result<()> {
-        let remote = normalize_xbox_path(remote_dir)?;
+        let remote = self.resolve_console_path(remote_dir)?;
         let (code, msg) = self.send_command(&format!("delete name=\"{remote}\" dir"))?;
         if code != 200 {
             bail!("XBDM delete dir `{remote}` failed ({code}): {msg}");
@@ -452,8 +511,8 @@ impl ConsoleFileService for XbdmClient {
     }
 
     fn rename(&mut self, from_path: &str, to_path: &str) -> Result<()> {
-        let from = normalize_xbox_path(from_path)?;
-        let to = normalize_xbox_path(to_path)?;
+        let from = self.resolve_console_path(from_path)?;
+        let to = self.resolve_console_path(to_path)?;
         let (code, msg) = self.send_command(&format!("rename name=\"{from}\" newname=\"{to}\""))?;
         if code != 200 {
             bail!("XBDM rename failed ({code}): {msg}");

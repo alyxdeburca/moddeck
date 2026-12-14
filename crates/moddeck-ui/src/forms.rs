@@ -36,7 +36,7 @@ impl FormInputs {
                 make("", window, cx),
                 make("", window, cx),
             ],
-            fm_path: make("/dev_hdd0/ or Hdd1:\\", window, cx),
+            fm_path: make("/dev_hdd0/ or HDD:\\", window, cx),
             fm_arg: make("Local file path, folder name, or new name...", window, cx),
         }
     }

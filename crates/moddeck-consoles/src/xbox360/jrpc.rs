@@ -1,4 +1,4 @@
-//! Xbox 360 JRPC2 client — TCP port 731 / 55555 (PLAN.md §9.2).
+//! Xbox 360 JRPC2 client — TCP port 730 / 55555 (PLAN.md §9.2).
 //!
 //! Talks to the JRPC2 Dashlaunch plugin (`consolefeatures` over XBDM or direct
 //! JRPC2 socket), unlocking TODO.MD §2:

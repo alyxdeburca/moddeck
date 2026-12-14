@@ -629,7 +629,7 @@ impl AppState {
                 Ok(endpoint)
             }
             Platform::Xbox360 => {
-                let port = u16::try_from(profile.port).unwrap_or(731);
+                let port = u16::try_from(profile.port).unwrap_or(730);
                 let mut xbdm = XbdmClient::connect(XbdmConfig::new(&host, port))
                     .map_err(|e| format!("{e:#}"))?;
                 let endpoint = xbdm.endpoint_label();
@@ -1071,7 +1071,7 @@ impl AppState {
                 if let Some(p) = self.active_profile()
                     && let Some(host) = p.address.as_deref()
                     && let Ok(mut jrpc) =
-                        JrpcClient::connect(host, u16::try_from(p.port).unwrap_or(731))
+                        JrpcClient::connect(host, u16::try_from(p.port).unwrap_or(730))
                 {
                     info.cpu_key = jrpc.get_cpu_key().ok();
                     info.title_id = jrpc.get_current_title_id().ok();
@@ -1255,7 +1255,7 @@ pub enum PageFetchResult {
 pub fn default_remote_root(platform: Platform) -> &'static str {
     match platform {
         Platform::Ps3 | Platform::Ps4 => "/dev_hdd0/",
-        Platform::Xbox360 => r"Hdd1:\",
+        Platform::Xbox360 => r"HDD:\",
     }
 }
 
@@ -1321,7 +1321,7 @@ pub fn default_xbox_profile() -> ConsoleProfile {
         platform: Platform::Xbox360,
         platform_type: PlatformType::Xbox360Slim,
         address: Some("192.168.1.60".into()),
-        port: 731,
+        port: 730,
         username: None,
         password: None,
         passive_mode: false,

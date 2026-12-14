@@ -747,7 +747,7 @@ fn parent_console_path(path: &str, platform: Platform) -> String {
             match trimmed.rsplit_once('\\') {
                 Some((parent, _)) if parent.ends_with(':') => format!("{parent}\\"),
                 Some((parent, _)) => parent.to_string(),
-                None => r"Hdd1:\".to_string(),
+                None => r"HDD:\".to_string(),
             }
         }
         Platform::Ps3 | Platform::Ps4 => {

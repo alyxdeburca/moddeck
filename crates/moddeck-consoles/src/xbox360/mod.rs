@@ -1,4 +1,4 @@
-//! Xbox 360 native transports: XBDM (TCP 731), JRPC2, STFS package resigner,
+//! Xbox 360 native transports: XBDM (TCP 730), JRPC2, STFS package resigner,
 //! and Dashlaunch `launch.ini` editor (PLAN.md §9.2 — unlocks TODO.MD §1–§2).
 
 pub mod dashlaunch;

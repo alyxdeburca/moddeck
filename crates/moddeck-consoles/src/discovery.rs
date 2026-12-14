@@ -2,7 +2,7 @@
 //!
 //! Probes a local IPv4 `/24` subnet (or explicit candidate list) using bounded
 //! worker threads for:
-//! - Xbox 360 XBDM (`:731` → `201-` banner + `dbgname`)
+//! - Xbox 360 XBDM (`:730` primary, `:731` legacy fallback → `201-` banner + `dbgname`)
 //! - PlayStation 3 webMAN MOD (`:80` → `/cpursx.ps3`) & FTP (`:21`)
 //! - PlayStation 4 GoldHEN FTP (`:2121`) & Remote Package Installer (`:12800`)
 
@@ -71,6 +71,7 @@ pub fn scan_hosts(
     let mut probe_specs: Vec<(String, u16, ProbeKind)> = Vec::new();
     for host in hosts {
         if matches!(target, ScanTarget::All | ScanTarget::Xbox360Only) {
+            probe_specs.push((host.clone(), 730, ProbeKind::XboxXbdm));
             probe_specs.push((host.clone(), 731, ProbeKind::XboxXbdm));
         }
         if matches!(target, ScanTarget::All | ScanTarget::Ps3Only) {

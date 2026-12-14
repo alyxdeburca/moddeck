@@ -146,14 +146,10 @@ jobs:
           path: captures/
           if-no-files-found: warn
 
-  checks-cross-os:
-    name: Rust checks (${{ matrix.os }})
+  checks-macos:
+    name: Rust checks (macos-14)
     if: github.server_url == 'https://github.com'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-14, windows-latest]
+    runs-on: macos-14
 
     steps:
       - uses: actions/checkout@v4
@@ -172,8 +168,7 @@ jobs:
       - name: cargo test
         run: cargo test --workspace
 
-      - name: Release headless smoke check & l10n audit (Unix)
-        if: runner.os != 'Windows'
+      - name: Release headless smoke check & l10n audit (macOS)
         run: |
           cargo build --workspace
           BIN="${CARGO_TARGET_DIR:-target}/debug/moddeck"
@@ -184,8 +179,51 @@ jobs:
           echo "$OUT" | grep -q "EXIT-OK"
           "$CLI" l10n-audit
 
-      - name: Release headless smoke check & l10n audit (Windows)
-        if: runner.os == 'Windows'
+  checks-windows:
+    name: Rust checks (windows-latest)
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure Windows build toolchain (MSVC, Windows SDK fxc.exe, Rust)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          $hasFxc = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter "fxc.exe" -ErrorAction SilentlyContinue | Select-Object -First 1)
+          $hasVs = (Test-Path "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC") -or (Test-Path "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC")
+          if (-not $hasFxc -or -not $hasVs) {
+            choco install -y --no-progress visualstudio2022buildtools --package-parameters "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --quiet --wait"
+          }
+          $cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
+          if (-not (Get-Command rustup -ErrorAction SilentlyContinue) -and -not (Test-Path (Join-Path $cargoBin "rustup.exe"))) {
+            $initExe = Join-Path $env:TEMP "rustup-init.exe"
+            Invoke-WebRequest -UseBasicParsing -Uri "https://win.rustup.rs/x86_64" -OutFile $initExe
+            & $initExe -y --default-toolchain stable-x86_64-pc-windows-msvc --profile minimal
+            if ($LASTEXITCODE -ne 0) { throw "rustup-init failed with $LASTEXITCODE" }
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+          $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+          if ($fxc) { Add-Content -Path $env:GITHUB_ENV -Value "GPUI_FXC_PATH=$($fxc.FullName)" }
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "."
+
+      - name: cargo clippy
+        shell: pwsh
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: cargo test
+        shell: pwsh
+        run: cargo test --workspace
+
+      - name: Headless smoke check & l10n audit (Windows)
         shell: pwsh
         run: |
           cargo build --workspace

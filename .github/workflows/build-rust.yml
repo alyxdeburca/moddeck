@@ -147,9 +147,9 @@ jobs:
           if-no-files-found: warn
 
   checks-macos:
-    name: Rust checks (macos-14)
+    name: Rust checks (macos-latest)
     if: github.server_url == 'https://github.com'
-    runs-on: macos-14
+    runs-on: macos-latest
 
     steps:
       - uses: actions/checkout@v4

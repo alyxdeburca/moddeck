@@ -7,9 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v1.0.0-beta.1)"
+        description: "Release tag (e.g. v1.0.0-beta.2)"
         required: true
-        default: "v1.0.0-beta.1"
+        default: "v1.0.0-beta.2"
+      platform:
+        description: "Target platform (all, linux, windows, macos)"
+        required: false
+        default: "all"
 
 permissions:
   contents: write
@@ -17,6 +21,7 @@ permissions:
 jobs:
   linux-appimage:
     name: Linux x86_64 (.AppImage)
+    if: github.event_name != 'workflow_dispatch' || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'linux'
     runs-on: moddeck-x64
 
     steps:
@@ -71,7 +76,9 @@ jobs:
 
   macos-dmg:
     name: macOS ARM64 (.dmg)
-    if: github.server_url == 'https://github.com'
+    if: >-
+      github.server_url == 'https://github.com' &&
+      (github.event_name != 'workflow_dispatch' || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'macos')
     runs-on: macos-14
 
     steps:
@@ -117,40 +124,59 @@ jobs:
 
   windows-exe:
     name: Windows x86_64 (Setup .exe)
+    if: github.event_name != 'workflow_dispatch' || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'windows'
     runs-on: windows-latest
+    env:
+      CARGO_HOME: C:\cargo
+      RUSTUP_HOME: C:\rustup
+      CARGO_TARGET_DIR: C:\moddeck-target
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository (pure PowerShell)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:GIT_TERMINAL_PROMPT = "0"
+          $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          git --version
+          git init .
+          git remote add origin "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY.git"
+          git fetch --depth 1 origin "$env:GITHUB_SHA"
+          git checkout --force FETCH_HEAD
+          git log -1 --oneline
 
       - name: Ensure Windows build toolchain (MSVC, Windows SDK fxc.exe, Rust, Inno Setup)
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          # Ensure Chocolatey is available on stock GCP Windows Server 2022 VMs.
+          $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+
           if (-not (Get-Command choco -ErrorAction SilentlyContinue)) {
             [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
             Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
           }
           $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
 
-          # Install Visual Studio 2022 Build Tools + Windows SDK (provides link.exe + fxc.exe for GPUI D3D11).
           $hasFxc = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter "fxc.exe" -ErrorAction SilentlyContinue | Select-Object -First 1)
           $hasVs = (Test-Path "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC") -or (Test-Path "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC")
           if (-not $hasFxc -or -not $hasVs) {
+            Write-Host "Installing Visual Studio 2022 Build Tools + Windows SDK (VCTools)..."
             choco install -y --no-progress visualstudio2022buildtools --package-parameters "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --quiet --wait"
           }
 
-          # Install Inno Setup 6 and ImageMagick (for .ico generation) if missing.
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            Write-Host "Installing Inno Setup 6..."
             choco install -y --no-progress innosetup
           }
           if (-not (Get-Command magick -ErrorAction SilentlyContinue)) {
+            Write-Host "Installing ImageMagick..."
             choco install -y --no-progress imagemagick
           }
 
-          # Ensure rustup + stable MSVC toolchain are installed.
-          $cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
-          if (-not (Get-Command rustup -ErrorAction SilentlyContinue) -and -not (Test-Path (Join-Path $cargoBin "rustup.exe"))) {
+          $cargoBin = "C:\cargo\bin"
+          if (-not (Test-Path (Join-Path $cargoBin "cargo.exe")) -and -not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            Write-Host "Installing Rust stable-x86_64-pc-windows-msvc..."
+            New-Item -ItemType Directory -Force -Path C:\cargo, C:\rustup | Out-Null
             $initExe = Join-Path $env:TEMP "rustup-init.exe"
             Invoke-WebRequest -UseBasicParsing -Uri "https://win.rustup.rs/x86_64" -OutFile $initExe
             & $initExe -y --default-toolchain stable-x86_64-pc-windows-msvc --profile minimal
@@ -159,30 +185,30 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
           Add-Content -Path $env:GITHUB_PATH -Value "C:\Program Files (x86)\Inno Setup 6"
 
-          # Export GPUI_FXC_PATH explicitly so gpui-pre-d3d11 finds fxc.exe reliably.
           $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
           if ($fxc) {
             Write-Host "Found fxc.exe: $($fxc.FullName)"
             Add-Content -Path $env:GITHUB_ENV -Value "GPUI_FXC_PATH=$($fxc.FullName)"
+          } else {
+            throw "fxc.exe not found in Windows Kits"
           }
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: "."
 
       - name: Build release binaries
         shell: pwsh
-        run: cargo build --workspace --release
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:Path = "C:\cargo\bin;" + [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          rustc --version
+          cargo --version
+          cargo build --workspace --release
 
       - name: Verify release smoke check & l10n audit
         shell: pwsh
         run: |
-          $targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "target" }
-          $bin = Join-Path $targetDir "release\moddeck.exe"
-          $cli = Join-Path $targetDir "release\moddeck-cli.exe"
-          $out = & $bin --smoke
+          $ErrorActionPreference = "Stop"
+          $bin = Join-Path $env:CARGO_TARGET_DIR "release\moddeck.exe"
+          $cli = Join-Path $env:CARGO_TARGET_DIR "release\moddeck-cli.exe"
+          $out = (& $bin --smoke) -join "`n"
           Write-Host $out
           if (-not ($out -match "SHELL-SHOWN") -or -not ($out -match "EXIT-OK")) {
             throw "Windows smoke check failed"
@@ -193,11 +219,71 @@ jobs:
       - name: Package single-file Windows installer (.exe)
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
+          $env:Path = "C:\Program Files (x86)\Inno Setup 6;" + [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
           $tag = "${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}"
           $version = $tag.TrimStart('v')
           .\scripts\package-windows-installer.ps1 -Version $version -OutDir dist
 
-      - name: Upload Windows installer artifact
+      - name: Upload Windows installer directly to Gitea release
+        if: github.server_url != 'https://github.com'
+        shell: pwsh
+        env:
+          FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}"
+          $api = "$env:GITHUB_SERVER_URL/api/v1/repos/$env:GITHUB_REPOSITORY"
+          $headers = @{ Authorization = "token $env:FORGE_TOKEN" }
+
+          $rel = $null
+          try {
+            $rel = Invoke-RestMethod -Uri "$api/releases/tags/$tag" -Headers $headers -Method Get
+          } catch {
+            $isPre = $tag.Contains('-')
+            $payload = @{
+              tag_name = $tag
+              name = "ModDeck $tag"
+              body = "## ModDeck $tag (Native Rust + GPUI — Cross-Platform Single-File Release)"
+              draft = $false
+              prerelease = $isPre
+            } | ConvertTo-Json
+            $rel = Invoke-RestMethod -Uri "$api/releases" -Headers $headers -Method Post -ContentType "application/json" -Body $payload
+          }
+          $relId = $rel.id
+          Write-Host "Publishing Windows installer to Gitea release ID: $relId ($tag)"
+
+          $existing = Invoke-RestMethod -Uri "$api/releases/$relId/assets" -Headers $headers -Method Get
+          $setupFile = Get-ChildItem "dist\*.exe" | Select-Object -First 1
+          if (-not $setupFile) { throw "No setup .exe found in dist/" }
+
+          foreach ($old in ($existing | Where-Object { $_.name -eq $setupFile.Name })) {
+            Write-Host "Deleting previous asset $($old.name) (id $($old.id))..."
+            Invoke-RestMethod -Uri "$api/releases/$relId/assets/$($old.id)" -Headers $headers -Method Delete | Out-Null
+          }
+          Write-Host "Uploading $($setupFile.Name) ($($setupFile.Length) bytes)..."
+          & curl.exe -fsS -X POST -H "Authorization: token $env:FORGE_TOKEN" -F "attachment=@$($setupFile.FullName)" "$api/releases/$relId/assets?name=$($setupFile.Name)" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "curl upload of $($setupFile.Name) failed" }
+
+          # Merge Windows SHA-256 line into SHA256SUMS.txt on the Gitea release.
+          $winSum = (Get-Content (Join-Path "dist" "$($setupFile.Name).sha256") -Raw).Trim()
+          $existingLines = @()
+          $oldSums = $existing | Where-Object { $_.name -eq "SHA256SUMS.txt" } | Select-Object -First 1
+          if ($oldSums) {
+            try {
+              $rawSums = Invoke-WebRequest -UseBasicParsing -Uri $oldSums.browser_download_url -Headers $headers
+              $existingLines = ($rawSums.Content -split "`r?`n") | Where-Object { $_ -and -not $_.EndsWith($setupFile.Name) }
+            } catch {}
+            Invoke-RestMethod -Uri "$api/releases/$relId/assets/$($oldSums.id)" -Headers $headers -Method Delete | Out-Null
+          }
+          $mergedSumsPath = Join-Path "dist" "SHA256SUMS.txt"
+          (($existingLines + $winSum) -join "`n") + "`n" | Set-Content -Encoding Ascii -NoNewline $mergedSumsPath
+          & curl.exe -fsS -X POST -H "Authorization: token $env:FORGE_TOKEN" -F "attachment=@$mergedSumsPath" "$api/releases/$relId/assets?name=SHA256SUMS.txt" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "curl upload of SHA256SUMS.txt failed" }
+          Write-Host "Published $($setupFile.Name) and updated SHA256SUMS.txt on Gitea!"
+
+      - name: Upload Windows installer artifact (GitHub)
+        if: github.server_url == 'https://github.com'
         uses: actions/upload-artifact@v4
         with:
           name: release-windows-exe
@@ -210,9 +296,10 @@ jobs:
     needs: [linux-appimage, macos-dmg, windows-exe]
     if: >-
       always() &&
-      needs.linux-appimage.result == 'success' &&
+      (needs.linux-appimage.result == 'success' || (github.server_url != 'https://github.com' && needs.linux-appimage.result == 'skipped')) &&
       (needs.macos-dmg.result == 'success' || needs.macos-dmg.result == 'skipped') &&
-      (needs.windows-exe.result == 'success' || needs.windows-exe.result == 'skipped')
+      (needs.windows-exe.result == 'success' || needs.windows-exe.result == 'skipped') &&
+      (needs.linux-appimage.result == 'success' || needs.macos-dmg.result == 'success' || (github.server_url == 'https://github.com' && needs.windows-exe.result == 'success'))
     runs-on: moddeck-x64
 
     steps:
@@ -255,13 +342,13 @@ jobs:
 
           ### Single-File Downloads
           - **Linux (\`x86_64\`)**: \`ModDeck-${VERSION}-linux-x86_64.AppImage\` (\`chmod +x\` and run)
-          - **macOS (Apple Silicon)**: \`ModDeck-${VERSION}-macos-aarch64.dmg\` *(built on macOS runners)*
-          - **Windows (\`x86_64\`)**: \`ModDeck-${VERSION}-windows-x86_64-setup.exe\` *(built on Windows runners)*
+          - **Windows (\`x86_64\`)**: \`ModDeck-${VERSION}-windows-x86_64-setup.exe\` (Inno Setup installer)
+          - **macOS (Apple Silicon)**: \`ModDeck-${VERSION}-macos-aarch64.dmg\` *(requires macOS runner)*
           - **Checksums**: \`SHA256SUMS.txt\`
 
           ### Highlights
-          - **Cross-Platform Native Rust + GPUI**: Native Wayland/X11 (Linux), Metal (macOS), and DirectX (Windows) rendering; OS-native folders, browser/folder launching, desktop shortcuts, Discord Rich Presence (Unix sockets + Windows named pipes), and per-OS auto-updater.
-          - **Console Protocols & LAN Discovery**: Parallel LAN auto-discovery, PS3 FTP + webMAN/PS3MAPI (live processes, cheats, Sony CDN updates, boot plugins, backups), PS4 FTP + direct Remote Package Installer (\`:12800\` + built-in HTTP/1.1 range server), and Xbox 360 XBDM + JRPC2 + Dashlaunch + STFS save resigner (embedded file extraction & L0 hash recalculation).
+          - **Cross-Platform Native Rust + GPUI**: Native Wayland/X11 (Linux), DirectX 11 (Windows), and Metal (macOS) rendering; OS-native folders, browser/folder launching, desktop shortcuts, Discord Rich Presence (Unix sockets + Windows named pipes), and per-OS auto-updater.
+          - **Console Protocols & LAN Discovery**: Parallel LAN auto-discovery, PS3 FTP + webMAN/PS3MAPI (live processes, cheats, Sony CDN updates, boot plugins, backups), PS4 FTP + direct Remote Package Installer (\`:12800\` + built-in HTTP/1.1 range server), and Xbox 360 XBDM (TCP 730, automatic \`HDD:\\\`/\`Hdd1:\\\` drive aliasing) + JRPC2 + Dashlaunch + STFS save resigner.
           - **Full Interactive Shell**: Editable forms across all dialogs & Settings, File Manager CRUD, live streaming transfers, 120 FPS virtualized \`uniform_list\` library tables, Favorites filtering, 6 embedded languages, and global keyboard shortcuts (\`Ctrl+F\`, \`F5\`, \`Escape\`).
           EOF
           )
@@ -298,6 +385,14 @@ jobs:
             for f in release-files/*; do
               [[ -f "$f" ]] || continue
               FNAME="$(basename "$f")"
+              if [[ "$FNAME" == "SHA256SUMS.txt" ]]; then
+                OLD_URL=$(echo "$EXISTING_ASSETS" | jq -r '.[] | select(.name == "SHA256SUMS.txt") | .browser_download_url' | head -n1)
+                if [[ -n "$OLD_URL" ]]; then
+                  curl -fsSL -H "Authorization: token ${FORGE_TOKEN}" "$OLD_URL" > /tmp/old_sums.txt || true
+                  cat /tmp/old_sums.txt "$f" | awk '!seen[$2]++' > /tmp/merged_sums.txt
+                  cp /tmp/merged_sums.txt "$f"
+                fi
+              fi
               OLD_ID=$(echo "$EXISTING_ASSETS" | jq -r --arg n "$FNAME" '.[] | select(.name == $n) | .id' | head -n1)
               if [[ -n "$OLD_ID" ]]; then
                 echo "Replacing existing asset ${FNAME} (id ${OLD_ID})..."

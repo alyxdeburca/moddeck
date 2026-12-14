@@ -133,11 +133,12 @@ jobs:
 
     steps:
       - name: Checkout repository (pure PowerShell)
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
           $env:GIT_TERMINAL_PROMPT = "0"
           $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          Write-Host "User: $(whoami) | Dir: $(Get-Location)"
           git --version
           git init .
           git remote add origin "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY.git"
@@ -146,7 +147,7 @@ jobs:
           git log -1 --oneline
 
       - name: Ensure Windows build toolchain (MSVC, Windows SDK fxc.exe, Rust, Inno Setup)
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
           $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
@@ -194,7 +195,7 @@ jobs:
           }
 
       - name: Build release binaries
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
           $env:Path = "C:\cargo\bin;" + [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
@@ -203,7 +204,7 @@ jobs:
           cargo build --workspace --release
 
       - name: Verify release smoke check & l10n audit
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
           $bin = Join-Path $env:CARGO_TARGET_DIR "release\moddeck.exe"
@@ -217,7 +218,7 @@ jobs:
           & $cli l10n-audit
 
       - name: Package single-file Windows installer (.exe)
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
           $env:Path = "C:\Program Files (x86)\Inno Setup 6;" + [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
@@ -227,7 +228,7 @@ jobs:
 
       - name: Upload Windows installer directly to Gitea release
         if: github.server_url != 'https://github.com'
-        shell: pwsh
+        shell: powershell
         env:
           FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

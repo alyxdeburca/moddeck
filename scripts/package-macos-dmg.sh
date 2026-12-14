@@ -37,7 +37,7 @@ fi
 ICONSET="$WORK/AppIcon.iconset"
 mkdir -p "$ICONSET"
 SRC_PNG="$ROOT/assets/moddeck-mark.png"
-for sz in 16 32 64 128 256 512; do
+for sz in 16 32 128 256 512; do
   sips -z "$sz" "$sz" "$SRC_PNG" --out "$ICONSET/icon_${sz}x${sz}.png" >/dev/null
   sz2=$((sz * 2))
   sips -z "$sz2" "$sz2" "$SRC_PNG" --out "$ICONSET/icon_${sz}x${sz}@2x.png" >/dev/null

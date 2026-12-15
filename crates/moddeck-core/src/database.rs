@@ -2,7 +2,7 @@
 //!
 //! Parity notes:
 //! - Strict TLS + 30 s per-request timeout (C# `HttpExtensions.CreateStrictHttpClient`).
-//! - Same `User-Agent` (`ArisenStudio-Database`) so the host sees identical traffic.
+//! - `User-Agent: ModDeck/<version>` targeting `https://db.modco.ie`.
 //! - `fetch_*` methods mirror the C# fetchers 1:1, returning typed DTOs.
 
 use crate::models::*;
@@ -22,11 +22,11 @@ impl Default for DatabaseClient {
 }
 
 impl DatabaseClient {
-    /// Port of the C# constructor: strict client, 30 s timeout, fixed UA.
+    /// Creates a strict TLS client with a 30 s timeout and ModDeck User-Agent.
     pub fn new() -> Self {
         let http = reqwest::blocking::Client::builder()
             .timeout(std::time::Duration::from_secs(30))
-            .user_agent("ArisenStudio-Database")
+            .user_agent(concat!("ModDeck/", env!("CARGO_PKG_VERSION")))
             .build()
             .expect("reqwest client builds with rustls");
         Self { http }
@@ -42,10 +42,11 @@ impl DatabaseClient {
             .with_context(|| format!("GET {url} returned an error status"))?
             .text()
             .with_context(|| format!("reading body of {url}"))?;
-        serde_json::from_str(&text).with_context(|| {
+        let trimmed = text.trim_start_matches('\u{feff}');
+        serde_json::from_str(trimmed).with_context(|| {
             format!(
                 "parsing {url} (first bytes: {:?})",
-                &text[..text.len().min(120)]
+                &trimmed[..trimmed.len().min(120)]
             )
         })
     }

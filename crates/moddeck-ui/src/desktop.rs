@@ -14,6 +14,18 @@ const MARK_SVG: &[u8] = include_bytes!("../../../assets/moddeck-mark.svg");
 #[cfg(target_os = "linux")]
 const MARK_PNG: &[u8] = include_bytes!("../../../assets/moddeck-mark.png");
 
+/// Resolves the persistent executable path to record in desktop shortcuts / `.desktop` entries.
+///
+/// Inside a Linux AppImage, `std::env::current_exe()` returns the ephemeral FUSE mount
+/// (`/tmp/.mount_ModDec.../usr/bin/moddeck`); the AppImage runtime exposes the real host
+/// path in `$APPIMAGE`, which must be used so the launcher stays valid after exit.
+pub fn resolve_install_exec_path() -> PathBuf {
+    if let Some(appimage) = std::env::var_os("APPIMAGE").filter(|v| !v.is_empty()) {
+        return PathBuf::from(appimage);
+    }
+    std::env::current_exe().unwrap_or_else(|_| PathBuf::from("moddeck"))
+}
+
 /// Installs platform desktop / launcher integration:
 /// - **Linux**: XDG `.desktop` entry + hicolor SVG/PNG icons
 /// - **macOS**: `~/Applications/ModDeck.app` bundle launching `exec_path`

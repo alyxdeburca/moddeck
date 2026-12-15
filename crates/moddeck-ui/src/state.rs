@@ -308,7 +308,7 @@ pub enum ActiveDialog {
     GameRegionsEditor,
 }
 
-/// Cached catalogue & dashboard payloads fetched asynchronously from `db.arisen.studio` and GitHub.
+/// Cached catalogue & dashboard payloads fetched asynchronously from `db.modco.ie` and GitHub.
 #[derive(Default)]
 pub struct CatalogueCache {
     pub categories: Vec<CategoryItem>,
@@ -1353,7 +1353,7 @@ pub fn sample_mod_item() -> ModItemData {
             region: "BLUS30377".into(),
             version: Some("2.4".into()),
             last_updated: Some("2026-12-01".into()),
-            url: "https://db.arisen.studio/data/sample.zip".into(),
+            url: "https://db.modco.ie/data/sample.zip".into(),
             install_paths: vec![
                 "/dev_hdd0/tmp/SampleMenu.sprx".into(),
                 "/dev_hdd0/game/{REGION}/USRDIR/EBOOT.BIN".into(),

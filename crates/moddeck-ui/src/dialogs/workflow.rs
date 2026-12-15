@@ -974,7 +974,7 @@ pub fn render_workflow_dialog(
 
         ActiveDialog::RequestMods => modal_frame(
             "Request Mods",
-            Some("db.arisen.studio submission form".into()),
+            Some("Upstream Arisen Studio submission form".into()),
             480.0,
             div()
                 .text_size(px(type_scale::BODY))
@@ -1012,7 +1012,7 @@ pub fn render_workflow_dialog(
             div()
                 .text_size(px(type_scale::BODY))
                 .text_color(theme::text_muted())
-                .child("ModDeck — native Linux console mod manager. Matte carbon + Signal Vermilion (#ff5a26). Attribution to Arisen Studio (ohhsodead/arisen-studio) for the database and lineage.")
+                .child("ModDeck — native cross-platform console mod manager (modco.ie / db.modco.ie). Matte carbon + Signal Vermilion (#ff5a26). Attribution to Arisen Studio (ohhsodead/arisen-studio) for the upstream catalogue and lineage.")
                 .into_any_element(),
             vec![close_btn],
             cx,

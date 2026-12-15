@@ -242,7 +242,7 @@ pub fn parse_ps3mapi_processes(html: &str) -> Vec<Ps3Process> {
     out
 }
 
-/// One parsed cheat entry from `db.arisen.studio/data/ps3/cheats/game-cheats/<file>`.
+/// One parsed cheat entry from `db.modco.ie/data/ps3/cheats/game-cheats/<file>`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ps3CheatEntry {
     pub name: String,
@@ -255,13 +255,13 @@ pub fn fetch_ps3_game_cheats(cheat_file: &str) -> Result<Vec<Ps3CheatEntry>> {
     if clean.is_empty() || clean.contains("..") {
         bail!("invalid cheat file name: {cheat_file}");
     }
-    let url = format!("https://db.arisen.studio/data/ps3/cheats/game-cheats/{clean}");
+    let url = moddeck_core::urls::ps3_game_cheat_url(clean);
     let client = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(20))
-        .user_agent("ArisenStudio-Database")
+        .user_agent(concat!("ModDeck/", env!("CARGO_PKG_VERSION")))
         .build()?;
     let text = client.get(&url).send()?.error_for_status()?.text()?;
-    let val: serde_json::Value = serde_json::from_str(&text)?;
+    let val: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}'))?;
     let mut out = Vec::new();
     let arr = val
         .get("Cheats")

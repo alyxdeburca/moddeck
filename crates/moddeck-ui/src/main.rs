@@ -117,7 +117,7 @@ fn main() -> ExitCode {
     }
 
     if args.iter().any(|a| a == "--install-desktop") {
-        let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("moddeck"));
+        let exe = desktop::resolve_install_exec_path();
         match desktop::install_desktop_integration(&exe) {
             Ok(p) => {
                 println!("Installed desktop entry: {}", p.display());

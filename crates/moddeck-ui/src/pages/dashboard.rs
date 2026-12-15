@@ -4,7 +4,7 @@
 //! 1. **Our Favorite Games** — curated tiles that jump to Game Mods filtered by game
 //! 2. **Our Favorite Mods** — curated mod spotlights
 //! 3. **Arisen Studio Statistics** — downloads + total mods with explicit
-//!    `Source: Arisen Studio Database (db.arisen.studio)` attribution
+//!    `Source: ModDeck Database (db.modco.ie)` attribution
 //! 4. **Change Log** — ModDeck-only GitHub Releases (`alyxdeburca/moddeck`)
 //!    with Markdown cleanup and clickable external release URLs
 
@@ -266,8 +266,8 @@ fn render_stats_card(shell: &ModDeckShell) -> gpui_kit::Div {
     };
 
     surface_card(
-        "Arisen Studio Statistics",
-        Some("Source: Arisen Studio Database (db.arisen.studio)".into()),
+        "Database Statistics",
+        Some("Source: ModDeck Database (db.modco.ie)".into()),
     )
     .child(
         v_flex()
@@ -302,7 +302,7 @@ fn render_stats_card(shell: &ModDeckShell) -> gpui_kit::Div {
                     .text_size(px(type_scale::CAPTION))
                     .text_color(theme::text_muted())
                     .child(
-                        "ModDeck is an independent Linux native client powered by the Arisen Studio catalogue database (db.arisen.studio).",
+                        "ModDeck is an independent cross-platform native client powered by the ModDeck Database (db.modco.ie; upstream catalogue attribution to Arisen Studio).",
                     ),
             ),
     )

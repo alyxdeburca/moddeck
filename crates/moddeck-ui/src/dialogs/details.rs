@@ -124,10 +124,7 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
             ),
             files: vec![(
                 g.file.clone(),
-                format!(
-                    "https://db.arisen.studio/data/ps3/cheats/game-cheats/{}",
-                    g.file
-                ),
+                moddeck_core::urls::ps3_game_cheat_url(&g.file),
                 vec!["PS3MAPI setmem".into()],
             )],
             cheat_file: Some(g.file.clone()),

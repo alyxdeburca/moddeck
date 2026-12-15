@@ -1,12 +1,16 @@
-//! Remote endpoints (verbatim port of `src/ModDeck Mono/Constants/Urls.cs`).
+//! Remote endpoints for ModDeck (`modco.ie`, `db.modco.ie`, and GitHub Releases).
 //!
-//! Porting rule 2 (parity by construction): one constant per endpoint, in the
-//! same order as the C# file, with identical URLs and form builders.
+//! All catalogue JSON feeds, status checks, stats, cheat archives, and patch packs
+//! are served from the self-hosted ModDeck database mirror at `https://db.modco.ie`
+//! (with upstream catalogue attribution to Arisen Studio).
 
-/// URL pointing to official project website.
-pub const PROJECT_WEBSITE: &str = "https://arisen.studio/";
-/// URL pointing to the help page on the official project website.
-pub const WEBSITE_HELP: &str = "https://arisen.studio/help";
+/// Base URL of the ModDeck database mirror (Cloudflare R2).
+pub const DATABASE_BASE: &str = "https://db.modco.ie";
+
+/// URL pointing to the official ModDeck website.
+pub const PROJECT_WEBSITE: &str = "https://modco.ie/";
+/// URL pointing to the help page on the official website.
+pub const WEBSITE_HELP: &str = "https://modco.ie/";
 /// URL pointing to the request mods form on the project website.
 pub const REQUEST_FORM: &str = "https://arisen.studio/submit";
 /// URL pointing to the report issues form on the project website.
@@ -20,8 +24,8 @@ pub const DONATE_PAYPAL: &str = "https://paypal.me/OhhSoWzrd";
 /// Twitter/X profile.
 pub const TWITTER_PROFILE: &str = "https://twitter.com/OhhSoWzrd";
 
-/// Test file hosted on @Goldug's server (status check).
-pub const STATUS_CHECK: &str = "https://db.arisen.studio/app/status.txt";
+/// Status check marker on the ModDeck database mirror.
+pub const STATUS_CHECK: &str = "https://db.modco.ie/app/status.txt";
 /// Update data file (upstream Arisen Studio app update feed).
 pub const UPDATE_DATA: &str = "https://db.arisen.studio/app/update.xml";
 /// Announcements file (upstream; ModDeck itself no longer fetches it at startup).
@@ -43,57 +47,64 @@ pub const MODDECK_LATEST_RELEASE_API: &str =
 /// Upstream releases information via GitHub API.
 pub const GITHUB_RELEASES: &str = "https://api.github.com/repos/ohhsodead/arisen-studio/releases";
 
-/// Stats file (Arisen Studio database — Dashboard "Statistics" panel source).
-pub const STATS_DATA: &str =
-    "https://raw.githubusercontent.com/ohhsodead/arisen-studio/main/.github/stats/stats.json";
+/// Stats file mirrored on `db.modco.ie` (Dashboard "Statistics" panel source).
+pub const STATS_DATA: &str = "https://db.modco.ie/stats/stats.json";
 
 /// Categories database file.
-pub const CATEGORIES_DATA: &str = "https://db.arisen.studio/data/categories.json";
+pub const CATEGORIES_DATA: &str = "https://db.modco.ie/data/categories.json";
 /// Favorite games database file.
-pub const FAVORITE_GAMES_DATA: &str = "https://db.arisen.studio/data/favorite-games.json";
+pub const FAVORITE_GAMES_DATA: &str = "https://db.modco.ie/data/favorite-games.json";
 /// Favorite mods database file.
-pub const FAVORITE_MODS_DATA: &str = "https://db.arisen.studio/data/favorite-mods.json";
+pub const FAVORITE_MODS_DATA: &str = "https://db.modco.ie/data/favorite-mods.json";
 
 /// Game saves database file for PS3 and Xbox 360.
-pub const GAME_SAVES_DATA: &str = "https://db.arisen.studio/data/game-saves.json";
+pub const GAME_SAVES_DATA: &str = "https://db.modco.ie/data/game-saves.json";
 
 /// Game mods database file for PS3.
-pub const GAME_MODS_DATA_PS3: &str = "https://db.arisen.studio/data/ps3/game-mods.json";
+pub const GAME_MODS_DATA_PS3: &str = "https://db.modco.ie/data/ps3/game-mods.json";
 /// Homebrew database file for PS3.
-pub const HOMEBREW_DATA_PS3: &str = "https://db.arisen.studio/data/ps3/homebrew.json";
+pub const HOMEBREW_DATA_PS3: &str = "https://db.modco.ie/data/ps3/homebrew.json";
 /// Resources database file for PS3.
-pub const RESOURCES_DATA_PS3: &str = "https://db.arisen.studio/data/ps3/resources.json";
+pub const RESOURCES_DATA_PS3: &str = "https://db.modco.ie/data/ps3/resources.json";
 
 /// Avatars (packages) database file for PS3.
 pub const PACKAGES_AVATARS_DATA_PS3: &str =
-    "https://db.arisen.studio/data/ps3/packages/avatars.json";
+    "https://db.modco.ie/data/ps3/packages/avatars.json";
 /// Demos (packages) database file for PS3.
-pub const PACKAGES_DEMOS_DATA_PS3: &str = "https://db.arisen.studio/data/ps3/packages/demos.json";
+pub const PACKAGES_DEMOS_DATA_PS3: &str = "https://db.modco.ie/data/ps3/packages/demos.json";
 /// DLC (packages) database file for PS3.
-pub const PACKAGES_DLCS_DATA_PS3: &str = "https://db.arisen.studio/data/ps3/packages/dlcs.json";
+pub const PACKAGES_DLCS_DATA_PS3: &str = "https://db.modco.ie/data/ps3/packages/dlcs.json";
 /// Games (packages) database file for PS3.
-pub const PACKAGES_GAMES_DATA_PS3: &str = "https://db.arisen.studio/data/ps3/packages/games.json";
+pub const PACKAGES_GAMES_DATA_PS3: &str = "https://db.modco.ie/data/ps3/packages/games.json";
 /// Themes (packages) database file for PS3.
-pub const PACKAGES_THEMES_DATA_PS3: &str = "https://db.arisen.studio/data/ps3/packages/themes.json";
+pub const PACKAGES_THEMES_DATA_PS3: &str = "https://db.modco.ie/data/ps3/packages/themes.json";
 
 /// Game cheats games list for PS3.
-pub const GAMES_DATA_PS3: &str = "https://db.arisen.studio/data/ps3/cheats/games.json";
+pub const GAMES_DATA_PS3: &str = "https://db.modco.ie/data/ps3/cheats/games.json";
+/// Base URL for individual PS3 per-game cheat JSON files.
+pub const GAME_CHEATS_BASE_PS3: &str = "https://db.modco.ie/data/ps3/cheats/game-cheats";
 /// Game cheats zip for PS3 (per-game cheat files).
-pub const GAME_CHEATS_ZIP_PS3: &str = "https://db.arisen.studio/data/ps3/cheats/game-cheats.zip";
+pub const GAME_CHEATS_ZIP_PS3: &str = "https://db.modco.ie/data/ps3/cheats/game-cheats.zip";
 
 /// Homebrew database file for PS4.
-pub const HOMEBREW_DATA_PS4: &str = "https://db.arisen.studio/data/ps4/homebrew.json";
+pub const HOMEBREW_DATA_PS4: &str = "https://db.modco.ie/data/ps4/homebrew.json";
 
 /// Game mods database file for Xbox 360.
-pub const GAME_MODS_DATA_XBOX: &str = "https://db.arisen.studio/data/xbox360/game-mods.json";
+pub const GAME_MODS_DATA_XBOX: &str = "https://db.modco.ie/data/xbox360/game-mods.json";
 /// Homebrew database file for Xbox 360.
-pub const HOMEBREW_DATA_XBOX: &str = "https://db.arisen.studio/data/xbox360/homebrew.json";
+pub const HOMEBREW_DATA_XBOX: &str = "https://db.modco.ie/data/xbox360/homebrew.json";
 /// Trainers database file for Xbox 360.
-pub const TRAINERS_DATA_XBOX: &str = "https://db.arisen.studio/data/xbox360/trainers.json";
+pub const TRAINERS_DATA_XBOX: &str = "https://db.modco.ie/data/xbox360/trainers.json";
 /// Game patches zip for Xbox 360.
-pub const GAME_PATCHES_DATA_XBOX: &str = "https://db.arisen.studio/data/xbox360/game-patches.zip";
+pub const GAME_PATCHES_DATA_XBOX: &str = "https://db.modco.ie/data/xbox360/game-patches.zip";
 /// Title IDs database file for Xbox 360.
-pub const GAME_TITLE_IDS_XBOX: &str = "https://db.arisen.studio/data/xbox360/titleids.json";
+pub const GAME_TITLE_IDS_XBOX: &str = "https://db.modco.ie/data/xbox360/titleids.json";
+
+/// Builds the URL for an individual PS3 per-game cheat JSON file on `db.modco.ie`.
+pub fn ps3_game_cheat_url(cheat_file: &str) -> String {
+    let clean = cheat_file.trim().trim_start_matches('/');
+    format!("{GAME_CHEATS_BASE_PS3}/{clean}")
+}
 
 /// JotForm report-issue form.
 pub const FORM_REPORT_ISSUE: &str = "https://form.jotform.com/OhhSoWzrd/arisen-studio-report-issue";
@@ -127,22 +138,32 @@ mod pinned {
 
     #[test]
     fn moddeck_api_endpoints_are_pinned() {
+        assert_eq!(PROJECT_WEBSITE, "https://modco.ie/");
+        assert_eq!(STATUS_CHECK, "https://db.modco.ie/app/status.txt");
+        assert_eq!(STATS_DATA, "https://db.modco.ie/stats/stats.json");
         assert_eq!(
             MODDECK_LATEST_RELEASE_API,
             "https://api.github.com/repos/alyxdeburca/moddeck/releases/latest"
         );
-        assert_eq!(
-            CATEGORIES_DATA,
-            "https://db.arisen.studio/data/categories.json"
-        );
+        assert_eq!(CATEGORIES_DATA, "https://db.modco.ie/data/categories.json");
         assert_eq!(
             GAME_MODS_DATA_PS3,
-            "https://db.arisen.studio/data/ps3/game-mods.json"
+            "https://db.modco.ie/data/ps3/game-mods.json"
         );
         assert_eq!(
             GAME_PATCHES_DATA_XBOX,
-            "https://db.arisen.studio/data/xbox360/game-patches.zip"
+            "https://db.modco.ie/data/xbox360/game-patches.zip"
         );
+        assert_eq!(
+            ps3_game_cheat_url("/1942 Joint Strike US-NPUB30024-01.00.json"),
+            "https://db.modco.ie/data/ps3/cheats/game-cheats/1942 Joint Strike US-NPUB30024-01.00.json"
+        );
+        for (key, url) in FETCHABLE {
+            assert!(
+                url.starts_with("https://db.modco.ie/"),
+                "FETCHABLE entry {key} must point to db.modco.ie, got {url}"
+            );
+        }
     }
 
     #[test]

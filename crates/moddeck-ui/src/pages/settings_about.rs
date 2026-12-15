@@ -8,7 +8,7 @@ use moddeck_core::settings::SettingsData;
 use moddeck_core::window_policy::page_keys;
 use moddeck_core::{l10n, urls};
 
-use crate::desktop::{install_desktop_integration, open_external_url};
+use crate::desktop::{install_desktop_integration, open_external_url, resolve_install_exec_path};
 use crate::forms::labeled_input;
 use crate::pages::{badge, page_header, pill_button, surface_card, vermilion_button};
 use crate::shell::ModDeckShell;
@@ -496,8 +496,7 @@ fn render_integrations_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>)
                         false,
                     )
                     .on_click(cx.listener(|this, _, _, cx| {
-                        let exe = std::env::current_exe()
-                            .unwrap_or_else(|_| std::path::PathBuf::from("moddeck"));
+                        let exe = resolve_install_exec_path();
                         match install_desktop_integration(&exe) {
                             Ok(path) => {
                                 this.state.status_banner =
@@ -566,7 +565,7 @@ pub fn render_about_page(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -
                                     div()
                                         .text_size(px(type_scale::CAPTION))
                                         .text_color(theme::text_muted())
-                                        .child("Based on Arisen Studio (ohhsodead/arisen-studio) and powered by the Arisen Studio database (db.arisen.studio). Not affiliated with Arisen Studio."),
+                                        .child("Powered by the ModDeck Database (db.modco.ie). Based on Arisen Studio (ohhsodead/arisen-studio) for upstream catalogue and lineage; not affiliated with Arisen Studio."),
                                 )
                                 .child(
                                     h_flex()
@@ -575,6 +574,12 @@ pub fn render_about_page(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -
                                             vermilion_button("about-check-updates", "Check for Updates")
                                                 .on_click(cx.listener(|this, _, _, cx| {
                                                     this.open_update_dialog(cx);
+                                                })),
+                                        )
+                                        .child(
+                                            pill_button("about-website", "modco.ie ↗", false)
+                                                .on_click(cx.listener(|_, _, _, _| {
+                                                    open_external_url(urls::PROJECT_WEBSITE);
                                                 })),
                                         )
                                         .child(

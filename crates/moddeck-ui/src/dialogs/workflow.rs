@@ -959,7 +959,7 @@ pub fn render_workflow_dialog(
             div()
                 .text_size(px(type_scale::BODY))
                 .text_color(theme::text_muted())
-                .child("Report ModDeck bugs on GitHub or database entry issues via the Arisen Studio report form.")
+                .child("Report ModDeck bugs or database entry issues on the ModDeck GitHub issue tracker.")
                 .into_any_element(),
             vec![
                 vermilion_button("ri-open", "Open Issue Tracker ↗")
@@ -974,17 +974,17 @@ pub fn render_workflow_dialog(
 
         ActiveDialog::RequestMods => modal_frame(
             "Request Mods",
-            Some("Upstream Arisen Studio submission form".into()),
+            Some("ModDeck GitHub Issues".into()),
             480.0,
             div()
                 .text_size(px(type_scale::BODY))
                 .text_color(theme::text_muted())
-                .child("Submit new console mods or trainers to the Arisen Studio database in your browser.")
+                .child("Request or submit new console mods and trainers on the ModDeck GitHub repository.")
                 .into_any_element(),
             vec![
-                vermilion_button("rm-open", "Open Submit Form ↗")
+                vermilion_button("rm-open", "Open Issue Tracker ↗")
                     .on_click(cx.listener(|_, _, _, _| {
-                        open_external_url(urls::FORM_SUBMIT_MODS);
+                        open_external_url(urls::REQUEST_FORM);
                     }))
                     .into_any_element(),
                 close_btn,
@@ -1012,7 +1012,7 @@ pub fn render_workflow_dialog(
             div()
                 .text_size(px(type_scale::BODY))
                 .text_color(theme::text_muted())
-                .child("ModDeck — native cross-platform console mod manager (modco.ie / db.modco.ie). Matte carbon + Signal Vermilion (#ff5a26). Attribution to Arisen Studio (ohhsodead/arisen-studio) for the upstream catalogue and lineage.")
+                .child("ModDeck — native cross-platform console mod manager (modco.ie / db.modco.ie). Matte carbon + Signal Vermilion (#ff5a26).")
                 .into_any_element(),
             vec![close_btn],
             cx,

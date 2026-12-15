@@ -3,7 +3,7 @@
 //! Cards:
 //! 1. **Our Favorite Games** — curated tiles that jump to Game Mods filtered by game
 //! 2. **Our Favorite Mods** — curated mod spotlights
-//! 3. **Arisen Studio Statistics** — downloads + total mods with explicit
+//! 3. **Database Statistics** — live downloads + total mods from `db.modco.ie`
 //!    `Source: ModDeck Database (db.modco.ie)` attribution
 //! 4. **Change Log** — ModDeck-only GitHub Releases (`alyxdeburca/moddeck`)
 //!    with Markdown cleanup and clickable external release URLs
@@ -60,7 +60,7 @@ pub fn render_dashboard(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) ->
                         .child(div().flex_1().min_w_0().child(fav_games_card))
                         .child(div().flex_1().min_w_0().child(fav_mods_card)),
                 )
-                // Row 2: Arisen Studio Statistics + ModDeck Change Log
+                // Row 2: Database Statistics + ModDeck Change Log
                 .child(
                     h_flex()
                         .w_full()
@@ -253,10 +253,7 @@ fn render_favorite_mods_card(
 fn render_stats_card(shell: &ModDeckShell) -> gpui_kit::Div {
     let (downloads_str, mods_str) = match shell.state.cache.stats {
         Some(s) => (
-            format!(
-                "{} Downloads (Arisen Studio)",
-                format_thousands(s.total_downloads)
-            ),
+            format!("{} Downloads", format_thousands(s.total_downloads)),
             format!("{} Total Mods Indexed", format_thousands(s.total_mods)),
         ),
         None => (
@@ -302,7 +299,7 @@ fn render_stats_card(shell: &ModDeckShell) -> gpui_kit::Div {
                     .text_size(px(type_scale::CAPTION))
                     .text_color(theme::text_muted())
                     .child(
-                        "ModDeck is an independent cross-platform native client powered by the ModDeck Database (db.modco.ie; upstream catalogue attribution to Arisen Studio).",
+                        "ModDeck is a cross-platform native console mod manager powered by the ModDeck Database (db.modco.ie).",
                     ),
             ),
     )

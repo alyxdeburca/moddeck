@@ -129,7 +129,7 @@ pub const DEFINED_IN_EN_US: &[(&str, &str)] = &[
     ),
     (
         "ERROR_OCCURRED",
-        "An error occurred: {0}\n\nPlease try again later. If the issue continues, you can report it by <a href=\"https://github.com/ohhsodead/arisen-studio/issues/new?labels=bug&template=bug.yml\">opening a new issue</a> on our GitHub tracker.",
+        "An error occurred: {0}\n\nPlease try again later. If the issue continues, you can report it by <a href=\"https://github.com/alyxdeburca/moddeck/issues/new\">opening a new issue</a> on our GitHub tracker.",
     ),
     ("FETCHED_LISTING", "Successfully fetched directory listing."),
     (

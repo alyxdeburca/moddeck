@@ -565,7 +565,7 @@ pub fn render_about_page(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -
                                     div()
                                         .text_size(px(type_scale::CAPTION))
                                         .text_color(theme::text_muted())
-                                        .child("Powered by the ModDeck Database (db.modco.ie). Based on Arisen Studio (ohhsodead/arisen-studio) for upstream catalogue and lineage; not affiliated with Arisen Studio."),
+                                        .child("Powered by the ModDeck Database (db.modco.ie)."),
                                 )
                                 .child(
                                     h_flex()

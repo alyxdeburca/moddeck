@@ -394,7 +394,7 @@ Vill du fortfarande lägga till den?</value>
   <data name="ERROR_OCCURRED" xml:space="preserve">
     <value>Ett fel uppstod: {0}
 
-Vänligen försök igen senare. Om problemet kvarstår kan du rapportera det genom att &lt;a href="https://github.com/ohhsodead/arisen-studio/issues/new?labels=bug&amp;template=bug.yml"&gt;öppna ett nytt ärende&lt;/a&gt; på vår GitHub-tracker.</value>
+Vänligen försök igen senare. Om problemet kvarstår kan du rapportera det genom att &lt;a href="https://github.com/alyxdeburca/moddeck/issues/new"&gt;öppna ett nytt ärende&lt;/a&gt; på vår GitHub-tracker.</value>
   </data>
   <data name="EXTRACT_IMAGE" xml:space="preserve">
     <value>Extrahera avbild</value>

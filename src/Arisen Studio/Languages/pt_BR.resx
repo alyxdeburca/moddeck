@@ -394,7 +394,7 @@ Você quer adicionar este console mesmo assim?</value>
   <data name="ERROR_OCCURRED" xml:space="preserve">
     <value>Ocorreu um erro: {0}
 
-Por favor, tente novamente mais tarde.Se você acha que isso é um bug ou problema persistir você pode reportar em nosso &lt;a href="https://github.com/ohhsodead/arisen-studio/issues/new?assignees=&amp;labels=&amp;template=bug_report.md"&gt;GitHub&lt;/a&gt;.</value>
+Por favor, tente novamente mais tarde.Se você acha que isso é um bug ou problema persistir você pode reportar em nosso &lt;a href="https://github.com/alyxdeburca/moddeck/issues/new"&gt;GitHub&lt;/a&gt;.</value>
   </data>
   <data name="EXTRACT_IMAGE" xml:space="preserve">
     <value>Extrair imagem</value>

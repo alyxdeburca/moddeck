@@ -394,7 +394,7 @@ Este archivo no puede desinstalado para evitar que falten archivos del juego, po
   <data name="ERROR_OCCURRED" xml:space="preserve">
     <value>Ocurrió un error: {0}
 
-Por favor, inténtalo más tarde. Si el problema persiste, puedes reportarlo en &lt;a href="https://github.com/ohhsodead/arisen-studio/issues/new?labels=bug&amp;template=bug.yml"&gt;abriendo un nuevo problema&lt;/a&gt; en nuestro seguimiento de GitHub.</value>
+Por favor, inténtalo más tarde. Si el problema persiste, puedes reportarlo en &lt;a href="https://github.com/alyxdeburca/moddeck/issues/new"&gt;abriendo un nuevo problema&lt;/a&gt; en nuestro seguimiento de GitHub.</value>
   </data>
   <data name="EXTRACT_IMAGE" xml:space="preserve">
     <value>Extraer imagen</value>

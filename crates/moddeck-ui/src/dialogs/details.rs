@@ -511,7 +511,7 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
     let mut footer = vec![
         pill_button("detail-report", "Report Issue ↗", false)
             .on_click(cx.listener(|_, _, _, _| {
-                open_external_url(urls::FORM_REPORT_ISSUE);
+                open_external_url(urls::REPORT_ISSUE);
             }))
             .into_any_element(),
     ];

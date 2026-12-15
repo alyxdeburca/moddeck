@@ -53,7 +53,7 @@ pub fn maintenance_gate_decide(internet_available: bool, status_ok: bool) -> Mai
 pub const DEFAULT_TIMEOUT_SECONDS: u64 = 15;
 
 /// User-Agent sent with the status request (same string as the old app).
-pub const STATUS_USER_AGENT: &str = "ArisenStudio-CheckDatabaseStatus";
+pub const STATUS_USER_AGENT: &str = "ModDeck-CheckDatabaseStatus";
 
 /// `ToolFormSupport.ShowWarning` in non-blocking mode
 /// (`ToolFormSupport.NonBlockingErrors = true`): one "TOOL-NOTICE" line

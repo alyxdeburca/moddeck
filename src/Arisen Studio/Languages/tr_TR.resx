@@ -394,7 +394,7 @@ Yinede eklemek istiyor musunuz?</value>
   <data name="ERROR_OCCURRED" xml:space="preserve">
     <value>Bir hata oluştu: {0}
 
-Lütfen sonra deneyin. Sorun devam ederse bildirin &lt;a href="https://github.com/ohhsodead/arisen-studio/issues/new?labels=bug&amp;template=bug.yml"&gt;yeni konu aç&lt;/a&gt; GitHub üstünde.</value>
+Lütfen sonra deneyin. Sorun devam ederse bildirin &lt;a href="https://github.com/alyxdeburca/moddeck/issues/new"&gt;yeni konu aç&lt;/a&gt; GitHub üstünde.</value>
   </data>
   <data name="EXTRACT_IMAGE" xml:space="preserve">
     <value>Görüntüyü Ayıkla</value>

@@ -403,7 +403,7 @@ pub mod startup_status {
     }
 
     /// User-Agent sent with the status request (same string as the old app).
-    pub const USER_AGENT: &str = "ArisenStudio-CheckDatabaseStatus";
+    pub const USER_AGENT: &str = "ModDeck-CheckDatabaseStatus";
 
     /// Default request timeout (Q-011): 15 s, so an unreachable server does
     /// not stall Linux startup for the 100 s the old default allowed.

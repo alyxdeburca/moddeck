@@ -392,7 +392,7 @@ Acest fișier nu poate fi dezinstalat pentru a evita lipsa fișierelor jocului, 
     <value>Nu se poate lansa fișierul jocului. Eroare: {0}</value>
   </data>
   <data name="ERROR_OCCURRED" xml:space="preserve">
-    <value>A fost întâmpinată o eroare: {0} Dacă problema persistă, raportați-o la &lt;a href="https://github.com/ohhsodead/arisen-studio/issues/new?assignees=&amp;labels=&amp;template=bug_report.md"&gt;deschide o nouă problemă&lt;/a&gt; la tracker-ul nostru GitHub.</value>
+    <value>A fost întâmpinată o eroare: {0} Dacă problema persistă, raportați-o la &lt;a href="https://github.com/alyxdeburca/moddeck/issues/new"&gt;deschide o nouă problemă&lt;/a&gt; la tracker-ul nostru GitHub.</value>
   </data>
   <data name="EXTRACT_IMAGE" xml:space="preserve">
     <value>Extrage imaginea</value>

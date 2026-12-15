@@ -394,7 +394,7 @@ Do you still want to add it?</value>
   <data name="ERROR_OCCURRED" xml:space="preserve">
     <value>An error occurred: {0}
 
-Please try again later. If the issue continues, you can report it by &lt;a href="https://github.com/ohhsodead/arisen-studio/issues/new?labels=bug&amp;template=bug.yml"&gt;opening a new issue&lt;/a&gt; on our GitHub tracker.</value>
+Please try again later. If the issue continues, you can report it by &lt;a href="https://github.com/alyxdeburca/moddeck/issues/new"&gt;opening a new issue&lt;/a&gt; on our GitHub tracker.</value>
   </data>
   <data name="EXTRACT_IMAGE" xml:space="preserve">
     <value>Extract Image</value>

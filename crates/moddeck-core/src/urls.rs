@@ -1,8 +1,7 @@
 //! Remote endpoints for ModDeck (`modco.ie`, `db.modco.ie`, and GitHub Releases).
 //!
 //! All catalogue JSON feeds, status checks, stats, cheat archives, and patch packs
-//! are served from the self-hosted ModDeck database mirror at `https://db.modco.ie`
-//! (with upstream catalogue attribution to Arisen Studio).
+//! are served from the self-hosted ModDeck database at `https://db.modco.ie`.
 
 /// Base URL of the ModDeck database mirror (Cloudflare R2).
 pub const DATABASE_BASE: &str = "https://db.modco.ie";
@@ -11,10 +10,10 @@ pub const DATABASE_BASE: &str = "https://db.modco.ie";
 pub const PROJECT_WEBSITE: &str = "https://modco.ie/";
 /// URL pointing to the help page on the official website.
 pub const WEBSITE_HELP: &str = "https://modco.ie/";
-/// URL pointing to the request mods form on the project website.
-pub const REQUEST_FORM: &str = "https://arisen.studio/submit";
-/// URL pointing to the report issues form on the project website.
-pub const REPORT_ISSUE: &str = "https://arisen.studio/report";
+/// URL pointing to the request mods page.
+pub const REQUEST_FORM: &str = "https://github.com/alyxdeburca/moddeck/issues/new";
+/// URL pointing to the report issues page.
+pub const REPORT_ISSUE: &str = "https://github.com/alyxdeburca/moddeck/issues/new";
 /// URL pointing to the project's Discord Server.
 pub const DISCORD_SERVER: &str = "https://discord.gg/FTCS3Xu";
 /// Patreon donation page.
@@ -106,10 +105,10 @@ pub fn ps3_game_cheat_url(cheat_file: &str) -> String {
     format!("{GAME_CHEATS_BASE_PS3}/{clean}")
 }
 
-/// JotForm report-issue form.
-pub const FORM_REPORT_ISSUE: &str = "https://form.jotform.com/OhhSoWzrd/arisen-studio-report-issue";
-/// JotForm submit-mods form.
-pub const FORM_SUBMIT_MODS: &str = "https://form.jotform.com/OhhSoWzrd/arisen-studio-submit-mods";
+/// Report-issue link.
+pub const FORM_REPORT_ISSUE: &str = "https://github.com/alyxdeburca/moddeck/issues/new";
+/// Submit-mods link.
+pub const FORM_SUBMIT_MODS: &str = "https://github.com/alyxdeburca/moddeck/issues/new";
 
 /// The parsed database categories the CLI can fetch, mapped to their URLs.
 pub const FETCHABLE: &[(&str, &str)] = &[

@@ -207,19 +207,20 @@ jobs:
               $initExe = "C:\temp\rustup-init.exe"
               & curl.exe -fsSL -o $initExe "https://win.rustup.rs/x86_64"
               if ($LASTEXITCODE -ne 0) { throw "curl.exe failed to download rustup-init.exe ($LASTEXITCODE)" }
+              $prevEap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
               & $initExe -y --default-toolchain stable-x86_64-pc-windows-msvc --profile minimal
-              if ($LASTEXITCODE -ne 0) { throw "rustup-init failed with $LASTEXITCODE" }
-            } else {
-              $env:Path = "$cargoBin;$env:Path"
-              & rustup show active-toolchain 2>$null | Out-Null
-              if ($LASTEXITCODE -ne 0) {
-                Write-Host "Installing default stable-x86_64-pc-windows-msvc toolchain into $env:RUSTUP_HOME..."
-                New-Item -ItemType Directory -Force -Path C:\cargo, C:\rustup | Out-Null
-                & rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
-                if ($LASTEXITCODE -ne 0) { throw "rustup toolchain install failed with $LASTEXITCODE" }
-                & rustup default stable-x86_64-pc-windows-msvc
-                if ($LASTEXITCODE -ne 0) { throw "rustup default failed with $LASTEXITCODE" }
-              }
+              $rc = $LASTEXITCODE; $ErrorActionPreference = $prevEap
+              if ($rc -ne 0) { throw "rustup-init failed with $rc" }
+            } elseif (-not (Test-Path "C:\rustup\toolchains")) {
+              Write-Host "Installing default stable-x86_64-pc-windows-msvc toolchain into $env:RUSTUP_HOME..."
+              New-Item -ItemType Directory -Force -Path C:\cargo, C:\rustup | Out-Null
+              $prevEap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+              & rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+              $rc1 = $LASTEXITCODE
+              & rustup default stable-x86_64-pc-windows-msvc
+              $rc2 = $LASTEXITCODE
+              $ErrorActionPreference = $prevEap
+              if ($rc1 -ne 0 -or $rc2 -ne 0) { throw "rustup setup failed ($rc1 / $rc2)" }
             }
             if ($env:GITHUB_PATH) {
               Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
@@ -244,7 +245,7 @@ jobs:
       - name: Build release binaries
         shell: powershell
         run: |
-          $ErrorActionPreference = "Stop"
+          $ErrorActionPreference = "Continue"
           $env:Path = "C:\cargo\bin;" + [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
           if (-not $env:GPUI_FXC_PATH) {
             $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1

@@ -383,7 +383,7 @@ jobs:
           for f in artifacts/*.AppImage artifacts/*.dmg artifacts/*.exe; do
             cp "$f" release-files/
           done
-          cat artifacts/*.sha256 > release-files/SHA256SUMS.txt
+          cat artifacts/*.sha256 | tr -d '\r' | sort -k2 > release-files/SHA256SUMS.txt
           ls -lh release-files/
           cat release-files/SHA256SUMS.txt
 
@@ -426,11 +426,11 @@ jobs:
             if [[ "$PRERELEASE" == "true" ]]; then
               FLAGS+=(--prerelease)
             fi
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" release-files/* --clobber
-              gh release edit "$TAG" --title "ModDeck ${TAG}" --notes "$BODY"
+            if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" -R "$GITHUB_REPOSITORY" release-files/* --clobber
+              gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "ModDeck ${TAG}" --notes "$BODY"
             else
-              gh release create "$TAG" release-files/* \
+              gh release create "$TAG" -R "$GITHUB_REPOSITORY" release-files/* \
                 --title "ModDeck ${TAG}" \
                 --notes "$BODY" \
                 "${FLAGS[@]}"

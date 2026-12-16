@@ -27,8 +27,8 @@ concurrency:
 
 jobs:
   checks:
-    name: Rust checks (Linux)
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-24.04' || 'moddeck-x64' }}
+    name: Rust checks (Linux, GARM)
+    runs-on: moddeck-x64
 
     steps:
       - uses: actions/checkout@v4
@@ -79,8 +79,8 @@ jobs:
   # Gated on `checks`: if fmt/clippy/tests fail, the release build never starts.
   release:
     needs: [checks]
-    name: Rust release + capture (Linux)
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-24.04' || 'moddeck-x64' }}
+    name: Rust release + capture (Linux, GARM)
+    runs-on: moddeck-x64
 
     steps:
       - uses: actions/checkout@v4

@@ -176,6 +176,9 @@ fn corrupt_copy_suffix_format() {
 #[test]
 fn user_folders_layout() {
     let f = UserFolders::current();
-    assert!(f.settings_data.ends_with("/ModDeck/SettingsData.json"));
-    assert!(f.logs.ends_with("/ModDeck/Logs"));
+    // Normalized: the runtime separator is `\` on Windows, `/` elsewhere.
+    let layout = f.settings_data.replace('\\', "/");
+    assert!(layout.ends_with("/ModDeck/SettingsData.json"));
+    let logs = f.logs.replace('\\', "/");
+    assert!(logs.ends_with("/ModDeck/Logs"));
 }

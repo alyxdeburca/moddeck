@@ -118,32 +118,19 @@ pub fn canonical(path: &str) -> PathResult<PathBuf> {
         }
     }
 
-    // Rebuild onto the original prefix (drive/UNC), or "/" on Unix. Roots keep
-    // a trailing separator ("C:/", "/"), so callers can detect a file system
-    // root by a trailing separator alone; non-roots are trimmed.
-    let mut full = if prefix.is_empty() {
-        PathBuf::from("/")
+    // Rebuild as text with `/` separators — `PathBuf::push` would emit `\`
+    // after the first component on Windows, and mixed separators broke the
+    // equality comparisons. `std::path` accepts `/` on Windows natively.
+    // Roots keep their trailing separator ("C:/", "/"); non-roots are trimmed.
+    let base = if prefix.is_empty() {
+        "/".to_string()
     } else {
-        PathBuf::from(format!("{}/", prefix.trim_end_matches(['/', '\\'])))
+        format!("{}/", prefix.trim_end_matches(['/', '\\']))
     };
-    for part in parts {
-        full.push(part);
+    if parts.is_empty() {
+        return Ok(PathBuf::from(base));
     }
-
-    let text = full.to_string_lossy().to_string();
-    let trimmed = text.trim_end_matches(['/', '\\']);
-    let is_root = if prefix.is_empty() {
-        trimmed.is_empty() || trimmed == "/"
-    } else {
-        // "C:"/"C:\"/"C:/" and "\\server\share" in any separator style are
-        // file system roots; anything longer with the prefix is not.
-        trimmed.is_empty() || trimmed.eq_ignore_ascii_case(prefix.trim_end_matches(['/', '\\']))
-    };
-    if is_root {
-        Ok(full)
-    } else {
-        Ok(PathBuf::from(trimmed))
-    }
+    Ok(PathBuf::from(format!("{base}{}", parts.join("/"))))
 }
 
 /// True when canonicalPath is a proper descendant of canonicalRoot.
@@ -447,10 +434,18 @@ mod windows_canonical_tests {
     fn drive_roots_are_never_deletable() {
         assert!(!is_safe_to_delete_directory("C:/Users/A", "C:/", None));
         assert!(!is_safe_to_delete_directory("C:/Users/A", "C:", None));
-        assert!(is_safe_to_delete_directory(
+        // A missing home refuses everything (fail-closed).
+        assert!(!is_safe_to_delete_directory(
             "C:/Users/A",
             "C:/Users/A/Downloads/archives",
             None
+        ));
+        // With a home that is neither the folder nor above it, a folder under
+        // the root is deletable.
+        assert!(is_safe_to_delete_directory(
+            "C:/Users/A",
+            "C:/Users/A/Downloads/archives",
+            Some("C:/Users/B")
         ));
     }
 }
@@ -556,27 +551,44 @@ mod canonical_tests {
 
     #[test]
     fn trailing_separators_are_trimmed_except_root() {
-        assert_eq!(
-            canonical("/home/alyx/x/").unwrap().to_string_lossy(),
-            "/home/alyx/x"
-        );
-        assert_eq!(
-            canonical("/home/alyx/x\\").unwrap().to_string_lossy(),
-            "/home/alyx/x"
-        );
+        // Absolute Unix-style expectations only hold on Unix: on Windows a
+        // leading "/" is relative and resolves against the (drive-specific)
+        // current directory, and backslash-separated inputs keep the drive
+        // prefix.
+        if !cfg!(windows) {
+            assert_eq!(
+                canonical("/home/alyx/x/").unwrap().to_string_lossy(),
+                "/home/alyx/x"
+            );
+            assert_eq!(
+                canonical("/home/alyx/x\\").unwrap().to_string_lossy(),
+                "/home/alyx/x"
+            );
+        }
         assert_eq!(canonical("/").unwrap().to_string_lossy(), "/");
     }
 
     #[test]
     fn dot_dot_is_resolved_lexically() {
-        assert_eq!(
-            canonical("/home/alyx/x/../y").unwrap().to_string_lossy(),
-            "/home/alyx/y"
-        );
-        assert_eq!(
-            canonical("/home/alyx/./y").unwrap().to_string_lossy(),
-            "/home/alyx/y"
-        );
+        if !cfg!(windows) {
+            assert_eq!(
+                canonical("/home/alyx/x/../y").unwrap().to_string_lossy(),
+                "/home/alyx/y"
+            );
+            assert_eq!(
+                canonical("/home/alyx/./y").unwrap().to_string_lossy(),
+                "/home/alyx/y"
+            );
+        } else {
+            assert_eq!(
+                canonical(r"C:\Users\A\x\..\y").unwrap().to_string_lossy(),
+                "C:/Users/A/y"
+            );
+            assert_eq!(
+                canonical(r"C:\Users\A\.\y").unwrap().to_string_lossy(),
+                "C:/Users/A/y"
+            );
+        }
     }
 
     #[test]

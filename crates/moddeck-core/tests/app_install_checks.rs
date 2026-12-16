@@ -1574,7 +1574,11 @@ fn string_literals(code: &str) -> Vec<(String, bool)> {
 }
 
 // ---- Compile-time use of the remaining ported helpers ----
+// The expectations are `.NET Path.GetFullPath` **on Unix** (the runtime the
+// C# app targets): on Windows a leading "/" is drive-relative and resolves
+// against the current drive, so the same inputs give "D:/media/etc/app".
 #[test]
+#[cfg(unix)]
 fn path_helpers_match_mono() {
     // .NET Path.GetFullPath on Unix: relative input is resolved against the
     // current directory, ".." collapses, trailing separators are dropped.

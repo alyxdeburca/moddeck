@@ -45,7 +45,10 @@ jobs:
         # Both runners are clean Ubuntu 24.04 images: they need the build
         # and runtime packages.
         run: |
-          sudo apt-get update
+          # A broken third-party repo on the runner image (packages.
+          # microsoft.com 403/"no longer signed") must not fail the step:
+          # the packages installed here all come from the Ubuntu archive.
+          sudo apt-get update || true
           sudo apt-get install -y --no-install-recommends \
             pkg-config xvfb x11-utils imagemagick \
             libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev \
@@ -90,7 +93,10 @@ jobs:
 
       - name: System dependencies (X11, fonts, Vulkan loader)
         run: |
-          sudo apt-get update
+          # A broken third-party repo on the runner image (packages.
+          # microsoft.com 403/"no longer signed") must not fail the step:
+          # the packages installed here all come from the Ubuntu archive.
+          sudo apt-get update || true
           sudo apt-get install -y --no-install-recommends \
             pkg-config libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev \
             libxcb1-dev libxcb-render0-dev libxcb-shm0-dev libxcb-xfixes0-dev \

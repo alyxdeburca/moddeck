@@ -572,7 +572,16 @@ mod canonical_tests {
                 "/home/alyx/x"
             );
         }
-        assert_eq!(canonical("/").unwrap().to_string_lossy(), "/");
+        // On Windows a leading "/" is drive-relative: GetFullPath resolves it
+        // to the current drive's root ("D:/"), never the Unix root.
+        if cfg!(windows) {
+            let root = canonical("/").unwrap().to_string_lossy().to_string();
+            assert_eq!(root.len(), 3, "drive root with separator: {root}");
+            assert!(root.ends_with('/'));
+            assert!(root.as_bytes()[1] == b':');
+        } else {
+            assert_eq!(canonical("/").unwrap().to_string_lossy(), "/");
+        }
     }
 
     #[test]

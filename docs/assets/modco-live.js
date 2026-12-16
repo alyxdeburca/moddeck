@@ -34,54 +34,95 @@ async function hydrateStats() {
   }
 }
 
+// Only accept release URLs on the expected https origins (the API is trusted, but a
+// compromised/tampered response must not be able to point downloads elsewhere).
+function safeReleaseUrl(value, hosts) {
+  if (typeof value !== "string") return null;
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  return url.protocol === "https:" && hosts.includes(url.hostname) ? url.href : null;
+}
+
 async function hydrateReleases() {
   const versionEls = document.querySelectorAll("[data-release-version]");
+  const kickerEls = document.querySelectorAll("[data-release-kicker]");
   const linuxCard = document.querySelector("[data-dl-os='linux']");
   const macCard = document.querySelector("[data-dl-os='macos']");
   const winCard = document.querySelector("[data-dl-os='windows']");
   const sumsLink = document.querySelector("[data-dl-checksums]");
   const notesLink = document.querySelector("[data-dl-notes]");
-  if (!versionEls.length && !linuxCard && !macCard && !winCard) return;
+  const fallbackEls = document.querySelectorAll("[data-release-fallback]");
+  if (!versionEls.length && !kickerEls.length && !linuxCard && !macCard && !winCard) return;
+
+  const showFallback = () => {
+    // API unavailable/rate-limited: keep the last-known (static) version and links,
+    // and surface a graceful pointer to the release page instead of silently stalling.
+    fallbackEls.forEach((el) => { el.hidden = false; });
+  };
 
   try {
     const resp = await fetch(RELEASES_API, {
       headers: { Accept: "application/vnd.github+json" },
     });
-    if (!resp.ok) return;
+    if (!resp.ok) return showFallback();
     const list = await resp.json();
-    if (!Array.isArray(list) || !list.length) return;
+    if (!Array.isArray(list) || !list.length) return showFallback();
     const rel = list.find((r) => !r.draft && Array.isArray(r.assets) && r.assets.length > 0) || list[0];
-    if (!rel) return;
+    if (!rel) return showFallback();
+    const tag = typeof rel.tag_name === "string" ? rel.tag_name : "";
+    const notesUrl = safeReleaseUrl(rel.html_url, ["github.com"]);
 
-    if (rel.tag_name) {
-      versionEls.forEach((el) => { el.textContent = rel.tag_name; });
-      document.querySelectorAll("[data-release-kicker]").forEach((el) => {
-        el.innerHTML = `<span class="dot" aria-hidden="true"></span>ModDeck ${rel.tag_name} now available`;
+    // Resolve every platform asset + the sums file first: a partial release must not
+    // mix a new version label with stale (old-release) installer links and checksums.
+    const assets = Array.isArray(rel.assets) ? rel.assets : [];
+    const binds = [
+      [linuxCard, (a) => /-linux-x86_64\.appimage$/i.test(a.name)],
+      [macCard, (a) => /-macos-aarch64\.dmg$/i.test(a.name)],
+      [winCard, (a) => /-windows-x86_64-setup\.exe$/i.test(a.name)],
+    ].map(([card, test]) => {
+      const asset = card
+        ? assets.find((a) => typeof a.name === "string" && test(a) && safeReleaseUrl(a.browser_download_url, ["github.com", "objects.githubusercontent.com"]))
+        : null;
+      return { card, asset };
+    });
+    const sums = assets.find((a) => /^SHA256SUMS\.txt$/i.test(a.name));
+    const cardsExpected = binds.filter((b) => b.card).length;
+    const allBound = cardsExpected === 0 || binds.every((b) => !b.card || b.asset);
+    const sumsOk = !sumsLink || (sums && safeReleaseUrl(sums.browser_download_url, ["github.com", "objects.githubusercontent.com"]));
+
+    // Version text and download targets must always stay consistent: either the whole
+    // release binds, or nothing changes and the page keeps its coherent static state.
+    if (!allBound || !sumsOk) return showFallback();
+
+    if (tag) {
+      versionEls.forEach((el) => { el.textContent = tag; });
+      kickerEls.forEach((el) => {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.setAttribute("aria-hidden", "true");
+        el.replaceChildren(dot, document.createTextNode(`ModDeck ${tag} now available`));
       });
     }
-    if (notesLink && rel.html_url) {
-      notesLink.href = rel.html_url;
+    if (notesLink && notesUrl) {
+      notesLink.href = notesUrl;
     }
-    const assets = Array.isArray(rel.assets) ? rel.assets : [];
-    const bindAsset = (card, predicate) => {
-      if (!card) return;
-      const asset = assets.find(predicate);
-      if (!asset) return;
+    binds.forEach(({ card, asset }) => {
+      if (!card || !asset) return;
       card.href = asset.browser_download_url;
       const fileEl = card.querySelector("[data-dl-file]");
       const sizeEl = card.querySelector("[data-dl-size]");
       if (fileEl) fileEl.textContent = asset.name;
       if (sizeEl) sizeEl.textContent = fmtSize(asset.size);
-    };
-    bindAsset(linuxCard, (a) => /\.appimage$/i.test(a.name));
-    bindAsset(macCard, (a) => /\.dmg$/i.test(a.name));
-    bindAsset(winCard, (a) => /-setup\.exe$/i.test(a.name) || /\.exe$/i.test(a.name));
-    const sums = assets.find((a) => /^SHA256SUMS\.txt$/i.test(a.name));
+    });
     if (sumsLink && sums) {
       sumsLink.href = sums.browser_download_url;
     }
   } catch {
-    // Keep static v1.0.0-beta.3 release URLs.
+    showFallback();
   }
 }
 
@@ -101,6 +142,8 @@ function initScreenTabs() {
         other.classList.toggle("is-active", active);
       });
       img.src = src;
+      const srcset = btn.getAttribute("data-screen-srcset");
+      if (srcset) img.srcset = srcset;
       if (alt) img.alt = alt;
     });
   });
@@ -126,9 +169,12 @@ function initModCoHub() {
     if (desc) desc.textContent = info.desc;
     if (url) url.textContent = info.displayUrl;
     if (chips) {
-      chips.innerHTML = info.chips
-        .map((c) => `<span class="repo-preview__chip">${c}</span>`)
-        .join("");
+      chips.replaceChildren(...info.chips.map((c) => {
+        const chip = document.createElement("span");
+        chip.className = "repo-preview__chip";
+        chip.textContent = c;
+        return chip;
+      }));
     }
   }
 
@@ -224,13 +270,18 @@ function initModCoHub() {
   }
 
   function crossfadeTo(shot) {
+    // Invalidate any pending swap first, even when the request is a no-op: an in-flight
+    // load listener for another shot must never commit after this call (W4 race).
+    swapSeq++;
     if (frontImg.getAttribute("src") === shot.src) return;
-    const mySeq = ++swapSeq;
+    const mySeq = swapSeq;
     const incoming = backImg;
     const outgoing = frontImg;
 
     const commit = () => {
       if (mySeq !== swapSeq) return;
+      // only commit if this layer still holds the requested screenshot
+      if (incoming.getAttribute("src") !== shot.src) return;
       incoming.style.zIndex = "2";
       outgoing.style.zIndex = "1";
       incoming.alt = shot.alt;

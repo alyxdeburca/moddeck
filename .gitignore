@@ -13,3 +13,6 @@ captures/
 
 actions-runner.tar.gz
 runner.tar.gz
+
+# internal design-QA artifacts (never publish)
+.taste-skill/

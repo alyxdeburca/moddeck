@@ -139,7 +139,11 @@ function tabs() {
         const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
         if (!d) return;
         e.preventDefault();
-        select(tabs[(i + d + tabs.length) % tabs.length], true);
+        const next = tabs[(i + d + tabs.length) % tabs.length];
+        // arrow keys go through the same activation path as a click, so page-owned tab
+        // handlers (e.g. the deck's screenshot switcher) run for keyboard users too
+        next.click();
+        next.focus();
       });
     });
     select(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0]);

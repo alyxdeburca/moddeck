@@ -1062,12 +1062,15 @@ class Diagram {
     this.cls = { hit: new Set(), done: new Set() };
     el.classList.add('dg');
     el.dataset.layout = this.model.layout;
-    if (!el.hasAttribute('role')) el.setAttribute('role', 'img');
-    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', this.spec.alt || this.altText());
+    this.destroyed = false;
+    // a page-wired interactive diagram (spec.interactive) exposes its node layer to
+    // assistive tech; a plain diagram stays an image
+    if (!el.hasAttribute('role')) { el.setAttribute('role', this.spec.interactive ? 'group' : 'img'); this.autoRole = true; }
+    if (!el.hasAttribute('aria-label')) { el.setAttribute('aria-label', this.spec.alt || this.altText()); this.autoLabel = true; }
     this.cycles = +(el.closest('[data-ui-cycles]')?.dataset.uiCycles || this.spec.cycles || 0);
     this.tick = this.tick.bind(this);
     // an icon turned out to be a wordmark: lay out again once (its slot is known from then on)
-    this.relayout = () => { if (this.rq) return; this.rq = requestAnimationFrame(() => { this.rq = 0; if (this.el.isConnected) this.build(); }); };
+    this.relayout = () => { if (this.rq) return; this.rq = requestAnimationFrame(() => { this.rq = 0; if (this.destroyed || !this.el.isConnected) return; this.build(); }); };
     this.ro = new ResizeObserver(() => this.queue());
     this.ro.observe(el);
     this.io = new IntersectionObserver(es => { this.visible = es[es.length - 1].isIntersecting; this.sync(); }, { threshold: 0.12 });
@@ -1079,7 +1082,7 @@ class Diagram {
     reducedMQ.addEventListener?.('change', this.onRM);
     phoneMQ.addEventListener?.('change', this.onRM);
     // the web font changes every label's width: lay out again once it is in
-    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (this.el.isConnected) this.build(); });
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (this.destroyed || !this.el.isConnected) return; this.build(); });
     this.build();
   }
 
@@ -1147,6 +1150,9 @@ class Diagram {
     host.addEventListener('pointerenter', this.onEnter);
     host.addEventListener('pointerleave', this.onLeave);
     host.addEventListener('focusin', this.onFocus);
+    // keyboard focus leaving the card releases the held diagram, as the pointer leaving does
+    this.onFocusOut = ev => { if (!this.hoverPlay) return; if (ev.relatedTarget && host.contains(ev.relatedTarget)) return; this.onLeave(); };
+    host.addEventListener('focusout', this.onFocusOut);
     this.hoverHost = host;
   }
 
@@ -1167,11 +1173,12 @@ class Diagram {
   }
 
   queue() {
-    if (this.q) return;
-    this.q = requestAnimationFrame(() => { this.q = 0; const W = this.el.clientWidth, H = this.el.clientHeight; if (Math.abs(W - this.W) > 0.5 || Math.abs(H - this.H) > 0.5) this.build(); });
+    if (this.destroyed || this.q) return;
+    this.q = requestAnimationFrame(() => { this.q = 0; if (this.destroyed) return; const W = this.el.clientWidth, H = this.el.clientHeight; if (Math.abs(W - this.W) > 0.5 || Math.abs(H - this.H) > 0.5) this.build(); });
   }
 
   build() {
+    if (this.destroyed) return;
     const el = this.el, sp = this.spec, m = this.model;
     // a free-standing diagram (not filling a panel) takes its own proportions
     const fill = getComputedStyle(el).position === 'absolute';
@@ -1196,7 +1203,9 @@ class Diagram {
     const svg = s('svg', { class: 'dg-svg', width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true', focusable: 'false' }, el);
     const defs = s('defs', {}, svg);
     const layer = h('div', 'dg-nodes', el);
-    layer.setAttribute('aria-hidden', 'true');
+    // an interactive diagram keeps its node layer in the accessibility tree: the page
+    // wires its nodes as focusable controls (buttons/links), so they must not be hidden
+    if (!sp.interactive) layer.setAttribute('aria-hidden', 'true');
 
     // 1. nodes at their true size, measured, laid out and checked: a try that spills or overlaps is
     // made again tighter (level 1 drops meta and sub lines, 2 takes the next size down, 3 turns a
@@ -1613,15 +1622,21 @@ class Diagram {
   }
 
   destroy() {
+    this.destroyed = true;
     this.stop();
     cancelAnimationFrame(this.rq);
+    cancelAnimationFrame(this.q);
     this.ro.disconnect();
     this.io.disconnect();
     document.removeEventListener('visibilitychange', this.onVis);
     reducedMQ.removeEventListener?.('change', this.onRM);
     phoneMQ.removeEventListener?.('change', this.onRM);
     if (this.btn) this.btn.remove();
-    if (this.hoverHost) { this.hoverHost.removeEventListener('pointerenter', this.onEnter); this.hoverHost.removeEventListener('pointerleave', this.onLeave); this.hoverHost.removeEventListener('focusin', this.onFocus); }
+    if (this.hoverHost) { this.hoverHost.removeEventListener('pointerenter', this.onEnter); this.hoverHost.removeEventListener('pointerleave', this.onLeave); this.hoverHost.removeEventListener('focusin', this.onFocus); this.hoverHost.removeEventListener('focusout', this.onFocusOut); }
+    // attributes this instance applied itself must not leak into a remount (a stale
+    // auto-generated aria-label would misdescribe a new spec)
+    if (this.autoRole) this.el.removeAttribute('role');
+    if (this.autoLabel) this.el.removeAttribute('aria-label');
     this.el.replaceChildren();
     instances.delete(this);
   }

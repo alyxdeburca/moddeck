@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AL1XiNOqKzgR3ZpLikmyZhMwd2mooTzeo3gxuhHhf9s=' 'sha256-tLacyvDXM7iOBdrKicHZHGDOpIjXw5dTwO25l/lTFaI=' 'sha256-1bYHHe3SE5ji7T/2HhIPPaOd3hoICy83QpaTDL+iRYk=' 'sha256-u3+Q3jbCcTqw7vswydZn8J+ReKmeXJCGKeVuVyILJuA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://db.modco.ie https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ModCo: native console software, starting with ModDeck</title>
 <meta name="description" content="ModCo builds native desktop software for PlayStation 3, PlayStation 4, and Xbox 360, starting with ModDeck. More coming soon.">
 <meta property="og:type" content="website">
@@ -77,11 +79,11 @@
     .theme-switch__btn svg { width: 14px; height: 14px; }
     .nav:not(.is-open) .nav__actions .btn { display: none; }
   }
-  :root.is-theme-switching, :root.is-theme-switching :is(body, .nav, .section, .footer, .card, .panel, .btn, .theme-switch, .theme-switch__btn, .dg, .dg-node, h1, h2, h3, p, a, li, .muted) {
+  :root.is-theme-switching, :root.is-theme-switching *, :root.is-theme-switching *::before, :root.is-theme-switching *::after {
     transition: background-color 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms cubic-bezier(.2,.8,.2,1) !important;
   }
   @media (prefers-reduced-motion: reduce) {
-    :root.is-theme-switching, :root.is-theme-switching * { transition: none !important; }
+    :root.is-theme-switching, :root.is-theme-switching *, :root.is-theme-switching *::before, :root.is-theme-switching *::after { transition: none !important; }
   }
   .menu-card .panel { --p-h: 176px; }
   #products .panel { --p-h: 290px; }
@@ -103,32 +105,35 @@
   #modco-preview-panel .preview-layer.is-fading { opacity: 0; }
   .hero__media, #moddeck .deck-stage, #architecture .arch-shot, #faq .faq-shot { transition: transform 300ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms cubic-bezier(.2,.8,.2,1); }
   .hero__media > img, .menu-card .panel .frame__img, #moddeck .deck-win img, #architecture .arch-shot img, #faq .faq-shot img { transition: transform 300ms cubic-bezier(.2,.8,.2,1); }
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .hero__media:hover, #moddeck .deck-stage:hover, #architecture .arch-shot:hover, #faq .faq-shot:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -22px rgb(0 0 0 / .45); }
     .hero__media:hover > img,
     .menu-card:hover .panel .frame__img,
-    #modco-preview-panel:hover .preview-layer:not(.is-fading),
+    #modco-preview-panel:hover .preview-layer,
     #moddeck .deck-stage:hover .deck-win img,
     #architecture .arch-shot:hover img,
     #faq .faq-shot:hover img { transform: scale(1.025); }
   }
   .repo-preview { position: absolute; inset: 0; z-index: 4; background: #14161b; color: #f2f1ed; border-radius: inherit; overflow: hidden; opacity: 1; transition: opacity 180ms cubic-bezier(.2,.8,.2,1); }
   .repo-preview[hidden] { display: block; opacity: 0; pointer-events: none; }
-  .repo-preview__slide { position: absolute; inset: 0; padding: 24px 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; opacity: 1; transform: translateY(0); transition: opacity 180ms cubic-bezier(.2,.8,.2,1), transform 180ms cubic-bezier(.2,.8,.2,1); }
+  .repo-preview__slide { position: absolute; inset: 0; padding: 24px 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; opacity: 1; transform: translateY(0); transition: opacity 180ms cubic-bezier(.2,.8,.2,1), transform 180ms cubic-bezier(.2,.8,.2,1); overflow-y: auto; }
   .repo-preview__slide.is-fading { opacity: 0; transform: translateY(4px); pointer-events: none; }
   @media (prefers-reduced-motion: reduce) {
     #modco-preview-panel .preview-layer, .repo-preview, .repo-preview__slide,
     .hero__media, #moddeck .deck-stage, #architecture .arch-shot, #faq .faq-shot,
     .hero__media > img, .menu-card .panel .frame__img, #moddeck .deck-win img, #architecture .arch-shot img, #faq .faq-shot img { transition: none; transform: none; }
+    .repo-preview__slide.is-fading { transform: none; }
+    #modco-hub-dg .dg-node[data-modco-wired]:hover, #modco-hub-dg .dg-node[data-modco-wired]:focus-visible { transform: none; }
   }
-  .repo-preview__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .repo-preview__id { display: flex; align-items: center; gap: 10px; font: 500 16px/1.2 var(--font-mono); color: #f2f1ed; }
+  .repo-preview__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; flex-wrap: wrap; }
+  .repo-preview__id { display: flex; align-items: center; gap: 10px; font: 500 16px/1.2 var(--font-mono); color: #f2f1ed; min-width: 0; }
   .repo-preview__id img { width: 20px; height: 20px; filter: invert(1); display: block; }
-  .repo-preview__tag { font: 500 12px/1 var(--font-mono); color: #ff7a4d; border: 1px solid rgb(255 90 38 / .4); padding: 5px 9px; border-radius: 999px; }
-  .repo-preview__desc { margin: 0; font: 400 15px/1.5 var(--font-text); color: #c7c9d1; max-width: 48ch; }
+  .repo-preview__tag { font: 500 12px/1 var(--font-mono); color: #ff7a4d; border: 1px solid rgb(255 90 38 / .4); padding: 5px 9px; border-radius: 999px; flex: 0 0 auto; }
+  .repo-preview__desc { margin: 0; font: 400 15px/1.5 var(--font-text); color: #c7c9d1; max-width: 48ch; overflow-wrap: anywhere; }
   .repo-preview__list { display: flex; flex-wrap: wrap; gap: 8px; }
   .repo-preview__chip { font: 400 13px/1.2 var(--font-mono); color: #e2e4ea; background: #1e222b; border: 1px solid rgb(255 255 255 / .1); padding: 6px 10px; border-radius: 6px; }
-  .repo-preview__foot { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .1); font: 500 13px/1 var(--font-mono); color: #9a9da8; }
+  .repo-preview__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .1); font: 500 13px/1 var(--font-mono); color: #9a9da8; }
+  .repo-preview__foot [data-rp-url] { overflow-wrap: anywhere; min-width: 0; }
   .repo-preview__cta { color: #ff7a4d; }
   .os-row { display: flex; align-items: center; gap: 12px; }
   .os-row img { width: 22px; height: 22px; flex: 0 0 auto; }
@@ -226,7 +231,7 @@
           </div>
         </div>
         <div class="hero__media span-6 start-7">
-          <img src="assets/screens/dashboard.png" alt="ModDeck by ModCo desktop dashboard showing console status and categories" width="1566" height="855" fetchpriority="high">
+          <img src="assets/screens/dashboard.png" srcset="assets/screens/sm/dashboard.png 720w, assets/screens/dashboard.png 1566w" sizes="(max-width: 639px) 342px, 628px" alt="ModDeck by ModCo desktop dashboard showing console status and categories" width="1566" height="855" fetchpriority="high">
           <div class="ly-float">
             <div class="ly-float__row"><span class="ly-live">ModDeck</span><span>by ModCo</span></div>
             <div class="ly-float__title">Linux, macOS, and Windows</div>
@@ -285,6 +290,7 @@
 {
   "layout": "hub",
   "alt": "ModCo builds ModDeck for PlayStation 3, PlayStation 4, and Xbox 360, with more tools coming soon.",
+  "interactive": true,
   "ground": "rings",
   "center": { "label": "ModCo", "icon": "assets/modco-mark.svg" },
   "spokes": [

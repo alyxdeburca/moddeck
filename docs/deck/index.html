@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AL1XiNOqKzgR3ZpLikmyZhMwd2mooTzeo3gxuhHhf9s=' 'sha256-tLacyvDXM7iOBdrKicHZHGDOpIjXw5dTwO25l/lTFaI=' 'sha256-1bYHHe3SE5ji7T/2HhIPPaOd3hoICy83QpaTDL+iRYk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://db.modco.ie https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ModDeck by ModCo: console mod manager for PS3, PS4, and Xbox 360</title>
 <meta name="description" content="ModDeck by ModCo is a native Rust and GPUI console mod manager for Linux, macOS, and Windows with 22,470 indexed mods on db.modco.ie.">
 <meta property="og:type" content="website">
@@ -78,11 +80,11 @@
     .theme-switch__btn { width: 26px; height: 26px; }
     .theme-switch__btn svg { width: 13px; height: 13px; }
   }
-  :root.is-theme-switching, :root.is-theme-switching :is(body, .nav, .section, .footer, .card, .panel, .btn, .theme-switch, .theme-switch__btn, .deck-tab, .dl-os__tile, .ly-piece, h1, h2, h3, p, a, li, .muted) {
+  :root.is-theme-switching, :root.is-theme-switching *, :root.is-theme-switching *::before, :root.is-theme-switching *::after {
     transition: background-color 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms cubic-bezier(.2,.8,.2,1) !important;
   }
   @media (prefers-reduced-motion: reduce) {
-    :root.is-theme-switching, :root.is-theme-switching * { transition: none !important; }
+    :root.is-theme-switching, :root.is-theme-switching *, :root.is-theme-switching *::before, :root.is-theme-switching *::after { transition: none !important; }
   }
   .menu-card .panel { --p-h: 150px; }
 
@@ -119,7 +121,7 @@
   #network .net-shot img, #downloads .dl-shot img, #faq .faq-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
   .ly-collage .pc-shot, #consoles .panel, #network .net-shot, #downloads .dl-shot, #faq .faq-shot { transition: transform 300ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms cubic-bezier(.2,.8,.2,1); }
   .menu-card .panel .frame__img, .ly-collage .pc-shot img, .app-window img, #consoles .panel .frame__img, #network .net-shot img, #downloads .dl-shot img, #faq .faq-shot img { transition: transform 300ms cubic-bezier(.2,.8,.2,1); }
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .ly-collage .pc-shot:hover, #consoles .panel:hover, #network .net-shot:hover, #downloads .dl-shot:hover, #faq .faq-shot:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -22px rgb(0 0 0 / .45); }
     .menu-card:hover .panel .frame__img,
     .ly-collage .pc-shot:hover img,
@@ -265,16 +267,16 @@
         <h2 id="app-h">Everything in one app. <span class="muted">Explore ModDeck.</span></h2>
       </div>
       <div class="deck-tabs" role="tablist" aria-label="ModDeck desktop screens">
-        <button type="button" class="deck-tab is-active" role="tab" aria-selected="true" data-deck-tab data-screen-src="../assets/screens/dashboard.png" data-screen-alt="ModDeck Dashboard showing live db.modco.ie statistics and console connection">Dashboard</button>
-        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/file-manager.png" data-screen-alt="ModDeck File Manager connected directly to console storage">File Manager</button>
-        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/trainers.png" data-screen-alt="ModDeck Xbox 360 Aurora trainers indexed by Title ID">Trainers</button>
-        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/homebrew.png" data-screen-alt="ModDeck Homebrew catalogue for PlayStation 3, PlayStation 4, and Xbox 360">Homebrew</button>
-        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/pkg-store.png" data-screen-alt="ModDeck PKG Store showing PlayStation 3 games, DLC, themes, and RAP licences">PKG Store</button>
-        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/game-mods.png" data-screen-alt="ModDeck Game Mods list with category, region, version, and status filters">Game Mods</button>
+        <button type="button" class="deck-tab is-active" role="tab" aria-selected="true" data-deck-tab data-screen-src="../assets/screens/dashboard.png" data-screen-srcset="../assets/screens/sm/dashboard.png 720w, ../assets/screens/dashboard.png 1566w" data-screen-alt="ModDeck Dashboard showing live db.modco.ie statistics and console connection">Dashboard</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/file-manager.png" data-screen-srcset="../assets/screens/sm/file-manager.png 720w, ../assets/screens/file-manager.png 1566w" data-screen-alt="ModDeck File Manager connected directly to console storage">File Manager</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/trainers.png" data-screen-srcset="../assets/screens/sm/trainers.png 720w, ../assets/screens/trainers.png 1566w" data-screen-alt="ModDeck Xbox 360 Aurora trainers indexed by Title ID">Trainers</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/homebrew.png" data-screen-srcset="../assets/screens/sm/homebrew.png 720w, ../assets/screens/homebrew.png 1566w" data-screen-alt="ModDeck Homebrew catalogue for PlayStation 3, PlayStation 4, and Xbox 360">Homebrew</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/pkg-store.png" data-screen-srcset="../assets/screens/sm/pkg-store.png 720w, ../assets/screens/pkg-store.png 1566w" data-screen-alt="ModDeck PKG Store showing PlayStation 3 games, DLC, themes, and RAP licences">PKG Store</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab data-screen-src="../assets/screens/game-mods.png" data-screen-srcset="../assets/screens/sm/game-mods.png 720w, ../assets/screens/game-mods.png 1566w" data-screen-alt="ModDeck Game Mods list with category, region, version, and status filters">Game Mods</button>
       </div>
       <div class="app-stage frame" data-visual data-fx="fluted-glass" data-fx-seed="77" data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}'>
         <div class="app-window">
-          <img id="deck-screen-img" src="../assets/screens/dashboard.png" alt="ModDeck Dashboard showing live db.modco.ie statistics and console connection" width="1566" height="855" loading="lazy">
+          <img id="deck-screen-img" src="../assets/screens/dashboard.png" srcset="../assets/screens/sm/dashboard.png 720w, ../assets/screens/dashboard.png 1566w" sizes="(max-width: 639px) calc(100vw - 48px), 1040px" alt="ModDeck Dashboard showing live db.modco.ie statistics and console connection" width="1566" height="855" loading="lazy">
         </div>
       </div>
     </div>
@@ -290,12 +292,12 @@
           <article class="card card--row card--open m-nolift span-6">
             <h3>Transfer PlayStation 3 mods and PKGs</h3>
             <p>Install SPRX menus, EBOOT patches, PKG packages, RAP licences, and live PS3MAPI cheats over FTP and webMAN MOD.</p>
-            <div class="panel"><img class="frame__img" src="../assets/screens/pkg-store.png" alt="ModDeck PlayStation 3 PKG Store catalogue" width="1566" height="855" loading="lazy"></div>
+            <div class="panel"><img class="frame__img" src="../assets/screens/pkg-store.png" srcset="../assets/screens/sm/pkg-store.png 720w, ../assets/screens/pkg-store.png 1566w" sizes="(max-width: 639px) 342px, 628px" alt="ModDeck PlayStation 3 PKG Store catalogue" width="1566" height="855" loading="lazy"></div>
           </article>
           <article class="card card--row card--open m-nolift span-6">
             <h3>Stream PlayStation 4 packages over LAN</h3>
             <p>Send catalogued or local PKG files straight to GoldHEN Remote Package Installer on port 12800, or stage onto USB.</p>
-            <div class="panel"><img class="frame__img" src="../assets/screens/homebrew.png" alt="ModDeck PlayStation 4 homebrew package browser" width="1566" height="855" loading="lazy"></div>
+            <div class="panel"><img class="frame__img" src="../assets/screens/homebrew.png" srcset="../assets/screens/sm/homebrew.png 720w, ../assets/screens/homebrew.png 1566w" sizes="(max-width: 639px) 342px, 628px" alt="ModDeck PlayStation 4 homebrew package browser" width="1566" height="855" loading="lazy"></div>
           </article>
         </div>
       </div>
@@ -303,12 +305,12 @@
         <article class="card card--row card--open m-nolift span-6">
           <h3>Load Xbox 360 trainers and resign saves</h3>
           <p>Push Aurora trainers over XBDM, launch via JRPC2, edit DashLaunch launch.ini, and resign STFS game saves locally.</p>
-          <div class="panel"><img class="frame__img" src="../assets/screens/trainers.png" alt="ModDeck Xbox 360 Aurora trainer list" width="1566" height="855" loading="lazy"></div>
+          <div class="panel"><img class="frame__img" src="../assets/screens/trainers.png" srcset="../assets/screens/sm/trainers.png 720w, ../assets/screens/trainers.png 1566w" sizes="(max-width: 639px) 342px, 628px" alt="ModDeck Xbox 360 Aurora trainer list" width="1566" height="855" loading="lazy"></div>
         </article>
         <article class="card card--row card--open m-nolift span-6">
           <h3>Manage console drives in one pane</h3>
           <p>Inspect, upload, rename, and back up files across /dev_hdd0 and Hdd1 drives without leaving the ModDeck window.</p>
-          <div class="panel"><img class="frame__img" src="../assets/screens/file-manager.png" alt="ModDeck dual-pane console file manager" width="1566" height="855" loading="lazy"></div>
+          <div class="panel"><img class="frame__img" src="../assets/screens/file-manager.png" srcset="../assets/screens/sm/file-manager.png 720w, ../assets/screens/file-manager.png 1566w" sizes="(max-width: 639px) 342px, 628px" alt="ModDeck dual-pane console file manager" width="1566" height="855" loading="lazy"></div>
         </article>
       </div>
     </div>
@@ -345,6 +347,7 @@
       <div class="grid">
         <div class="span-5 stack-5">
           <p>Download one standalone file for your desktop. Every build ships directly from GitHub Actions with verifiable SHA-256 checksums.</p>
+          <p data-release-fallback hidden>Live release data is unavailable right now, so this list may be a version behind. All builds: <a class="link" href="https://github.com/alyxdeburca/moddeck/releases/latest">github.com/alyxdeburca/moddeck/releases/latest</a></p>
           <ul class="rows">
             <li>
               <a class="dl-row-link" data-dl-os="linux" href="https://github.com/alyxdeburca/moddeck/releases/download/v1.0.0-beta.3/ModDeck-1.0.0-beta.3-linux-x86_64.AppImage">

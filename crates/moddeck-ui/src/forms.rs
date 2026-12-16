@@ -69,11 +69,6 @@ impl FormInputs {
         self.fm_arg.read(cx).value().to_string()
     }
 
-    pub fn clear_fm_arg(&self, window: &mut Window, cx: &mut App) {
-        self.fm_arg
-            .update(cx, |inp, cx| inp.set_value("", window, cx));
-    }
-
     /// Populates `f[0..6]` from the opened [`ActiveDialog`]'s current field values.
     pub fn seed_for_dialog(&self, dlg: &ActiveDialog, window: &mut Window, cx: &mut App) {
         match dlg {

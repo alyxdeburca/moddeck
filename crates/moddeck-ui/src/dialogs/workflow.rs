@@ -465,7 +465,7 @@ pub fn render_workflow_dialog(
                 footer.push(
                     pill_button("conn-disc", "Disconnect", false)
                         .on_click(cx.listener(|this, _, _, cx| {
-                            this.state.disconnect_console();
+                            this.disconnect_console_async(cx);
                             cx.notify();
                         }))
                         .into_any_element(),
@@ -597,12 +597,25 @@ pub fn render_workflow_dialog(
             )
             .on_click(cx.listener(move |this, _, _, cx| {
                 let name = this.forms.get(0, cx);
-                let host = this.forms.get(1, cx);
-                let port = this.forms.get(2, cx).parse::<i32>().unwrap_or(match platform {
-                    Platform::Xbox360 => 730,
-                    Platform::Ps4 => 2121,
-                    Platform::Ps3 => 21,
-                });
+                let host = this.forms.get(1, cx).trim().to_string();
+                // Strict port validation: invalid input keeps the dialog open
+                // with feedback instead of silently saving a default port.
+                let port = match this.forms.get(2, cx).trim().parse::<u16>() {
+                    Ok(p) if p != 0 => i32::from(p),
+                    _ => {
+                        this.state.status_banner =
+                            "Invalid port: enter a number between 1 and 65535 (profile not saved)."
+                                .into();
+                        cx.notify();
+                        return;
+                    }
+                };
+                if host.is_empty() {
+                    this.state.status_banner =
+                        "Console IP/host is required (profile not saved).".into();
+                    cx.notify();
+                    return;
+                }
                 let user = this.forms.get(3, cx);
                 let pass = this.forms.get(4, cx);
                 let pt = match platform {
@@ -610,21 +623,55 @@ pub fn render_workflow_dialog(
                     Platform::Ps4 => PlatformType::PlayStation4,
                     Platform::Xbox360 => PlatformType::Xbox360Slim,
                 };
-                if let Some(idx) = edit_idx
-                    && let Some(existing) = this.state.settings.console_profiles.get_mut(idx)
-                {
-                    existing.name = Some(name);
-                    existing.address = Some(host);
-                    existing.port = port;
-                    existing.platform = platform;
-                    existing.platform_type = pt;
-                    existing.username = Some(user);
-                    existing.password = Some(pass);
-                    existing.use_default_login = use_default_login;
-                    existing.goldhen = goldhen;
-                    this.state.select_profile(idx);
+                if let Some(idx) = edit_idx {
+                    // Edit: if the target index vanished while the dialog was
+                    // open, report it instead of silently appending a duplicate.
+                    match this.state.settings.console_profiles.get_mut(idx) {
+                        Some(existing) => {
+                            existing.name = Some(if name.trim().is_empty() {
+                                "Console".into()
+                            } else {
+                                name
+                            });
+                            existing.address = Some(host);
+                            existing.port = port;
+                            existing.platform = platform;
+                            existing.platform_type = pt;
+                            existing.username = Some(user);
+                            existing.password = Some(pass);
+                            existing.use_default_login = use_default_login;
+                            existing.goldhen = goldhen;
+                            // Re-apply profile-driven state (platform, remote
+                            // cwd, presence) only when the edited profile is
+                            // the active one: editing a non-active console
+                            // must not silently switch the active profile.
+                            if this.state.active_profile_idx == Some(idx) {
+                                this.state.select_profile(idx);
+                            } else {
+                                this.state.persist_settings();
+                            }
+                        }
+                        None => {
+                            this.state.status_banner =
+                                "Profile no longer exists; edit discarded.".into();
+                            this.state.active_dialog = None;
+                            cx.notify();
+                            return;
+                        }
+                    }
                 } else {
-                    let next_id = this.state.settings.console_profiles.len() as i64 + 1;
+                    // Use max(existing ids) + 1: `len() + 1` collides after any
+                    // profile deletion (e.g. delete id 1 → len 1 → new id 2
+                    // duplicates the remaining Xbox profile).
+                    let next_id = this
+                        .state
+                        .settings
+                        .console_profiles
+                        .iter()
+                        .filter_map(|p| p.id)
+                        .max()
+                        .unwrap_or(0)
+                        + 1;
                     this.state.settings.console_profiles.push(ConsoleProfile {
                         id: Some(next_id),
                         name: Some(if name.trim().is_empty() {

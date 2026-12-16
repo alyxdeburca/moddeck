@@ -12,7 +12,7 @@ use crate::desktop::{install_desktop_integration, open_external_url, resolve_ins
 use crate::forms::labeled_input;
 use crate::pages::{badge, page_header, pill_button, surface_card, vermilion_button};
 use crate::shell::ModDeckShell;
-use crate::state::{ActiveDialog, localized_page_title, platform_full_name};
+use crate::state::{ActiveDialog, ConnectionStatus, localized_page_title, platform_full_name};
 use crate::theme::{self, FONT_MONO, type_scale};
 
 const SETTINGS_TABS: [&str; 4] = [
@@ -261,18 +261,52 @@ fn render_profiles_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -> 
                             .child(pill_button(("prof-del", i), "Delete", false).on_click(
                                 cx.listener(move |this, _, _, cx| {
                                     if i < this.state.settings.console_profiles.len() {
+                                        // No confirmation dialog here: adding one requires a
+                                        // dedicated `ActiveDialog` variant threaded through the
+                                        // modal system, which is not a cheap change. The
+                                        // active-profile state is instead re-derived by
+                                        // identity (default flag), never by raw index.
+                                        let was_active = this.state.active_profile_idx == Some(i);
+                                        let was_after =
+                                            this.state.active_profile_idx.is_some_and(|a| a > i);
                                         this.state.settings.console_profiles.remove(i);
-                                        if this.state.active_profile_idx == Some(i) {
-                                            this.state.active_profile_idx = if this
+                                        if was_active {
+                                            // The active profile is gone: drop the live
+                                            // session (without network I/O) so nothing keeps
+                                            // talking to the removed console, then re-select
+                                            // by identity.
+                                            this.state.session.lock().unwrap().take();
+                                            this.state.connection = ConnectionStatus::Disconnected;
+                                            this.state.remote_entries.clear();
+                                            this.state.remote_status =
+                                                "Console profile removed.".into();
+                                            this.state.active_profile_idx = None;
+                                            let new_idx = this
                                                 .state
                                                 .settings
                                                 .console_profiles
-                                                .is_empty()
-                                            {
-                                                None
-                                            } else {
-                                                Some(0)
-                                            };
+                                                .iter()
+                                                .position(|p| p.is_default)
+                                                .or(
+                                                    if this
+                                                        .state
+                                                        .settings
+                                                        .console_profiles
+                                                        .is_empty()
+                                                    {
+                                                        None
+                                                    } else {
+                                                        Some(0)
+                                                    },
+                                                );
+                                            if let Some(idx) = new_idx {
+                                                this.state.select_profile(idx);
+                                            }
+                                        } else if was_after {
+                                            // Deleting an earlier profile shifted the active
+                                            // index down by one.
+                                            this.state.active_profile_idx =
+                                                this.state.active_profile_idx.map(|a| a - 1);
                                         }
                                         this.state.persist_settings();
                                         cx.notify();
@@ -405,9 +439,12 @@ fn render_transfers_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) ->
                                     if !aur.is_empty() {
                                         this.state.settings.aurora_folder_path = aur;
                                     }
-                                    this.state.persist_settings();
+                                    // Set the success banner first so a
+                                    // persistence failure (reported by
+                                    // `persist_settings`) replaces it.
                                     this.state.status_banner =
                                         "Saved transfer & console paths.".into();
+                                    this.state.persist_settings();
                                     cx.notify();
                                 }),
                             ))
@@ -418,22 +455,28 @@ fn render_transfers_tab(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) ->
                                         this.state.settings.path_downloads =
                                             defaults.path_downloads;
                                         this.state.screenshot_upload_endpoint.clear();
+                                        // Take every value from the canonical defaults
+                                        // (pinned by `settings_parity`), not hardcoded
+                                        // literals that can drift from them.
                                         this.state.settings.boot_plugins_file_path =
-                                            "/dev_hdd0/boot_plugins.txt".into();
+                                            defaults.boot_plugins_file_path;
                                         this.state.settings.package_install_path_ps3 =
-                                            "/dev_hdd0/packages/".into();
+                                            defaults.package_install_path_ps3;
                                         this.state.settings.launch_ini_file_path =
-                                            r"Hdd1:\launch.ini".into();
+                                            defaults.launch_ini_file_path;
                                         this.state.settings.aurora_folder_path =
-                                            r"Hdd1:\Aurora\".into();
+                                            defaults.aurora_folder_path;
                                         this.forms.seed_for_settings(
                                             &this.state.settings,
                                             &this.state.screenshot_upload_endpoint,
                                             window,
                                             cx,
                                         );
-                                        this.state.persist_settings();
+                                        // Success banner first so a persistence
+                                        // failure (reported by
+                                        // `persist_settings`) replaces it.
                                         this.state.status_banner = "Restored default paths.".into();
+                                        this.state.persist_settings();
                                         cx.notify();
                                     }),
                                 ),

@@ -11,7 +11,7 @@ use crate::dialogs::modal_frame;
 use crate::forms::labeled_input;
 use crate::pages::{badge, pill_button, vermilion_button};
 use crate::shell::ModDeckShell;
-use crate::state::{ActiveDialog, DetailPayload, LiveConsoleSession};
+use crate::state::{ActiveDialog, CONSOLE_BUSY, DetailPayload, LiveConsoleSession};
 use crate::theme::{self, FONT_MONO, type_scale};
 
 struct DetailProjection {
@@ -266,14 +266,27 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                         vermilion_button("cheat-load-btn", "Load Cheat Codes & PS3 Processes")
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 let cf_bg = cf.clone();
-                                let procs = {
-                                    let guard = this.state.session.lock().unwrap();
-                                    match guard.as_ref() {
+                                // The session lock is held for up to 300 s during
+                                // transfers: try_lock and surface busy through the
+                                // dialog's status note instead of blocking (U1).
+                                let procs = match this.state.session.try_lock() {
+                                    Err(_) => {
+                                        if let Some(ActiveDialog::Detail {
+                                            status_note,
+                                            ..
+                                        }) = this.state.active_dialog.as_mut()
+                                        {
+                                            *status_note = Some(CONSOLE_BUSY.to_string());
+                                        }
+                                        cx.notify();
+                                        return;
+                                    }
+                                    Ok(guard) => match guard.as_ref() {
                                         Some(LiveConsoleSession::Ps3 { webman, .. }) => {
                                             webman.list_processes().unwrap_or_default()
                                         }
                                         _ => vec![],
-                                    }
+                                    },
                                 };
                                 cx.spawn(async move |this, cx| {
                                     let res = cx
@@ -371,9 +384,9 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                     .child(
                         vermilion_button(("cheat-apply", i), "Apply (PS3MAPI)").on_click(
                             cx.listener(move |this, _, _, cx| {
-                                let res = {
-                                    let guard = this.state.session.lock().unwrap();
-                                    match (guard.as_ref(), pid_opt) {
+                                let res = match this.state.session.try_lock() {
+                                    Err(_) => Err(CONSOLE_BUSY.into()),
+                                    Ok(guard) => match (guard.as_ref(), pid_opt) {
                                         (
                                             Some(LiveConsoleSession::Ps3 { webman, .. }),
                                             Some(pid),
@@ -397,7 +410,7 @@ pub fn render_detail_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>
                                             Err("No running PS3 game process selected.".into())
                                         }
                                         _ => Err("Connect to a PS3 console first.".into()),
-                                    }
+                                    },
                                 };
                                 if let Some(ActiveDialog::Detail { status_note, .. }) =
                                     this.state.active_dialog.as_mut()

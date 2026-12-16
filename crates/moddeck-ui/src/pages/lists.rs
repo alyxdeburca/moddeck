@@ -18,7 +18,9 @@ use moddeck_core::window_policy::page_keys;
 use crate::desktop::open_local_folder;
 use crate::pages::{badge, page_header, pill_button, vermilion_button};
 use crate::shell::ModDeckShell;
-use crate::state::{ActiveDialog, LiveConsoleSession, localized_page_title, platform_short_name};
+use crate::state::{
+    ActiveDialog, CONSOLE_BUSY, LiveConsoleSession, localized_page_title, platform_short_name,
+};
 use crate::theme::{self, FONT_MONO, layout, type_scale};
 
 pub fn render_downloads_page(
@@ -240,46 +242,88 @@ pub fn render_installed_files_page(
                         )
                         .child(pill_button(("inst-rm", i), "Uninstall", false).on_click(
                             cx.listener(move |this, _, _, cx| {
-                                let mut removed_remote = 0usize;
-                                let mut remote_err: Option<String> = None;
-                                if !paths.is_empty() && this.state.connection.is_connected() {
-                                    let mut guard = this.state.session.lock().unwrap();
-                                    let cancel = AtomicBool::new(false);
-                                    let res = match guard.as_mut() {
-                                        Some(LiveConsoleSession::Ps3 { ftp, .. })
-                                        | Some(LiveConsoleSession::Ps4 { ftp }) => {
-                                            execute_uninstall(&paths, ftp, &cancel, &mut |_| {})
-                                        }
-                                        Some(LiveConsoleSession::Xbox360 { xbdm }) => {
-                                            execute_uninstall(&paths, xbdm, &cancel, &mut |_| {})
-                                        }
-                                        None => Ok(0),
+                                // The console delete runs on the background executor
+                                // under `try_lock` (U1): a transfer holding the session
+                                // lock surfaces the busy banner instead of freezing
+                                // input.
+                                let attempted =
+                                    !paths.is_empty() && this.state.connection.is_connected();
+                                let session_arc = this.state.session.clone();
+                                let paths_bg = paths.clone();
+                                cx.spawn(async move |this, cx| {
+                                    let outcome: Result<usize, String> = cx
+                                        .background_spawn(async move {
+                                            if !attempted {
+                                                return Ok(0);
+                                            }
+                                            let Ok(mut guard) = session_arc.try_lock() else {
+                                                return Err(CONSOLE_BUSY.to_string());
+                                            };
+                                            let cancel = AtomicBool::new(false);
+                                            match guard.as_mut() {
+                                                Some(LiveConsoleSession::Ps3 { ftp, .. })
+                                                | Some(LiveConsoleSession::Ps4 { ftp }) => {
+                                                    execute_uninstall(
+                                                        &paths_bg,
+                                                        ftp,
+                                                        &cancel,
+                                                        &mut |_| {},
+                                                    )
+                                                    .map_err(|e| format!("{e:#}"))
+                                                }
+                                                Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                                    execute_uninstall(
+                                                        &paths_bg,
+                                                        xbdm,
+                                                        &cancel,
+                                                        &mut |_| {},
+                                                    )
+                                                    .map_err(|e| format!("{e:#}"))
+                                                }
+                                                None => Ok(0),
+                                            }
+                                        })
+                                        .await;
+                                    let (removed_remote, remote_err) = match outcome {
+                                        Ok(removed) => (removed, None),
+                                        Err(e) => (0usize, Some(e)),
                                     };
-                                    match res {
-                                        Ok(removed) => removed_remote = removed,
-                                        Err(e) => remote_err = Some(format!("{e:#}")),
-                                    }
-                                }
-                                if let Some(idx) = this.state.active_profile_idx
-                                    && let Some(profile) =
-                                        this.state.settings.console_profiles.get_mut(idx)
-                                    && i < profile.installed_mods.len()
-                                {
-                                    profile.installed_mods.remove(i);
-                                    this.state.persist_settings();
-                                }
-                                this.state.status_banner = if let Some(err) = remote_err {
-                                    format!(
-                                        "Removed local record; console delete warning: {err}"
-                                    )
-                                } else if removed_remote > 0 {
-                                    format!(
-                                        "Uninstalled {removed_remote} file(s) from console and removed record."
-                                    )
-                                } else {
-                                    "Removed installed mod record.".into()
-                                };
-                                cx.notify();
+                                    let _ = this.update(cx, |shell, cx| {
+                                        // Only drop the local record when the console
+                                        // delete succeeded (or there was nothing to
+                                        // delete): on failure the files remain on the
+                                        // console and the record must survive so the
+                                        // user can retry.
+                                        let console_delete_failed = remote_err.is_some();
+                                        if !console_delete_failed
+                                            && let Some(idx) = shell.state.active_profile_idx
+                                                && let Some(profile) = shell
+                                                    .state
+                                                    .settings
+                                                    .console_profiles
+                                                    .get_mut(idx)
+                                                && i < profile.installed_mods.len()
+                                        {
+                                            profile.installed_mods.remove(i);
+                                            shell.state.persist_settings();
+                                        }
+                                        shell.state.status_banner = if let Some(err) = remote_err {
+                                            format!(
+                                                "Record kept for retry; console delete failed: {err}"
+                                            )
+                                        } else if removed_remote > 0 {
+                                            format!(
+                                                "Uninstalled {removed_remote} file(s) from console and removed record."
+                                            )
+                                        } else if attempted {
+                                            "Removed installed mod record.".into()
+                                        } else {
+                                            "Removed installed mod record. (Console not connected — remote files were not deleted.)".into()
+                                        };
+                                        cx.notify();
+                                    });
+                                })
+                                .detach();
                             }),
                         ))
                         .into_any_element()
@@ -316,13 +360,13 @@ pub fn render_file_manager_page(
                 let next = this.state.remote_cwd.clone();
                 this.forms.set_fm_path(&next, window, cx);
                 this.state.selected_row_idx = None;
-                this.state.refresh_remote_dir();
+                this.refresh_remote_dir_async(cx);
                 cx.notify();
             }))
             .into_any_element(),
         pill_button("fm-refresh", "Refresh", false)
             .on_click(cx.listener(|this, _, _, cx| {
-                this.state.refresh_remote_dir();
+                this.refresh_remote_dir_async(cx);
                 cx.notify();
             }))
             .into_any_element(),
@@ -377,7 +421,7 @@ pub fn render_file_manager_page(
                                     if !p.is_empty() {
                                         this.state.remote_cwd = p;
                                         this.state.selected_row_idx = None;
-                                        this.state.refresh_remote_dir();
+                                        this.refresh_remote_dir_async(cx);
                                         cx.notify();
                                     }
                                 },
@@ -412,40 +456,75 @@ pub fn render_file_manager_page(
                                         .unwrap_or("upload.bin");
                                     let remote =
                                         join_console_path(&this.state.remote_cwd, fname, plat);
-                                    let cancel = AtomicBool::new(false);
-                                    let res = {
-                                        let mut guard = this.state.session.lock().unwrap();
-                                        match guard.as_mut() {
-                                            Some(LiveConsoleSession::Ps3 { ftp, .. })
-                                            | Some(LiveConsoleSession::Ps4 { ftp }) => ftp
-                                                .upload_file(
-                                                    Path::new(&local),
-                                                    &remote,
-                                                    &cancel,
-                                                    &mut |_| {},
-                                                ),
-                                            Some(LiveConsoleSession::Xbox360 { xbdm }) => xbdm
-                                                .upload_file(
-                                                    Path::new(&local),
-                                                    &remote,
-                                                    &cancel,
-                                                    &mut |_| {},
-                                                ),
-                                            None => Err(anyhow::anyhow!("not connected")),
+                                    // The upload runs on the background executor under
+                                    // `try_lock` (U1): a transfer holding the session lock
+                                    // surfaces the busy status instead of freezing input.
+                                    let session_arc = this.state.session.clone();
+                                    let cwd = this.state.remote_cwd.clone();
+                                    let fm_arg = this.forms.fm_arg.clone();
+                                    let win = window.window_handle();
+                                    let local_bg = local.clone();
+                                    let remote_bg = remote.clone();
+                                    cx.spawn(async move |this, cx| {
+                                        let res = cx
+                                            .background_spawn(async move {
+                                                let Ok(mut guard) = session_arc.try_lock() else {
+                                                    return Err(anyhow::anyhow!(CONSOLE_BUSY));
+                                                };
+                                                let cancel = AtomicBool::new(false);
+                                                match guard.as_mut() {
+                                                    Some(LiveConsoleSession::Ps3 {
+                                                        ftp, ..
+                                                    })
+                                                    | Some(LiveConsoleSession::Ps4 { ftp }) => ftp
+                                                        .upload_file(
+                                                            Path::new(&local_bg),
+                                                            &remote_bg,
+                                                            &cancel,
+                                                            &mut |_| {},
+                                                        ),
+                                                    Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                                        xbdm.upload_file(
+                                                            Path::new(&local_bg),
+                                                            &remote_bg,
+                                                            &cancel,
+                                                            &mut |_| {},
+                                                        )
+                                                    }
+                                                    None => Err(anyhow::anyhow!("not connected")),
+                                                }
+                                            })
+                                            .await;
+                                        let ok = res.is_ok();
+                                        let _ = this.update(cx, |shell, cx| {
+                                            match res {
+                                                Ok(bytes) => {
+                                                    // A stale upload (the user navigated to
+                                                    // another directory while it ran) must
+                                                    // not overwrite the newer status.
+                                                    if shell.state.remote_cwd == cwd {
+                                                        shell.state.remote_status = format!(
+                                                            "Uploaded {bytes} B → {remote}"
+                                                        );
+                                                        shell.refresh_remote_dir_async(cx);
+                                                    }
+                                                }
+                                                Err(e) => {
+                                                    shell.state.remote_status =
+                                                        format!("Upload failed: {e:#}")
+                                                }
+                                            }
+                                            cx.notify();
+                                        });
+                                        if ok {
+                                            let _ = win.update(cx, |_, window, cx| {
+                                                fm_arg.update(cx, |inp, cx| {
+                                                    inp.set_value("", window, cx);
+                                                });
+                                            });
                                         }
-                                    };
-                                    match res {
-                                        Ok(bytes) => {
-                                            this.forms.clear_fm_arg(window, cx);
-                                            this.state.refresh_remote_dir();
-                                            this.state.remote_status =
-                                                format!("Uploaded {bytes} B → {remote}");
-                                        }
-                                        Err(e) => {
-                                            this.state.remote_status = format!("Upload failed: {e}")
-                                        }
-                                    }
-                                    cx.notify();
+                                    })
+                                    .detach();
                                 }),
                             ))
                             .child(pill_button("fm-mkdir", "New Folder", false).on_click(
@@ -459,31 +538,63 @@ pub fn render_file_manager_page(
                                     }
                                     let target =
                                         join_console_path(&this.state.remote_cwd, &name, plat);
-                                    let res = {
-                                        let mut guard = this.state.session.lock().unwrap();
-                                        match guard.as_mut() {
-                                            Some(LiveConsoleSession::Ps3 { ftp, .. })
-                                            | Some(LiveConsoleSession::Ps4 { ftp }) => {
-                                                ftp.create_dir_all(&target)
+                                    // The mkdir runs on the background executor under
+                                    // `try_lock` (U1): a transfer holding the session lock
+                                    // surfaces the busy status instead of freezing input.
+                                    let session_arc = this.state.session.clone();
+                                    let cwd = this.state.remote_cwd.clone();
+                                    let fm_arg = this.forms.fm_arg.clone();
+                                    let win = window.window_handle();
+                                    let target_bg = target.clone();
+                                    cx.spawn(async move |this, cx| {
+                                        let res = cx
+                                            .background_spawn(async move {
+                                                let Ok(mut guard) = session_arc.try_lock() else {
+                                                    return Err(anyhow::anyhow!(CONSOLE_BUSY));
+                                                };
+                                                match guard.as_mut() {
+                                                    Some(LiveConsoleSession::Ps3 {
+                                                        ftp, ..
+                                                    })
+                                                    | Some(LiveConsoleSession::Ps4 { ftp }) => {
+                                                        ftp.create_dir_all(&target_bg)
+                                                    }
+                                                    Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                                        xbdm.create_dir_all(&target_bg)
+                                                    }
+                                                    None => Err(anyhow::anyhow!("not connected")),
+                                                }
+                                            })
+                                            .await;
+                                        let ok = res.is_ok();
+                                        let _ = this.update(cx, |shell, cx| {
+                                            match res {
+                                                Ok(()) => {
+                                                    // A stale mkdir (the user navigated to
+                                                    // another directory while it ran) must
+                                                    // not overwrite the newer status.
+                                                    if shell.state.remote_cwd == cwd {
+                                                        shell.state.remote_status =
+                                                            format!("Created folder {target}");
+                                                        shell.refresh_remote_dir_async(cx);
+                                                    }
+                                                }
+                                                Err(e) => {
+                                                    shell.state.remote_status =
+                                                        format!("Mkdir failed: {e:#}")
+                                                }
                                             }
-                                            Some(LiveConsoleSession::Xbox360 { xbdm }) => {
-                                                xbdm.create_dir_all(&target)
-                                            }
-                                            None => Err(anyhow::anyhow!("not connected")),
+                                            cx.notify();
+                                        });
+                                        if ok {
+                                            let _ = win.update(cx, |_, window, cx| {
+                                                fm_arg.update(cx, |inp, cx| {
+                                                    inp.set_value("", window, cx);
+                                                });
+                                            });
                                         }
-                                    };
-                                    match res {
-                                        Ok(()) => {
-                                            this.forms.clear_fm_arg(window, cx);
-                                            this.state.refresh_remote_dir();
-                                            this.state.remote_status =
-                                                format!("Created folder {target}");
-                                        }
-                                        Err(e) => {
-                                            this.state.remote_status = format!("Mkdir failed: {e}")
-                                        }
-                                    }
-                                    cx.notify();
+                                    })
+                                    .detach();
                                 }),
                             ))
                             .child(pill_button("fm-rename", "Rename Selected", false).on_click(
@@ -507,31 +618,66 @@ pub fn render_file_manager_page(
                                     }
                                     let dst =
                                         join_console_path(&this.state.remote_cwd, &new_name, plat);
-                                    let res = {
-                                        let mut guard = this.state.session.lock().unwrap();
-                                        match guard.as_mut() {
-                                            Some(LiveConsoleSession::Ps3 { ftp, .. })
-                                            | Some(LiveConsoleSession::Ps4 { ftp }) => {
-                                                ftp.rename(&entry.full_path, &dst)
+                                    // The rename runs on the background executor under
+                                    // `try_lock` (U1): a transfer holding the session lock
+                                    // surfaces the busy status instead of freezing input.
+                                    let session_arc = this.state.session.clone();
+                                    let cwd = this.state.remote_cwd.clone();
+                                    let fm_arg = this.forms.fm_arg.clone();
+                                    let win = window.window_handle();
+                                    let src_bg = entry.full_path.clone();
+                                    let dst_bg = dst.clone();
+                                    cx.spawn(async move |this, cx| {
+                                        let res = cx
+                                            .background_spawn(async move {
+                                                let Ok(mut guard) = session_arc.try_lock() else {
+                                                    return Err(anyhow::anyhow!(CONSOLE_BUSY));
+                                                };
+                                                match guard.as_mut() {
+                                                    Some(LiveConsoleSession::Ps3 {
+                                                        ftp, ..
+                                                    })
+                                                    | Some(LiveConsoleSession::Ps4 { ftp }) => {
+                                                        ftp.rename(&src_bg, &dst_bg)
+                                                    }
+                                                    Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                                        xbdm.rename(&src_bg, &dst_bg)
+                                                    }
+                                                    None => Err(anyhow::anyhow!("not connected")),
+                                                }
+                                            })
+                                            .await;
+                                        let ok = res.is_ok();
+                                        let _ = this.update(cx, |shell, cx| {
+                                            match res {
+                                                Ok(()) => {
+                                                    // A stale rename (the user navigated to
+                                                    // another directory while it ran) must
+                                                    // not overwrite the newer status or
+                                                    // clear the newer row selection.
+                                                    if shell.state.remote_cwd == cwd {
+                                                        shell.state.selected_row_idx = None;
+                                                        shell.state.remote_status =
+                                                            format!("Renamed → {dst}");
+                                                        shell.refresh_remote_dir_async(cx);
+                                                    }
+                                                }
+                                                Err(e) => {
+                                                    shell.state.remote_status =
+                                                        format!("Rename failed: {e:#}")
+                                                }
                                             }
-                                            Some(LiveConsoleSession::Xbox360 { xbdm }) => {
-                                                xbdm.rename(&entry.full_path, &dst)
-                                            }
-                                            None => Err(anyhow::anyhow!("not connected")),
+                                            cx.notify();
+                                        });
+                                        if ok {
+                                            let _ = win.update(cx, |_, window, cx| {
+                                                fm_arg.update(cx, |inp, cx| {
+                                                    inp.set_value("", window, cx);
+                                                });
+                                            });
                                         }
-                                    };
-                                    match res {
-                                        Ok(()) => {
-                                            this.forms.clear_fm_arg(window, cx);
-                                            this.state.selected_row_idx = None;
-                                            this.state.refresh_remote_dir();
-                                            this.state.remote_status = format!("Renamed → {dst}");
-                                        }
-                                        Err(e) => {
-                                            this.state.remote_status = format!("Rename failed: {e}")
-                                        }
-                                    }
-                                    cx.notify();
+                                    })
+                                    .detach();
                                 }),
                             )),
                     ),
@@ -604,7 +750,7 @@ pub fn render_file_manager_page(
                             this.state.remote_cwd = full_path.clone();
                             this.forms.set_fm_path(&full_path, window, cx);
                             this.state.selected_row_idx = None;
-                            this.state.refresh_remote_dir();
+                            this.refresh_remote_dir_async(cx);
                         } else {
                             this.state.selected_row_idx = Some(i);
                             this.forms.fm_arg.update(cx, |inp, cx| {
@@ -661,30 +807,64 @@ pub fn render_file_manager_page(
                                         safe
                                     },
                                 );
-                                let cancel = AtomicBool::new(false);
-                                let res = {
-                                    let mut guard = this.state.session.lock().unwrap();
-                                    match guard.as_mut() {
-                                        Some(LiveConsoleSession::Ps3 { ftp, .. })
-                                        | Some(LiveConsoleSession::Ps4 { ftp }) => {
-                                            ftp.download_file(&dl_path, &dest, &cancel, &mut |_| {})
+                                // The download runs on the background executor under
+                                // `try_lock` (U1): a transfer holding the session lock
+                                // surfaces the busy status instead of freezing input.
+                                let session_arc = this.state.session.clone();
+                                let cwd = this.state.remote_cwd.clone();
+                                let dest_bg = dest.clone();
+                                let dl_path_bg = dl_path.clone();
+                                cx.spawn(async move |this, cx| {
+                                    let res = cx
+                                        .background_spawn(async move {
+                                            let Ok(mut guard) = session_arc.try_lock() else {
+                                                return Err(anyhow::anyhow!(CONSOLE_BUSY));
+                                            };
+                                            let cancel = AtomicBool::new(false);
+                                            match guard.as_mut() {
+                                                Some(LiveConsoleSession::Ps3 { ftp, .. })
+                                                | Some(LiveConsoleSession::Ps4 { ftp }) => ftp
+                                                    .download_file(
+                                                        &dl_path_bg,
+                                                        &dest_bg,
+                                                        &cancel,
+                                                        &mut |_| {},
+                                                    ),
+                                                Some(LiveConsoleSession::Xbox360 { xbdm }) => xbdm
+                                                    .download_file(
+                                                        &dl_path_bg,
+                                                        &dest_bg,
+                                                        &cancel,
+                                                        &mut |_| {},
+                                                    ),
+                                                None => Err(anyhow::anyhow!("not connected")),
+                                            }
+                                        })
+                                        .await;
+                                    let dest_display = dest.display().to_string();
+                                    let _ = this.update(cx, |shell, cx| {
+                                        match res {
+                                            Ok(bytes) => {
+                                                // A stale download (the user navigated to
+                                                // another directory while it ran) must not
+                                                // overwrite the newer status.
+                                                if shell.state.remote_cwd == cwd {
+                                                    shell.state.remote_status = format!(
+                                                        "Downloaded {bytes} B → {dest_display}"
+                                                    );
+                                                    shell.state.status_banner =
+                                                        shell.state.remote_status.clone();
+                                                }
+                                            }
+                                            Err(e) => {
+                                                shell.state.remote_status =
+                                                    format!("Download failed: {e:#}")
+                                            }
                                         }
-                                        Some(LiveConsoleSession::Xbox360 { xbdm }) => xbdm
-                                            .download_file(&dl_path, &dest, &cancel, &mut |_| {}),
-                                        None => Err(anyhow::anyhow!("not connected")),
-                                    }
-                                };
-                                match res {
-                                    Ok(bytes) => {
-                                        this.state.remote_status =
-                                            format!("Downloaded {bytes} B → {}", dest.display());
-                                        this.state.status_banner = this.state.remote_status.clone();
-                                    }
-                                    Err(e) => {
-                                        this.state.remote_status = format!("Download failed: {e}")
-                                    }
-                                }
-                                cx.notify();
+                                        cx.notify();
+                                    });
+                                })
+                                .detach();
                             }),
                         ))
                     })
@@ -692,34 +872,49 @@ pub fn render_file_manager_page(
                         pill_button(("fm-del", i), "Delete", false).on_click(cx.listener(
                             move |this, _, _, cx| {
                                 cx.stop_propagation();
-                                let res = {
-                                    let mut guard = this.state.session.lock().unwrap();
-                                    match guard.as_mut() {
-                                        Some(LiveConsoleSession::Ps3 { ftp, .. })
-                                        | Some(LiveConsoleSession::Ps4 { ftp }) => {
-                                            if is_dir {
-                                                ftp.delete_dir(&del_path)
-                                            } else {
-                                                ftp.delete_file(&del_path)
+                                // The delete runs on the background executor under
+                                // `try_lock` (U1): a transfer holding the session lock
+                                // surfaces the busy status instead of freezing input.
+                                let session_arc = this.state.session.clone();
+                                let del_path_bg = del_path.clone();
+                                cx.spawn(async move |this, cx| {
+                                    let res = cx
+                                        .background_spawn(async move {
+                                            let Ok(mut guard) = session_arc.try_lock() else {
+                                                return Err(anyhow::anyhow!(CONSOLE_BUSY));
+                                            };
+                                            match guard.as_mut() {
+                                                Some(LiveConsoleSession::Ps3 { ftp, .. })
+                                                | Some(LiveConsoleSession::Ps4 { ftp }) => {
+                                                    if is_dir {
+                                                        ftp.delete_dir(&del_path_bg)
+                                                    } else {
+                                                        ftp.delete_file(&del_path_bg)
+                                                    }
+                                                }
+                                                Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                                                    if is_dir {
+                                                        xbdm.delete_dir(&del_path_bg)
+                                                    } else {
+                                                        xbdm.delete_file(&del_path_bg)
+                                                    }
+                                                }
+                                                None => Err(anyhow::anyhow!("not connected")),
+                                            }
+                                        })
+                                        .await;
+                                    let _ = this.update(cx, |shell, cx| {
+                                        match res {
+                                            Ok(()) => shell.refresh_remote_dir_async(cx),
+                                            Err(e) => {
+                                                shell.state.remote_status =
+                                                    format!("Delete failed: {e:#}")
                                             }
                                         }
-                                        Some(LiveConsoleSession::Xbox360 { xbdm }) => {
-                                            if is_dir {
-                                                xbdm.delete_dir(&del_path)
-                                            } else {
-                                                xbdm.delete_file(&del_path)
-                                            }
-                                        }
-                                        None => Err(anyhow::anyhow!("not connected")),
-                                    }
-                                };
-                                match res {
-                                    Ok(()) => this.state.refresh_remote_dir(),
-                                    Err(e) => {
-                                        this.state.remote_status = format!("Delete failed: {e}")
-                                    }
-                                }
-                                cx.notify();
+                                        cx.notify();
+                                    });
+                                })
+                                .detach();
                             },
                         )),
                     )

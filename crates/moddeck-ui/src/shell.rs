@@ -29,7 +29,8 @@ use moddeck_consoles::transfers::{
 };
 use moddeck_consoles::xbox360::XNotifyType;
 use moddeck_core::console_service::{
-    BuzzerMode, ConsolePowerAction, LedColor, LedMode, TransferEvent, TransferStage,
+    BuzzerMode, ConsoleFileService, ConsolePowerAction, LedColor, LedMode, RemoteEntry,
+    TransferEvent, TransferStage,
 };
 use moddeck_core::enums::Platform;
 use moddeck_core::models::DownloadFiles;
@@ -46,8 +47,9 @@ use crate::dialogs;
 use crate::forms::FormInputs;
 use crate::pages::{dashboard, library, lists, pill_button, settings_about, vermilion_button};
 use crate::state::{
-    ActiveDialog, AppState, CommandTab, ConnectionStatus, LiveConsoleSession, PageFetchResult,
-    fetch_dashboard_bundle, fetch_page_catalogue, localized_page_title, page_display_title, tr,
+    ActiveDialog, AppState, CONSOLE_BUSY, CommandTab, ConnectionStatus, LiveConsoleSession,
+    PageFetchResult, fetch_dashboard_bundle, fetch_page_catalogue, localized_page_title,
+    page_display_title, tr,
 };
 use crate::theme::{self, FONT_MONO, FONT_SANS, layout, type_scale};
 
@@ -64,6 +66,13 @@ pub struct ModDeckShell {
     pub state: AppState,
     pub search_input: Entity<InputState>,
     pub forms: FormInputs,
+}
+
+/// Result of a background File Manager refresh (see `refresh_remote_dir_async`).
+enum RemoteDirRefresh {
+    Busy,
+    NotConnected,
+    Done(anyhow::Result<Vec<RemoteEntry>>),
 }
 
 impl ModDeckShell {
@@ -162,7 +171,7 @@ impl ModDeckShell {
                 }
             } else if key == page_keys::FILE_MANAGER {
                 if self.state.connection.is_connected() {
-                    self.state.refresh_remote_dir();
+                    self.refresh_remote_dir_async(cx);
                 }
             } else if key != page_keys::DOWNLOADS
                 && key != page_keys::INSTALLED_FILES
@@ -230,6 +239,98 @@ impl ModDeckShell {
                 shell.state.status_banner = summary;
                 cx.notify();
             });
+        })
+        .detach();
+    }
+
+    /// Refreshes the File Manager listing off the UI thread (U1): the session lock is
+    /// taken with `try_lock` on the background executor, so a long transfer or a
+    /// stalled probe can never freeze input. A busy lock is surfaced through
+    /// `remote_status` instead of blocking.
+    pub fn refresh_remote_dir_async(&mut self, cx: &mut Context<Self>) {
+        let session_arc = self.state.session.clone();
+        let cwd = self.state.remote_cwd.clone();
+        self.state.remote_status = "Refreshing remote directory…".into();
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let cwd_bg = cwd.clone();
+            let outcome: RemoteDirRefresh = cx
+                .background_spawn(async move {
+                    let Ok(mut guard) = session_arc.try_lock() else {
+                        return RemoteDirRefresh::Busy;
+                    };
+                    match guard.as_mut() {
+                        Some(LiveConsoleSession::Ps3 { ftp, .. })
+                        | Some(LiveConsoleSession::Ps4 { ftp }) => {
+                            RemoteDirRefresh::Done(ftp.list_dir(&cwd_bg))
+                        }
+                        Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                            RemoteDirRefresh::Done(xbdm.list_dir(&cwd_bg))
+                        }
+                        None => RemoteDirRefresh::NotConnected,
+                    }
+                })
+                .await;
+            let _ = this.update(cx, |shell, cx| {
+                match outcome {
+                    RemoteDirRefresh::Busy => {
+                        shell.state.remote_status = CONSOLE_BUSY.into();
+                    }
+                    RemoteDirRefresh::NotConnected => {
+                        shell.state.remote_status = "Not connected to a console.".into();
+                    }
+                    RemoteDirRefresh::Done(res) => {
+                        // A superseded refresh (the user navigated to another directory
+                        // while this one ran) must not overwrite the newer listing.
+                        if shell.state.remote_cwd == cwd {
+                            match res {
+                                Ok(mut entries) => {
+                                    entries.sort_by(|a, b| {
+                                        b.is_dir.cmp(&a.is_dir).then(a.name.cmp(&b.name))
+                                    });
+                                    shell.state.remote_status = format!(
+                                        "{} item(s) in {}",
+                                        entries.len(),
+                                        shell.state.remote_cwd
+                                    );
+                                    shell.state.remote_entries = entries;
+                                }
+                                Err(err) => {
+                                    shell.state.remote_status = format!("Listing failed: {err}");
+                                }
+                            }
+                        }
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Disconnects without blocking the UI thread (U1): the session is taken instantly
+    /// (no network I/O while held), the state resets apply synchronously, and
+    /// `quit`/`bye` runs on the background executor afterwards.
+    pub fn disconnect_console_async(&mut self, cx: &mut Context<Self>) {
+        // Instant take under the lock: the guard is dropped before any network I/O.
+        let taken = self.state.session.lock().unwrap().take();
+        self.state.connection = ConnectionStatus::Disconnected;
+        self.state.remote_entries.clear();
+        self.state.remote_status = "Disconnected".into();
+        self.state.status_banner = "Disconnected from console".into();
+        cx.notify();
+        let Some(session) = taken else {
+            return;
+        };
+        cx.spawn(async move |_this, cx| {
+            cx.background_spawn(async move {
+                match session {
+                    LiveConsoleSession::Ps3 { mut ftp, .. }
+                    | LiveConsoleSession::Ps4 { mut ftp } => ftp.quit(),
+                    LiveConsoleSession::Xbox360 { mut xbdm } => xbdm.bye(),
+                }
+            })
+            .await;
         })
         .detach();
     }
@@ -309,13 +410,11 @@ impl ModDeckShell {
             let bundle = cx
                 .background_spawn(async move {
                     let bundle = fetch_dashboard_bundle();
+                    // Prefetch cover art for the favorite games card only:
+                    // the favorite mods card never renders images, so
+                    // downloading them wasted bandwidth and cache entries.
                     for g in bundle.favorite_games.iter().take(6) {
                         if let Some(url) = g.image_url.as_deref() {
-                            let _ = img_cache.fetch_or_get(url);
-                        }
-                    }
-                    for m in bundle.favorite_mods.iter().take(6) {
-                        if let Some(url) = m.image_url.as_deref() {
                             let _ = img_cache.fetch_or_get(url);
                         }
                     }
@@ -434,6 +533,8 @@ impl ModDeckShell {
                         });
                     }
                     Ok(None) => {
+                        // Clear any stale update pill from an earlier check.
+                        shell.state.available_update = None;
                         shell.state.active_dialog = Some(ActiveDialog::Update {
                             checking: false,
                             release: None,
@@ -445,6 +546,8 @@ impl ModDeckShell {
                         });
                     }
                     Err(err) => {
+                        // A failed recheck must not leave a stale pill visible.
+                        shell.state.available_update = None;
                         shell.state.active_dialog = Some(ActiveDialog::Update {
                             checking: false,
                             release: None,
@@ -735,6 +838,9 @@ impl ModDeckShell {
                     })
                 })()
             } else {
+                // Blocking by design (U1 exception): the transfer worker holds the
+                // session lock for the whole transfer (up to 300 s) and runs on the
+                // background executor, so this never blocks the UI thread.
                 let mut guard = session_arc.lock().unwrap();
                 match guard.as_mut() {
                     None => Err(anyhow::anyhow!("Console disconnected")),
@@ -963,55 +1069,81 @@ impl ModDeckShell {
         .detach();
     }
 
-    pub fn run_ps3_webman_action<F>(&mut self, op: F, ok_msg: &str, cx: &mut Context<Self>)
+    pub fn run_ps3_webman_action<F>(&mut self, op: F, ok_msg: &'static str, cx: &mut Context<Self>)
     where
-        F: FnOnce(&WebManClient) -> anyhow::Result<()>,
+        F: FnOnce(&WebManClient) -> anyhow::Result<()> + Send + 'static,
     {
-        let res = {
-            let guard = self.state.session.lock().unwrap();
-            match guard.as_ref() {
-                Some(LiveConsoleSession::Ps3 { webman, .. }) => {
-                    op(webman).map_err(|e| format!("{e:#}"))
+        // The webMAN command runs on the background executor under `try_lock` (U1):
+        // a transfer holding the session lock surfaces the busy banner instead of
+        // freezing input.
+        let session_arc = self.state.session.clone();
+        cx.spawn(async move |this, cx| {
+            let res: Result<(), String> = cx
+                .background_spawn(async move {
+                    let Ok(guard) = session_arc.try_lock() else {
+                        return Err(CONSOLE_BUSY.into());
+                    };
+                    match guard.as_ref() {
+                        Some(LiveConsoleSession::Ps3 { webman, .. }) => {
+                            op(webman).map_err(|e| format!("{e:#}"))
+                        }
+                        _ => Err("Connect to a PS3 console first.".into()),
+                    }
+                })
+                .await;
+            let msg = match res {
+                Ok(()) => ok_msg.to_string(),
+                Err(e) => e,
+            };
+            let _ = this.update(cx, |shell, cx| {
+                if let Some(
+                    ActiveDialog::Ps3ConsoleManager { feedback, .. }
+                    | ActiveDialog::Ps3GameLauncher { feedback, .. },
+                ) = shell.state.active_dialog.as_mut()
+                {
+                    *feedback = msg.clone();
                 }
-                _ => Err("Connect to a PS3 console first.".into()),
-            }
-        };
-        let msg = match res {
-            Ok(()) => ok_msg.to_string(),
-            Err(e) => e,
-        };
-        if let Some(
-            ActiveDialog::Ps3ConsoleManager { feedback, .. }
-            | ActiveDialog::Ps3GameLauncher { feedback, .. },
-        ) = self.state.active_dialog.as_mut()
-        {
-            *feedback = msg.clone();
-        }
-        self.state.status_banner = msg;
-        cx.notify();
+                shell.state.status_banner = msg;
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     pub fn run_xbox_power(&mut self, action: ConsolePowerAction, cx: &mut Context<Self>) {
-        let res = {
-            let mut guard = self.state.session.lock().unwrap();
-            match guard.as_mut() {
-                Some(LiveConsoleSession::Xbox360 { xbdm }) => {
-                    xbdm.power(action).map_err(|e| format!("{e:#}"))
+        // The XBDM power command runs on the background executor under `try_lock`
+        // (U1): a transfer holding the session lock surfaces the busy banner
+        // instead of freezing input.
+        let session_arc = self.state.session.clone();
+        cx.spawn(async move |this, cx| {
+            let res: Result<(), String> = cx
+                .background_spawn(async move {
+                    let Ok(mut guard) = session_arc.try_lock() else {
+                        return Err(CONSOLE_BUSY.into());
+                    };
+                    match guard.as_mut() {
+                        Some(LiveConsoleSession::Xbox360 { xbdm }) => {
+                            xbdm.power(action).map_err(|e| format!("{e:#}"))
+                        }
+                        _ => Err("Connect to an Xbox 360 console first.".into()),
+                    }
+                })
+                .await;
+            let msg = match res {
+                Ok(()) => format!("Sent Xbox 360 power command: {action:?}."),
+                Err(e) => e,
+            };
+            let _ = this.update(cx, |shell, cx| {
+                if let Some(ActiveDialog::XboxConsoleManager { feedback, .. }) =
+                    shell.state.active_dialog.as_mut()
+                {
+                    *feedback = msg.clone();
                 }
-                _ => Err("Connect to an Xbox 360 console first.".into()),
-            }
-        };
-        let msg = match res {
-            Ok(()) => format!("Sent Xbox 360 power command: {action:?}."),
-            Err(e) => e,
-        };
-        if let Some(ActiveDialog::XboxConsoleManager { feedback, .. }) =
-            self.state.active_dialog.as_mut()
-        {
-            *feedback = msg.clone();
-        }
-        self.state.status_banner = msg;
-        cx.notify();
+                shell.state.status_banner = msg;
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     fn handle_key_down(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -1024,7 +1156,7 @@ impl ModDeckShell {
             if active == page_keys::DASHBOARD {
                 self.trigger_dashboard_fetch(cx);
             } else if active == page_keys::FILE_MANAGER {
-                self.state.refresh_remote_dir();
+                self.refresh_remote_dir_async(cx);
                 cx.notify();
             } else {
                 self.trigger_active_page_fetch(cx);

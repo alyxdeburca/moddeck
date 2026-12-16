@@ -1,6 +1,6 @@
 [package]
 name = "moddeck-cli"
-description = "Headless ModDeck driver for parity tests, fixture dumps and smoke CI (PLAN.md §8)"
+description = "Headless ModDeck driver for parity tests, fixture dumps and smoke CI"
 version.workspace = true
 edition.workspace = true
 repository.workspace = true

@@ -35,6 +35,11 @@ use moddeck_core::window_policy::page_keys;
 
 use crate::assets::ImageCache;
 
+/// Shown instead of blocking whenever a transfer or probe holds the console
+/// session lock (U1): every UI-thread lock site uses `try_lock` and surfaces
+/// this through its dialog feedback/status mechanism.
+pub const CONSOLE_BUSY: &str = "Console is busy — a transfer or probe is in progress.";
+
 /// Active top command bar tab (`Home | Tools`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommandTab {
@@ -591,8 +596,23 @@ impl AppState {
             return Err("Console IP address is empty. Configure it in Profiles.".into());
         }
         let profile_name = profile.name.unwrap_or_else(|| "Console".into());
-        let user = profile.username.unwrap_or_else(|| "anonymous".into());
-        let pass = profile.password.unwrap_or_else(|| "anonymous".into());
+        // Honor the "Anonymous Login" toggle: when it is on, the stored
+        // credentials are ignored and anonymous is used, matching what the
+        // profile editor promises. Previously the toggle was display-only.
+        let (user, pass) = if profile.use_default_login {
+            ("anonymous".to_string(), "anonymous".to_string())
+        } else {
+            (
+                profile
+                    .username
+                    .clone()
+                    .unwrap_or_else(|| "anonymous".into()),
+                profile
+                    .password
+                    .clone()
+                    .unwrap_or_else(|| "anonymous".into()),
+            )
+        };
 
         match profile.platform {
             Platform::Ps3 => {
@@ -602,6 +622,8 @@ impl AppState {
                 let endpoint = ftp.endpoint_label();
                 let entries = ftp.list_dir(&self.remote_cwd).unwrap_or_default();
                 let webman = WebManClient::new(&host, 80).map_err(|e| format!("{e:#}"))?;
+                // Instant store under the lock (connect flows are out of U1 scope; no
+                // network I/O happens while the guard is held).
                 *self.session.lock().unwrap() = Some(LiveConsoleSession::Ps3 { ftp, webman });
                 self.remote_entries = entries;
                 self.remote_status = format!("Connected to {endpoint}");
@@ -618,6 +640,7 @@ impl AppState {
                     .map_err(|e| format!("{e:#}"))?;
                 let endpoint = ftp.endpoint_label();
                 let entries = ftp.list_dir(&self.remote_cwd).unwrap_or_default();
+                // Instant store under the lock (see the PS3 branch above).
                 *self.session.lock().unwrap() = Some(LiveConsoleSession::Ps4 { ftp });
                 self.remote_entries = entries;
                 self.remote_status = format!("Connected to {endpoint}");
@@ -634,6 +657,7 @@ impl AppState {
                     .map_err(|e| format!("{e:#}"))?;
                 let endpoint = xbdm.endpoint_label();
                 let entries = xbdm.list_dir(&self.remote_cwd).unwrap_or_default();
+                // Instant store under the lock (see the PS3 branch above).
                 *self.session.lock().unwrap() = Some(LiveConsoleSession::Xbox360 { xbdm });
                 self.remote_entries = entries;
                 self.remote_status = format!("Connected to {endpoint}");
@@ -643,46 +667,6 @@ impl AppState {
                     platform: Platform::Xbox360,
                 };
                 Ok(endpoint)
-            }
-        }
-    }
-
-    pub fn disconnect_console(&mut self) {
-        if let Some(session) = self.session.lock().unwrap().take() {
-            match session {
-                LiveConsoleSession::Ps3 { mut ftp, .. } | LiveConsoleSession::Ps4 { mut ftp } => {
-                    ftp.quit()
-                }
-                LiveConsoleSession::Xbox360 { mut xbdm } => xbdm.bye(),
-            }
-        }
-        self.connection = ConnectionStatus::Disconnected;
-        self.remote_entries.clear();
-        self.remote_status = "Disconnected".into();
-        self.status_banner = "Disconnected from console".into();
-    }
-
-    /// Refreshes File Manager entries for `self.remote_cwd` on the active connection.
-    pub fn refresh_remote_dir(&mut self) {
-        let mut guard = self.session.lock().unwrap();
-        let Some(session) = guard.as_mut() else {
-            self.remote_status = "Not connected to a console.".into();
-            return;
-        };
-        let res = match session {
-            LiveConsoleSession::Ps3 { ftp, .. } | LiveConsoleSession::Ps4 { ftp } => {
-                ftp.list_dir(&self.remote_cwd)
-            }
-            LiveConsoleSession::Xbox360 { xbdm } => xbdm.list_dir(&self.remote_cwd),
-        };
-        match res {
-            Ok(mut entries) => {
-                entries.sort_by(|a, b| b.is_dir.cmp(&a.is_dir).then(a.name.cmp(&b.name)));
-                self.remote_status = format!("{} item(s) in {}", entries.len(), self.remote_cwd);
-                self.remote_entries = entries;
-            }
-            Err(err) => {
-                self.remote_status = format!("Listing failed: {err}");
             }
         }
     }
@@ -984,7 +968,16 @@ impl AppState {
             self.select_profile(idx);
             return idx;
         }
-        let next_id = self.settings.console_profiles.len() as i64 + 1;
+        // Use max(existing ids) + 1 so deleted profiles never cause duplicate
+        // stable ids (`len() + 1` collides after any deletion).
+        let next_id = self
+            .settings
+            .console_profiles
+            .iter()
+            .filter_map(|p| p.id)
+            .max()
+            .unwrap_or(0)
+            + 1;
         let pt = match console.platform {
             Platform::Ps3 => PlatformType::PlayStation3Slim,
             Platform::Ps4 => PlatformType::PlayStation4,
@@ -1019,40 +1012,44 @@ impl AppState {
         &self,
     ) -> (String, String, Vec<(String, String)>, bool, bool, String) {
         let path = &self.settings.launch_ini_file_path;
-        let mut guard = self.session.lock().unwrap();
-        if let Some(LiveConsoleSession::Xbox360 { xbdm }) = guard.as_mut()
-            && let Ok(ini) = LaunchIni::read_from_console(xbdm, path)
-        {
-            return (
-                ini.get("Paths", "Default")
-                    .unwrap_or(r"Hdd1:\Aurora\Aurora.xex")
-                    .to_string(),
-                ini.serialize(),
-                ini.plugins(),
-                ini.get("Settings", "noupdater")
-                    .map(|v| v.eq_ignore_ascii_case("true"))
-                    .unwrap_or(true),
-                ini.get("Settings", "liveblock")
-                    .map(|v| v.eq_ignore_ascii_case("true"))
-                    .unwrap_or(true),
-                format!("Loaded {path} from console"),
-            );
+        match self.session.try_lock() {
+            // The session lock is held for up to 300 s during transfers and while a
+            // stalled probe runs: never block the UI thread on it (U1).
+            Err(_) => Self::offline_launch_ini("Console is busy — editing offline template."),
+            Ok(mut guard) => {
+                if let Some(LiveConsoleSession::Xbox360 { xbdm }) = guard.as_mut()
+                    && let Ok(ini) = LaunchIni::read_from_console(xbdm, path)
+                {
+                    return (
+                        ini.get("Paths", "Default")
+                            .unwrap_or(r"Hdd1:\Aurora\Aurora.xex")
+                            .to_string(),
+                        ini.serialize(),
+                        ini.plugins(),
+                        ini.get("Settings", "noupdater")
+                            .map(|v| v.eq_ignore_ascii_case("true"))
+                            .unwrap_or(true),
+                        ini.get("Settings", "liveblock")
+                            .map(|v| v.eq_ignore_ascii_case("true"))
+                            .unwrap_or(true),
+                        format!("Loaded {path} from console"),
+                    );
+                }
+                Self::offline_launch_ini(
+                    "Not connected — editing offline template (connect Xbox 360 to sync)",
+                )
+            }
         }
-        let sample = "[Paths]\r\nDefault = Hdd1:\\Aurora\\Aurora.xex\r\n\r\n[Plugins]\r\nplugin1 = Hdd1:\\xbdm.xex\r\nplugin2 = Hdd1:\\JRPC2.xex\r\nplugin3 = \r\nplugin4 = \r\nplugin5 = \r\n\r\n[Settings]\r\nnoupdater = true\r\nliveblock = true\r\n";
-        let ini = LaunchIni::parse(sample);
-        (
-            r"Hdd1:\Aurora\Aurora.xex".to_string(),
-            ini.serialize(),
-            ini.plugins(),
-            true,
-            true,
-            "Not connected — editing offline template (connect Xbox 360 to sync)".into(),
-        )
     }
 
     /// Queries PS3/Xbox console info using the active transport for Tools dialogs.
     pub fn fetch_active_console_info(&self) -> Result<ConsoleInfo, String> {
-        let mut guard = self.session.lock().unwrap();
+        let mut guard = match self.session.try_lock() {
+            // The session lock is held for up to 300 s during transfers and while a
+            // stalled probe runs: never block the UI thread on it (U1).
+            Err(_) => return Err(CONSOLE_BUSY.into()),
+            Ok(guard) => guard,
+        };
         match guard.as_mut() {
             Some(LiveConsoleSession::Ps3 { webman, .. }) => {
                 webman.fetch_console_info().map_err(|e| format!("{e:#}"))
@@ -1083,6 +1080,23 @@ impl AppState {
             }
             _ => Err("Connect to a console first.".into()),
         }
+    }
+
+    /// The default editable DashLaunch template used when the console copy cannot
+    /// be read (not connected, or the session lock is busy: U1).
+    fn offline_launch_ini(
+        status: &str,
+    ) -> (String, String, Vec<(String, String)>, bool, bool, String) {
+        let sample = "[Paths]\r\nDefault = Hdd1:\\Aurora\\Aurora.xex\r\n\r\n[Plugins]\r\nplugin1 = Hdd1:\\xbdm.xex\r\nplugin2 = Hdd1:\\JRPC2.xex\r\nplugin3 = \r\nplugin4 = \r\nplugin5 = \r\n\r\n[Settings]\r\nnoupdater = true\r\nliveblock = true\r\n";
+        let ini = LaunchIni::parse(sample);
+        (
+            r"Hdd1:\Aurora\Aurora.xex".to_string(),
+            ini.serialize(),
+            ini.plugins(),
+            true,
+            true,
+            status.to_string(),
+        )
     }
 }
 

@@ -26,6 +26,41 @@ pub fn resolve_install_exec_path() -> PathBuf {
     std::env::current_exe().unwrap_or_else(|_| PathBuf::from("moddeck"))
 }
 
+/// Builds a unique suffix (`<pid>-<nanos>`) for temp file/directory names, so
+/// concurrent ModDeck instances and other local users never collide on (or
+/// pre-plant symlinks at) predictable shared `/tmp` paths. Std-only.
+fn unique_temp_suffix() -> String {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    format!("{}-{}", std::process::id(), nanos)
+}
+
+/// Unique path under the system temp directory for a transient capture file.
+pub(crate) fn unique_temp_path(file_stem: &str, extension: &str) -> PathBuf {
+    std::env::temp_dir().join(format!("{file_stem}-{}.{extension}", unique_temp_suffix()))
+}
+
+/// Escapes one argument for a double-quoted `Exec=` value in a Desktop Entry
+/// (freedesktop Desktop Entry Spec): `\`, `"`, `` ` ``, and `$` are
+/// backslash-escaped, and a literal `%` is doubled so it is not parsed as a
+/// field code (`%U`, `%f`, ...).
+fn escape_desktop_exec_arg(value: &str) -> String {
+    let mut out = String::with_capacity(value.len() + 8);
+    for c in value.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '`' => out.push_str("\\`"),
+            '$' => out.push_str("\\$"),
+            '%' => out.push_str("%%"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 /// Installs platform desktop / launcher integration:
 /// - **Linux**: XDG `.desktop` entry + hicolor SVG/PNG icons
 /// - **macOS**: `~/Applications/ModDeck.app` bundle launching `exec_path`
@@ -33,11 +68,22 @@ pub fn resolve_install_exec_path() -> PathBuf {
 pub fn install_desktop_integration(exec_path: &Path) -> Result<PathBuf> {
     #[cfg(target_os = "linux")]
     {
-        let home = std::env::var("HOME").context("HOME not set")?;
-        let share = PathBuf::from(&home).join(".local/share");
+        // XDG spec: `XDG_DATA_HOME` (when set and absolute) wins over
+        // `$HOME/.local/share`.
+        let share = match std::env::var_os("XDG_DATA_HOME") {
+            Some(v) if !v.is_empty() && Path::new(&v).is_absolute() => PathBuf::from(v),
+            _ => {
+                let home = std::env::var_os("HOME")
+                    .filter(|v| !v.is_empty())
+                    .ok_or_else(|| anyhow::anyhow!("HOME not set"))?;
+                PathBuf::from(home).join(".local/share")
+            }
+        };
         let apps_dir = share.join("applications");
         let svg_dir = share.join("icons/hicolor/scalable/apps");
-        let png_dir = share.join("icons/hicolor/256x256/apps");
+        // `assets/moddeck-mark.png` is 512×512; install it under the matching
+        // hicolor size directory so icon theme loaders don't mislabel it.
+        let png_dir = share.join("icons/hicolor/512x512/apps");
 
         fs::create_dir_all(&apps_dir)?;
         fs::create_dir_all(&svg_dir)?;
@@ -47,6 +93,9 @@ pub fn install_desktop_integration(exec_path: &Path) -> Result<PathBuf> {
         fs::write(png_dir.join("moddeck.png"), MARK_PNG)?;
 
         let desktop_path = apps_dir.join("moddeck.desktop");
+        let exec_str = exec_path
+            .to_str()
+            .with_context(|| format!("install path is not valid UTF-8: {}", exec_path.display()))?;
         let desktop_content = format!(
             "[Desktop Entry]\n\
              Type=Application\n\
@@ -58,7 +107,7 @@ pub fn install_desktop_integration(exec_path: &Path) -> Result<PathBuf> {
              Terminal=false\n\
              Categories=Game;Utility;\n\
              StartupWMClass=moddeck\n",
-            exec_path.display()
+            escape_desktop_exec_arg(exec_str)
         );
         fs::write(&desktop_path, desktop_content)?;
 
@@ -83,19 +132,27 @@ pub fn install_desktop_integration(exec_path: &Path) -> Result<PathBuf> {
         let macos_dir = app_dir.join("Contents/MacOS");
         fs::create_dir_all(&macos_dir)?;
 
-        let plist = format!(
-            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
-             <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
-             <plist version=\"1.0\"><dict>\n\
-               <key>CFBundleName</key><string>ModDeck</string>\n\
-               <key>CFBundleDisplayName</key><string>ModDeck</string>\n\
-               <key>CFBundleIdentifier</key><string>dev.moddeck.app</string>\n\
-               <key>CFBundleVersion</key><string>{}</string>\n\
-               <key>CFBundleExecutable</key><string>moddeck-launcher</string>\n\
-               <key>CFBundlePackageType</key><string>APPL</string>\n\
-             </dict></plist>\n",
-            env!("CARGO_PKG_VERSION")
-        );
+        let plist = {
+            // Apple requires `CFBundleVersion` to be digits and dots only, so
+            // the semver prerelease suffix (`1.0.0-beta.3`) must be stripped
+            // there; the full marketing version goes into
+            // `CFBundleShortVersionString`.
+            let short_version = env!("CARGO_PKG_VERSION");
+            let bundle_version = short_version.split(['-', '+']).next().unwrap_or("1.0.0");
+            format!(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+                 <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
+                 <plist version=\"1.0\"><dict>\n\
+                   <key>CFBundleName</key><string>ModDeck</string>\n\
+                   <key>CFBundleDisplayName</key><string>ModDeck</string>\n\
+                   <key>CFBundleIdentifier</key><string>dev.moddeck.app</string>\n\
+                   <key>CFBundleVersion</key><string>{bundle_version}</string>\n\
+                   <key>CFBundleShortVersionString</key><string>{short_version}</string>\n\
+                   <key>CFBundleExecutable</key><string>moddeck-launcher</string>\n\
+                   <key>CFBundlePackageType</key><string>APPL</string>\n\
+                 </dict></plist>\n"
+            )
+        };
         fs::write(app_dir.join("Contents/Info.plist"), plist)?;
 
         let launcher = macos_dir.join("moddeck-launcher");
@@ -147,7 +204,14 @@ pub fn open_external_url(url: &str) {
     }
     #[cfg(target_os = "windows")]
     {
-        let _ = Command::new("cmd").args(["/C", "start", "", url]).spawn();
+        // Never route URLs through `cmd /C start`: cmd.exe treats `&`, `|`,
+        // `^`, `%VAR%`, ... as metacharacters, truncating URLs and executing
+        // the remainder as a command. `rundll32 url.dll,FileProtocolHandler`
+        // receives the URL as a separate argument with no shell parsing.
+        let _ = Command::new("rundll32")
+            .arg("url.dll,FileProtocolHandler")
+            .arg(url)
+            .spawn();
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
@@ -221,9 +285,34 @@ pub fn download_verify_and_stage_update(
         .user_agent("ModDeck-Updater")
         .build()?;
 
-    let stage_root = std::env::temp_dir().join(format!("moddeck-update-{}", info.version));
+    // Remote release metadata (`tag_name`, asset name) must be safe single
+    // path segments before they can ever be joined under the staging root,
+    // otherwise `..`/absolute segments could escape the temp dir.
+    if !moddeck_core::safe_path::is_safe_child_name(Some(&info.version)) {
+        bail!(
+            "release version is not a safe path segment: {:?}",
+            info.version
+        );
+    }
+    if !moddeck_core::safe_path::is_safe_child_name(Some(asset_name)) {
+        bail!("release asset name is not a safe path segment: {asset_name:?}");
+    }
+    let stage_root = std::env::temp_dir().join(format!(
+        "moddeck-update-{}-{}",
+        info.version,
+        unique_temp_suffix()
+    ));
+    // Unique per attempt (pid + nanos), so concurrent runs and other local
+    // users cannot pre-plant a directory or symlink at a predictable path.
+    // `remove_dir_all` is a no-op unless a stale leftover exists; refuse a
+    // pre-planted symlink so we never write through attacker-created paths.
     let _ = fs::remove_dir_all(&stage_root);
     fs::create_dir_all(&stage_root)?;
+    let stage_meta = fs::symlink_metadata(&stage_root)
+        .with_context(|| format!("staging directory {}", stage_root.display()))?;
+    if stage_meta.file_type().is_symlink() {
+        bail!("staging directory is a symlink: {}", stage_root.display());
+    }
 
     let archive_path = stage_root.join(asset_name);
     let bytes = client
@@ -233,17 +322,38 @@ pub fn download_verify_and_stage_update(
         .bytes()?;
     fs::write(&archive_path, &bytes)?;
 
-    if let Some(checksums_url) = info.checksums_asset_url.as_deref()
-        && !checksums_url.is_empty()
-        && updater::is_allowed_download_uri(Some(checksums_url))
-        && let Ok(resp) = client.get(checksums_url).send()
-        && let Ok(text) = resp.text()
-        && let Some(expected) = updater::parse_sha256_sums(Some(&text), Some(asset_name))
-    {
-        let actual = updater::compute_sha256_hex(&archive_path.to_string_lossy())?;
-        if !actual.eq_ignore_ascii_case(&expected) {
-            bail!("SHA-256 mismatch: expected {expected}, got {actual}");
+    // SHA-256 verification is mandatory and fails closed. Prefer the digest
+    // the GitHub API exposes (`asset_sha256`, already validated by the
+    // parser); otherwise fetch `SHA256SUMS.txt` and require an entry for the
+    // asset. A missing/unreachable checksums file or a missing entry aborts
+    // the update instead of silently staging unverified content.
+    let expected_sha256 = if let Some(digest) = info.asset_sha256.as_deref() {
+        digest.to_string()
+    } else {
+        let checksums_url = info
+            .checksums_asset_url
+            .as_deref()
+            .filter(|u| !u.is_empty())
+            .ok_or_else(|| {
+                anyhow::anyhow!(
+                    "update asset has no SHA-256 digest and no checksums asset; refusing to stage"
+                )
+            })?;
+        if !updater::is_allowed_download_uri(Some(checksums_url)) {
+            bail!("checksums URL host is not on the GitHub allowlist: {checksums_url}");
         }
+        let text = client
+            .get(checksums_url)
+            .send()?
+            .error_for_status()
+            .with_context(|| format!("fetching checksums {checksums_url}"))?
+            .text()?;
+        updater::parse_sha256_sums(Some(&text), Some(asset_name))
+            .ok_or_else(|| anyhow::anyhow!("checksums file has no entry for {asset_name}"))?
+    };
+    let actual = updater::compute_sha256_hex(&archive_path.to_string_lossy())?;
+    if !actual.eq_ignore_ascii_case(&expected_sha256) {
+        bail!("SHA-256 mismatch: expected {expected_sha256}, got {actual}");
     }
 
     let asset_lc = asset_name.to_ascii_lowercase();
@@ -257,9 +367,10 @@ pub fn download_verify_and_stage_update(
     fs::create_dir_all(&payload_dir)?;
     if asset_lc.ends_with(".appimage") {
         // Running inside an AppImage exposes `$APPIMAGE`; replace it in-place when set,
-        // otherwise place the executable into `install_dir`.
-        let target_name = std::env::var("APPIMAGE")
-            .ok()
+        // otherwise place the executable into `install_dir`. Use `var_os` +
+        // non-empty validation so non-UTF-8/empty values fall back cleanly.
+        let target_name = std::env::var_os("APPIMAGE")
+            .filter(|v| !v.is_empty())
             .and_then(|p| PathBuf::from(p).file_name().map(|n| n.to_os_string()))
             .unwrap_or_else(|| std::ffi::OsString::from(asset_name));
         let staged_img = payload_dir.join(target_name);
@@ -277,9 +388,17 @@ pub fn download_verify_and_stage_update(
         )?;
     }
 
-    let effective_install_dir = std::env::var("APPIMAGE")
-        .ok()
-        .and_then(|p| PathBuf::from(p).parent().map(PathBuf::from))
+    // Mirror `resolve_install_exec_path`: reject empty `APPIMAGE` values and
+    // an empty parent (relative `APPIMAGE=ModDeck.AppImage`), falling back to
+    // `install_dir` so the swap script can never copy into `""` (= `/`).
+    let effective_install_dir = std::env::var_os("APPIMAGE")
+        .filter(|v| !v.is_empty())
+        .and_then(|p| {
+            PathBuf::from(p)
+                .parent()
+                .filter(|d| !d.as_os_str().is_empty())
+                .map(PathBuf::from)
+        })
         .unwrap_or_else(|| install_dir.to_path_buf());
 
     #[cfg(windows)]
@@ -361,4 +480,46 @@ pub fn launch_detached_update_script(script_path: &Path) -> Result<()> {
     cmd.spawn()
         .with_context(|| format!("spawning detached updater {}", script_path.display()))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn desktop_exec_escapes_field_codes_and_reserved_chars() {
+        assert_eq!(
+            escape_desktop_exec_arg("/opt/ModDeck/moddeck"),
+            "/opt/ModDeck/moddeck"
+        );
+        // `%` must be doubled so the desktop environment does not parse it as
+        // a field code.
+        assert_eq!(
+            escape_desktop_exec_arg("100%/apps/moddeck"),
+            "100%%/apps/moddeck"
+        );
+        // Inside double quotes, `\`, `"`, `` ` `` and `$` are backslash-escaped.
+        assert_eq!(
+            escape_desktop_exec_arg("a\\b\"c`d$e"),
+            "a\\\\b\\\"c\\`d\\$e"
+        );
+    }
+
+    #[test]
+    fn unique_temp_paths_differ_and_live_in_temp_dir() {
+        let a = unique_temp_path("moddeck-ps3-shot", "png");
+        let b = unique_temp_path("moddeck-ps3-shot", "png");
+        assert_ne!(a, b, "two calls in the same process must not collide");
+        assert!(a.starts_with(std::env::temp_dir()));
+        assert!(a.extension().is_some_and(|e| e == "png"));
+        // The pid is embedded so a run's files are attributable and unique
+        // across concurrent instances.
+        let pid = std::process::id().to_string();
+        assert!(
+            a.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.contains(&pid)),
+            "file name {a:?} should embed pid {pid}"
+        );
+    }
 }

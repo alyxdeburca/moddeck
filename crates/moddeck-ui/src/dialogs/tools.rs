@@ -14,11 +14,12 @@ use moddeck_consoles::xbox360::{
 };
 use moddeck_core::console_service::{BuzzerMode, ConsoleFileService, ConsolePowerAction, LedColor};
 
+use crate::desktop::unique_temp_path;
 use crate::dialogs::modal_frame;
 use crate::forms::labeled_input;
 use crate::pages::{badge, pill_button, vermilion_button};
 use crate::shell::ModDeckShell;
-use crate::state::{ActiveDialog, LiveConsoleSession};
+use crate::state::{ActiveDialog, CONSOLE_BUSY, LiveConsoleSession};
 use crate::theme::{self, FONT_MONO, type_scale};
 
 pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) -> gpui_kit::Div {
@@ -287,14 +288,14 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                         .child(
                             vermilion_button("ps3-gl-refresh", "Load webMAN Games").on_click(
                                 cx.listener(|this, _, _, cx| {
-                                    let res = {
-                                        let guard = this.state.session.lock().unwrap();
-                                        match guard.as_ref() {
+                                    let res = match this.state.session.try_lock() {
+                                        Err(_) => Err(CONSOLE_BUSY.into()),
+                                        Ok(guard) => match guard.as_ref() {
                                             Some(LiveConsoleSession::Ps3 { webman, .. }) => {
                                                 webman.list_games().map_err(|e| format!("{e:#}"))
                                             }
                                             _ => Err("Connect to a PS3 console first.".into()),
-                                        }
+                                        },
                                     };
                                     if let Some(ActiveDialog::Ps3GameLauncher { games, feedback }) =
                                         this.state.active_dialog.as_mut()
@@ -381,15 +382,15 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                             pill_button("bp-load", "Load from PS3 (FTP)", false).on_click(
                                 cx.listener(|this, _, _, cx| {
                                     let path = this.state.settings.boot_plugins_file_path.clone();
-                                    let res = {
-                                        let mut guard = this.state.session.lock().unwrap();
-                                        match guard.as_mut() {
+                                    let res = match this.state.session.try_lock() {
+                                        Err(_) => Err(CONSOLE_BUSY.into()),
+                                        Ok(mut guard) => match guard.as_mut() {
                                             Some(LiveConsoleSession::Ps3 { ftp, .. }) => {
                                                 read_remote_text(ftp, &path)
                                                     .map_err(|e| format!("{e:#}"))
                                             }
                                             _ => Err("Connect to a PS3 console first.".into()),
-                                        }
+                                        },
                                     };
                                     if let Some(ActiveDialog::Ps3BootPlugins { lines, feedback }) =
                                         this.state.active_dialog.as_mut()
@@ -418,15 +419,15 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                             cx.listener(move |this, _, _, cx| {
                                 let path = this.state.settings.boot_plugins_file_path.clone();
                                 let content = format!("{}\n", lines_to_save.join("\n"));
-                                let res = {
-                                    let mut guard = this.state.session.lock().unwrap();
-                                    match guard.as_mut() {
+                                let res = match this.state.session.try_lock() {
+                                    Err(_) => Err(CONSOLE_BUSY.into()),
+                                    Ok(mut guard) => match guard.as_mut() {
                                         Some(LiveConsoleSession::Ps3 { ftp, .. }) => {
                                             write_remote_text(ftp, &path, &content)
                                                 .map_err(|e| format!("{e:#}"))
                                         }
                                         _ => Err("Connect to a PS3 console first.".into()),
-                                    }
+                                    },
                                 };
                                 if let Some(ActiveDialog::Ps3BootPlugins { feedback, .. }) =
                                     this.state.active_dialog.as_mut()
@@ -553,9 +554,9 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                                 label
                                             );
                                             let cancel = AtomicBool::new(false);
-                                            let res = {
-                                                let mut guard = this.state.session.lock().unwrap();
-                                                match guard.as_mut() {
+                                            let res = match this.state.session.try_lock() {
+                                                Err(_) => Err(CONSOLE_BUSY.into()),
+                                                Ok(mut guard) => match guard.as_mut() {
                                                     Some(LiveConsoleSession::Ps3 {
                                                         ftp, ..
                                                     })
@@ -579,7 +580,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                                     None => {
                                                         Err("Connect to a console first.".into())
                                                     }
-                                                }
+                                                },
                                             };
                                             if let Some(ActiveDialog::Ps3BackupFiles {
                                                 feedback,
@@ -598,7 +599,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                 )
                                 .child(pill_button(("bak-del", i), "Delete", false).on_click(
                                     cx.listener(move |this, _, _, cx| {
-                                        let _ = std::fs::remove_file(&del_path);
+                                        let removed = std::fs::remove_file(&del_path);
                                         let list = this.state.list_local_backup_files();
                                         if let Some(ActiveDialog::Ps3BackupFiles {
                                             files,
@@ -606,7 +607,16 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                         }) = this.state.active_dialog.as_mut()
                                         {
                                             *files = list;
-                                            *feedback = "Deleted local backup file.".into();
+                                            // Only claim success when the file is
+                                            // really gone; report the error
+                                            // otherwise so the entry does not
+                                            // "reappear" after refresh.
+                                            *feedback = match removed {
+                                                Ok(()) => "Deleted local backup file.".into(),
+                                                Err(e) => format!(
+                                                    "Failed to delete local backup file: {e}"
+                                                ),
+                                            };
                                         }
                                         cx.notify();
                                     }),
@@ -631,14 +641,14 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 .child(
                     vermilion_button("ps3-pkg-refresh", "List /dev_hdd0/packages").on_click(
                         cx.listener(|this, _, _, cx| {
-                            let res = {
-                                let mut guard = this.state.session.lock().unwrap();
-                                match guard.as_mut() {
+                            let res = match this.state.session.try_lock() {
+                                Err(_) => Err(CONSOLE_BUSY.into()),
+                                Ok(mut guard) => match guard.as_mut() {
                                     Some(LiveConsoleSession::Ps3 { ftp, .. }) => ftp
                                         .list_dir("/dev_hdd0/packages")
                                         .map_err(|e| format!("{e:#}")),
                                     _ => Err("Connect to a PS3 console first.".into()),
-                                }
+                                },
                             };
                             if let Some(ActiveDialog::Ps3PackageFiles { packages, feedback }) =
                                 this.state.active_dialog.as_mut()
@@ -671,9 +681,9 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                 .child(badge(format!("{} B", p.size), theme::text_muted()))
                                 .child(pill_button(("ps3-pkg-del", i), "Delete", false).on_click(
                                     cx.listener(move |this, _, _, cx| {
-                                        let res = {
-                                            let mut guard = this.state.session.lock().unwrap();
-                                            match guard.as_mut() {
+                                        let res = match this.state.session.try_lock() {
+                                            Err(_) => Err(CONSOLE_BUSY.into()),
+                                            Ok(mut guard) => match guard.as_mut() {
                                                 Some(LiveConsoleSession::Ps3 { ftp, .. }) => ftp
                                                     .delete_file(&del_path)
                                                     .and_then(|()| {
@@ -681,7 +691,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                                     })
                                                     .map_err(|e| format!("{e:#}")),
                                                 _ => Err("Connect to a PS3 console first.".into()),
-                                            }
+                                            },
                                         };
                                         if let Some(ActiveDialog::Ps3PackageFiles {
                                             packages,
@@ -729,24 +739,36 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                         |this, _, _, cx| {
                             let ep = this.forms.get(0, cx).trim().to_string();
                             this.state.screenshot_upload_endpoint = ep.clone();
-                            let res = {
-                                let guard = this.state.session.lock().unwrap();
-                                match guard.as_ref() {
+                            let res = match this.state.session.try_lock() {
+                                Err(_) => Err(CONSOLE_BUSY.into()),
+                                Ok(guard) => match guard.as_ref() {
                                     Some(LiveConsoleSession::Ps3 { webman, .. }) => {
                                         webman.capture_screenshot().map_err(|e| format!("{e:#}"))
                                     }
                                     _ => Err("Connect to a PS3 console first.".into()),
-                                }
+                                },
                             };
                             match res {
                                 Ok(bytes) => {
-                                    let dest = std::env::temp_dir().join("moddeck-ps3-shot.png");
-                                    let _ = std::fs::write(&dest, &bytes);
-                                    let mut msg = format!(
-                                        "Saved {} bytes to {}",
-                                        bytes.len(),
-                                        dest.display()
-                                    );
+                                    // Unique temp path (pid + nanos): concurrent
+                                    // instances never overwrite each other and
+                                    // no one can pre-plant a symlink at a
+                                    // predictable shared name.
+                                    let dest = unique_temp_path("moddeck-ps3-shot", "png");
+                                    let write_res = std::fs::write(&dest, &bytes);
+                                    let write_ok = write_res.is_ok();
+                                    let mut msg = match write_res {
+                                        Ok(()) => format!(
+                                            "Saved {} bytes to {}",
+                                            bytes.len(),
+                                            dest.display()
+                                        ),
+                                        Err(e) => format!(
+                                            "Captured {} bytes but failed to write {}: {e}",
+                                            bytes.len(),
+                                            dest.display()
+                                        ),
+                                    };
                                     if !ep.is_empty() {
                                         match upload_screenshot(
                                             &ep,
@@ -770,7 +792,11 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                                     }) = this.state.active_dialog.as_mut()
                                     {
                                         *endpoint = ep;
-                                        *last_saved = Some(dest.display().to_string());
+                                        // Only report a saved path when the write
+                                        // actually succeeded.
+                                        if write_ok {
+                                            *last_saved = Some(dest.display().to_string());
+                                        }
                                         *feedback = msg;
                                     }
                                 }
@@ -1032,14 +1058,14 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                         "liveblock",
                         if liveblock { "true" } else { "false" },
                     );
-                    let res = {
-                        let mut guard = this.state.session.lock().unwrap();
-                        match guard.as_mut() {
+                    let res = match this.state.session.try_lock() {
+                        Err(_) => Err(CONSOLE_BUSY.into()),
+                        Ok(mut guard) => match guard.as_mut() {
                             Some(LiveConsoleSession::Xbox360 { xbdm }) => ini
                                 .write_to_console(xbdm, &path)
                                 .map_err(|e| format!("{e:#}")),
                             _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
-                        }
+                        },
                     };
                     if let Some(ActiveDialog::XboxDashlaunch {
                         ini_text, feedback, ..
@@ -1137,9 +1163,9 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                         .child(
                             pill_button("stfs-load-prof", "Load Profiles from Xbox", false)
                                 .on_click(cx.listener(|this, _, _, cx| {
-                                    let res = {
-                                        let mut guard = this.state.session.lock().unwrap();
-                                        match guard.as_mut() {
+                                    let res = match this.state.session.try_lock() {
+                                        Err(_) => Err(CONSOLE_BUSY.into()),
+                                        Ok(mut guard) => match guard.as_mut() {
                                             Some(LiveConsoleSession::Xbox360 { xbdm }) => {
                                                 xbdm.list_profiles().map_err(|e| format!("{e:#}"))
                                             }
@@ -1262,14 +1288,14 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 .on_click(cx.listener(|this, _, _, cx| {
                     let xp = this.forms.get(0, cx);
                     let dir = this.forms.get(1, cx);
-                    let res = {
-                        let mut guard = this.state.session.lock().unwrap();
-                        match guard.as_mut() {
+                    let res = match this.state.session.try_lock() {
+                        Err(_) => Err(CONSOLE_BUSY.into()),
+                        Ok(mut guard) => match guard.as_mut() {
                             Some(LiveConsoleSession::Xbox360 { xbdm }) => {
                                 xbdm.launch_xex(&xp, &dir).map_err(|e| format!("{e:#}"))
                             }
                             _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
-                        }
+                        },
                     };
                     if let Some(ActiveDialog::XboxGameLauncher { feedback, .. }) =
                         this.state.active_dialog.as_mut()
@@ -1303,14 +1329,14 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 .child(h_flex().gap_2().child(
                     pill_button("xb-mod-list", "List Loaded Modules (XBDM)", false).on_click(
                         cx.listener(|this, _, _, cx| {
-                            let res = {
-                                let mut guard = this.state.session.lock().unwrap();
-                                match guard.as_mut() {
+                            let res = match this.state.session.try_lock() {
+                                Err(_) => Err(CONSOLE_BUSY.into()),
+                                Ok(mut guard) => match guard.as_mut() {
                                     Some(LiveConsoleSession::Xbox360 { xbdm }) => {
                                         xbdm.list_modules().map_err(|e| format!("{e:#}"))
                                     }
                                     _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
-                                }
+                                },
                             };
                             if let Some(ActiveDialog::XboxModuleLoader {
                                 loaded_modules,
@@ -1383,14 +1409,14 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 .child(feedback_bar(&feedback));
             let read_btn = pill_button("xb-nb-read", "Read Current", false)
                 .on_click(cx.listener(|this, _, window, cx| {
-                    let res = {
-                        let mut guard = this.state.session.lock().unwrap();
-                        match guard.as_mut() {
+                    let res = match this.state.session.try_lock() {
+                        Err(_) => Err(CONSOLE_BUSY.into()),
+                        Ok(mut guard) => match guard.as_mut() {
                             Some(LiveConsoleSession::Xbox360 { xbdm }) => {
                                 xbdm.get_console_name().map_err(|e| format!("{e:#}"))
                             }
                             _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
-                        }
+                        },
                     };
                     match res {
                         Ok(n) => {
@@ -1415,14 +1441,14 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
             let apply_btn = vermilion_button("xb-nb-set", "Apply Console Name")
                 .on_click(cx.listener(|this, _, _, cx| {
                     let cname = this.forms.get(0, cx);
-                    let res = {
-                        let mut guard = this.state.session.lock().unwrap();
-                        match guard.as_mut() {
+                    let res = match this.state.session.try_lock() {
+                        Err(_) => Err(CONSOLE_BUSY.into()),
+                        Ok(mut guard) => match guard.as_mut() {
                             Some(LiveConsoleSession::Xbox360 { xbdm }) => {
                                 xbdm.set_console_name(&cname).map_err(|e| format!("{e:#}"))
                             }
                             _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
-                        }
+                        },
                     };
                     if let Some(ActiveDialog::XboxNeighborhood { feedback, .. }) =
                         this.state.active_dialog.as_mut()
@@ -1457,9 +1483,9 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 .child(feedback_bar(&feedback));
             let cap_btn = vermilion_button("xb-shot-btn", "Capture XBDM Framebuffer")
                 .on_click(cx.listener(|this, _, _, cx| {
-                    let res = {
-                        let mut guard = this.state.session.lock().unwrap();
-                        match guard.as_mut() {
+                    let res = match this.state.session.try_lock() {
+                        Err(_) => Err(CONSOLE_BUSY.into()),
+                        Ok(mut guard) => match guard.as_mut() {
                             Some(LiveConsoleSession::Xbox360 { xbdm }) => {
                                 xbdm.capture_screenshot().map_err(|e| format!("{e:#}"))
                             }
@@ -1473,10 +1499,23 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                     {
                         match res {
                             Ok(bytes) => {
-                                let dest = std::env::temp_dir().join("moddeck-xbox-shot.bin");
-                                let _ = std::fs::write(&dest, &bytes);
-                                *last_saved = Some(dest.display().to_string());
-                                *feedback = format!("Captured {} bytes over XBDM.", bytes.len());
+                                // Unique temp path (pid + nanos); see the PS3
+                                // screenshot handler.
+                                let dest = unique_temp_path("moddeck-xbox-shot", "bin");
+                                match std::fs::write(&dest, &bytes) {
+                                    Ok(()) => {
+                                        *last_saved = Some(dest.display().to_string());
+                                        *feedback =
+                                            format!("Captured {} bytes over XBDM.", bytes.len());
+                                    }
+                                    Err(e) => {
+                                        *feedback = format!(
+                                            "Captured {} bytes over XBDM but failed to write {}: {e}",
+                                            bytes.len(),
+                                            dest.display()
+                                        );
+                                    }
+                                }
                             }
                             Err(e) => *feedback = e,
                         }
@@ -1511,7 +1550,11 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                     let ah = this.forms.get(0, cx);
                     let res = (|| -> anyhow::Result<String> {
                         let addr = u32::from_str_radix(ah.trim().trim_start_matches("0x"), 16)?;
-                        let mut guard = this.state.session.lock().unwrap();
+                        let mut guard = this
+                            .state
+                            .session
+                            .try_lock()
+                            .map_err(|_| anyhow::anyhow!(CONSOLE_BUSY))?;
                         match guard.as_mut() {
                             Some(LiveConsoleSession::Xbox360 { xbdm }) => {
                                 let bytes = xbdm.get_memory(addr, 8)?;
@@ -1586,7 +1629,9 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 .child(feedback_bar(&feedback));
             let validate_btn = vermilion_button("xb-hdkey-val", "Validate HD Key")
                 .on_click(cx.listener(|this, _, _, cx| {
-                    let raw = this.forms.get(0, cx);
+                    // Trim pasted input first: a valid key with a trailing
+                    // space/newline must not be rejected.
+                    let raw = this.forms.get(0, cx).trim().to_string();
                     let valid = raw.len() == 32 && moddeck_core::hdkey::is_hexadecimal(Some(&raw));
                     if let Some(ActiveDialog::XboxHdKey {
                         key_input,

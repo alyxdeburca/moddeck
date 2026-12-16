@@ -12,6 +12,9 @@ use moddeck_core::app_install::app_install_planner::{plan_install, plan_uninstal
 use moddeck_core::app_install::ps4_usb_copier;
 use moddeck_core::app_install::ps4_usb_copy_rules as rules;
 use moddeck_core::app_install::screenshot_file_paths as paths;
+#[cfg(not(unix))]
+use moddeck_core::app_install::{TransferType, add_to_modules_name, detail_dialog_rules};
+#[cfg(unix)]
 use moddeck_core::app_install::{
     TransferType, add_to_modules_name, detail_dialog_rules, get_full_path,
     remove_invalid_file_name_chars,

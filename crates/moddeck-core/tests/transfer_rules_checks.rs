@@ -236,19 +236,19 @@ fn package_download_folder_shapes() {
 fn xbox_path_text_is_kept_exactly() {
     assert_eq!(
         xbox_category_folder("trainers"),
-        "Hdd:\\ArisenStudio\\TRAINERS\\"
+        "Hdd:\\ModDeck\\TRAINERS\\"
     );
     assert_eq!(
         xbox_trainers_title_folder("4D5307E6"),
-        "Hdd:\\ArisenStudio\\Trainers\\4D5307E6\\"
+        "Hdd:\\ModDeck\\Trainers\\4D5307E6\\"
     );
     assert_eq!(
         xbox_trainers_title_folder_no_slash("4D5307E6"),
-        "Hdd:\\ArisenStudio\\Trainers\\4D5307E6"
+        "Hdd:\\ModDeck\\Trainers\\4D5307E6"
     );
     assert_eq!(
         xbox_trainer_name_folder("4D5307E6", "Retro"),
-        "Hdd:\\ArisenStudio\\4D5307E6\\Retro\\"
+        "Hdd:\\ModDeck\\4D5307E6\\Retro\\"
     );
     // Under Mono on Linux, GetDirectoryName does not split backslashes — kept.
     assert_eq!(xbox_parent_folder_with_backslash("Hdd:\\Aurora\\X"), "\\");

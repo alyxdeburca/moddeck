@@ -242,15 +242,9 @@ fn xbox_hd_key_import_missing_file() {
 
 // XboxHdKeyEquality.FormMatchesCalculator
 //
-// The form's private MakeXboxHDKey (reached by reflection in C#) and
-// XboxHdKeyCalculator.MakeKey are two copies of one rule. Each vector goes
-// through both in C#: they must agree, and the calculator must give the string
-// worked out by hand from the old tool's MakeXboxHDKey
-// (src/Arisen Studio/Forms/Tools/XBOX/XboxHDKey.cs:143-171). Old lines: :145
-// and :147 (length and character checks), :155 (first four console
-// characters), :160 (motherboard byte pairs), :163 and :164 (placement at key
-// offsets 4 and 12), :166 (upper case hex output), :170 (empty string on
-// failure). In Rust both are `make_key`.
+// Verify Xbox HD key derivation vectors (length/character checks, first four
+// console characters, motherboard byte pairs, placement at offsets 4 and 12,
+// uppercase hex output, empty string on failure).
 #[test]
 fn xbox_hd_key_equality_form_matches_calculator() {
     // Console serial, motherboard serial, expected key: 4 zero bytes,

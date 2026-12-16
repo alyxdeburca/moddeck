@@ -6,7 +6,7 @@
             "Id": 1,
             "Name": "Legacy Menu",
             "CreatedBy": "RevDictator",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0.0",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -16,9 +16,9 @@
                     "Name": "Legacy Menu",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Legacy-Menu-v1.0.0-ID1.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Legacy-Menu-v1.0.0-ID1.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\LegacyMenu.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\LegacyMenu.xex"
                     ]
                 }
             ]
@@ -29,7 +29,7 @@
             "Id": 2,
             "Name": "Destruction Menu",
             "CreatedBy": "Unknown",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0.0",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -39,9 +39,9 @@
                     "Name": "Destruction Menu",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Destruction-Menu-v1.0.0-ID2.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Destruction-Menu-v1.0.0-ID2.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Destruction.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Destruction.xex"
                     ]
                 }
             ]
@@ -62,9 +62,9 @@
                     "Name": "Medakas Cock Menu",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODMW2/CODMW2-Medakas-Cock-Menu-v1.0.0-ID3.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODMW2/CODMW2-Medakas-Cock-Menu-v1.0.0-ID3.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\MW2\\MedakaMW2.xex"
+                        "Hdd:\\ModDeck\\MW2\\MedakaMW2.xex"
                     ]
                 }
             ]
@@ -85,9 +85,9 @@
                     "Name": "Jiggy Menu (Cracked)",
                     "Version": "4.5",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Jiggy-Menu-(Cracked)-v4.5-ID4.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Jiggy-Menu-(Cracked)-v4.5-ID4.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Jiggy_4.5.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Jiggy_4.5.xex"
                     ]
                 }
             ]
@@ -108,9 +108,9 @@
                     "Name": "Afrikans (Cracked)",
                     "Version": "2.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Afrikans-(Cracked)-v2.0-ID5.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Afrikans-(Cracked)-v2.0-ID5.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Afrikans_Crack_By_Team_Clapped.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Afrikans_Crack_By_Team_Clapped.xex"
                     ]
                 }
             ]
@@ -131,9 +131,9 @@
                     "Name": "Alpha Menu",
                     "Version": "3.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Alpha-Menu-v3.0-ID6.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Alpha-Menu-v3.0-ID6.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\AlphaMenu.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\AlphaMenu.xex"
                     ]
                 }
             ]
@@ -154,9 +154,9 @@
                     "Name": "Charger Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Charger-Menu-v1.0-ID7.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Charger-Menu-v1.0-ID7.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Charger.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Charger.xex"
                     ]
                 }
             ]
@@ -177,9 +177,9 @@
                     "Name": "Dragon Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Dragon-Menu-v1.0-ID8.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Dragon-Menu-v1.0-ID8.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Dragon.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Dragon.xex"
                     ]
                 }
             ]
@@ -200,9 +200,9 @@
                     "Name": "El Host Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-El-Host-Menu-v1.0-ID9.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-El-Host-Menu-v1.0-ID9.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\El Host.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\El Host.xex"
                     ]
                 }
             ]
@@ -223,9 +223,9 @@
                     "Name": "Celestial Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Celestial-Menu-v1.0-ID10.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Celestial-Menu-v1.0-ID10.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Celestial.xiii"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Celestial.xiii"
                     ]
                 }
             ]
@@ -246,9 +246,9 @@
                     "Name": "Enforcer Menu",
                     "Version": "2.9.4",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Enforcer-Menu-v2.9.4-ID11.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Enforcer-Menu-v2.9.4-ID11.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Enforcer v2.9.4.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Enforcer v2.9.4.xex"
                     ]
                 }
             ]
@@ -269,9 +269,9 @@
                     "Name": "Ghost Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Ghost-Menu-v1.0-ID12.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Ghost-Menu-v1.0-ID12.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\GhostMenu.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\GhostMenu.xex"
                     ]
                 }
             ]
@@ -292,9 +292,9 @@
                     "Name": "GTA5 Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-GTA5-Menu-v1.0-ID13.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-GTA5-Menu-v1.0-ID13.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\GTA5Menu.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\GTA5Menu.xex"
                     ]
                 }
             ]
@@ -315,9 +315,9 @@
                     "Name": "Havoc Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Havoc-Menu-v1.0-ID14.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Havoc-Menu-v1.0-ID14.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Havoc.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Havoc.xex"
                     ]
                 }
             ]
@@ -338,9 +338,9 @@
                     "Name": "NiNJA Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-NiNJA-Menu-v1.0-ID15.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-NiNJA-Menu-v1.0-ID15.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\NiNJA.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\NiNJA.xex"
                     ]
                 }
             ]
@@ -361,9 +361,9 @@
                     "Name": "The Purge Menu (Cracked)",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-The-Purge-Menu-(Cracked)-v1.0-ID16.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-The-Purge-Menu-(Cracked)-v1.0-ID16.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\The Purge (Crack).xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\The Purge (Crack).xex"
                     ]
                 }
             ]
@@ -384,9 +384,9 @@
                     "Name": "The Purge Menu (Private)",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-The-Purge-Menu-(Private)-v1.0-ID17.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-The-Purge-Menu-(Private)-v1.0-ID17.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\The Purge (Private).xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\The Purge (Private).xex"
                     ]
                 }
             ]
@@ -407,9 +407,9 @@
                     "Name": "Guardian Menu (Cracked)",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Guardian-Menu-(Cracked)-v1.0-ID18.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Guardian-Menu-(Cracked)-v1.0-ID18.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\GuardianMenu.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\GuardianMenu.xex"
                     ]
                 }
             ]
@@ -430,9 +430,9 @@
                     "Name": "Mega Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Mega-Menu-v1.0-ID19.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Mega-Menu-v1.0-ID19.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\MegaMenu.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\MegaMenu.xex"
                     ]
                 }
             ]
@@ -453,9 +453,9 @@
                     "Name": "Pandora Menu",
                     "Version": "2.7",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Pandora-Menu-v2.7-ID20.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Pandora-Menu-v2.7-ID20.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Pandora2.7.xex"
+                        "Hdd:\\ModDeck\\Pandora2.7.xex"
                     ]
                 }
             ]
@@ -476,9 +476,9 @@
                     "Name": "Rebel Menu (Cracked)",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Rebel-Menu-(Cracked)-v1.0-ID21.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Rebel-Menu-(Cracked)-v1.0-ID21.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\RebelCrack.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\RebelCrack.xex"
                     ]
                 }
             ]
@@ -499,9 +499,9 @@
                     "Name": "Patch Menu (Cracked)",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Patch-Menu-(Cracked)-v1.0-ID22.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Patch-Menu-(Cracked)-v1.0-ID22.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Patch Crack.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Patch Crack.xex"
                     ]
                 }
             ]
@@ -522,9 +522,9 @@
                     "Name": "Rebellion Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Rebellion-Menu-v1.0-ID23.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Rebellion-Menu-v1.0-ID23.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Rebellion.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Rebellion.xex"
                     ]
                 }
             ]
@@ -545,9 +545,9 @@
                     "Name": "SEngine Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-SEngine-Menu-v1.0-ID24.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-SEngine-Menu-v1.0-ID24.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\SEngine.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\SEngine.xex"
                     ]
                 }
             ]
@@ -568,9 +568,9 @@
                     "Name": "Serozoid Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Serozoid-Menu-v1.0-ID25.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Serozoid-Menu-v1.0-ID25.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Serozoid.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Serozoid.xex"
                     ]
                 }
             ]
@@ -591,9 +591,9 @@
                     "Name": "Silk Road Menu",
                     "Version": "2.6",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Silk-Road-Menu-v2.6-ID26.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Silk-Road-Menu-v2.6-ID26.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\SilkRoad.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\SilkRoad.xex"
                     ]
                 }
             ]
@@ -614,9 +614,9 @@
                     "Name": "Simplicimeme Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Simplicimeme-Menu-v1.0-ID27.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Simplicimeme-Menu-v1.0-ID27.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Simplicimeme.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Simplicimeme.xex"
                     ]
                 }
             ]
@@ -637,9 +637,9 @@
                     "Name": "skidrow360 Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-skidrow360-Menu-v1.0-ID28.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-skidrow360-Menu-v1.0-ID28.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\skidrow360.svt"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\skidrow360.svt"
                     ]
                 }
             ]
@@ -660,9 +660,9 @@
                     "Name": "SRB Menu (Cracked)",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-SRB-Menu-(Cracked)-v1.0-ID29.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-SRB-Menu-(Cracked)-v1.0-ID29.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\SRBCrack.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\SRBCrack.xex"
                     ]
                 }
             ]
@@ -683,9 +683,9 @@
                     "Name": "Superior V Menu (Private)",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-Superior-V-Menu-(Private)-v1.0-ID30.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-Superior-V-Menu-(Private)-v1.0-ID30.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\superior.v"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\superior.v"
                     ]
                 }
             ]
@@ -706,9 +706,9 @@
                     "Name": "SVT Menu (Cracked)",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-SVT-Menu-(Cracked)-v1.0-ID31.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-SVT-Menu-(Cracked)-v1.0-ID31.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\SVTCRACK.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\SVTCRACK.xex"
                     ]
                 }
             ]
@@ -729,9 +729,9 @@
                     "Name": "The Enforcer Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-The-Enforcer-Menu-v1.0-ID32.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-The-Enforcer-Menu-v1.0-ID32.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\\\{CATEGORYID}\\theenforcer.xex"
+                        "Hdd:\\ModDeck\\\\{CATEGORYID}\\theenforcer.xex"
                     ]
                 }
             ]
@@ -752,9 +752,9 @@
                     "Name": "XBLRider (Cracked)",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-XBLRider-(Cracked)-v1.0-ID33.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-XBLRider-(Cracked)-v1.0-ID33.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\XBLRiderCrack.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\XBLRiderCrack.xex"
                     ]
                 }
             ]
@@ -765,7 +765,7 @@
             "Id": 34,
             "Name": "Velonia Menu",
             "CreatedBy": "Liam",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0.1",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -775,9 +775,9 @@
                     "Name": "Velonia Menu",
                     "Version": "1.0.1",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODMW2/CODMW2-Velonia-Menu-v1.0.1-ID34.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODMW2/CODMW2-Velonia-Menu-v1.0.1-ID34.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Velonia.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Velonia.xex"
                     ]
                 }
             ]
@@ -788,7 +788,7 @@
             "Id": 35,
             "Name": "Velonia Menu",
             "CreatedBy": "Liam",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0.1",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -798,9 +798,9 @@
                     "Name": "Velonia Menu",
                     "Version": "1.0.1",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODMW3/CODMW3-Velonia-Menu-v1.0.1-ID35.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODMW3/CODMW3-Velonia-Menu-v1.0.1-ID35.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Velonia.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Velonia.xex"
                     ]
                 }
             ]
@@ -811,7 +811,7 @@
             "Id": 36,
             "Name": "Velonia Menu",
             "CreatedBy": "Liam",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0.1",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -821,9 +821,9 @@
                     "Name": "Velonia Menu",
                     "Version": "1.0.1",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODGHOSTS/CODGHOSTS-Velonia-Menu-v1.0.1-ID36.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODGHOSTS/CODGHOSTS-Velonia-Menu-v1.0.1-ID36.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Velonia.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Velonia.xex"
                     ]
                 }
             ]
@@ -834,7 +834,7 @@
             "Id": 37,
             "Name": "Appendum Menu",
             "CreatedBy": "DeathRGH",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "2.11",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -844,9 +844,9 @@
                     "Name": "Appendum Menu",
                     "Version": "2.11",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/ALLCODS/CODWAW-Appendum-Menu-v2.11-ID44.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/ALLCODS/CODWAW-Appendum-Menu-v2.11-ID44.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Appendum.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Appendum.xex"
                     ]
                 }
             ]
@@ -857,7 +857,7 @@
             "Id": 38,
             "Name": "Appendum Menu",
             "CreatedBy": "DeathRGH",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "2.11",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -867,9 +867,9 @@
                     "Name": "Appendum Menu",
                     "Version": "2.11",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/ALLCODS/CODBO-Appendum-Menu-v2.11-ID44.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/ALLCODS/CODBO-Appendum-Menu-v2.11-ID44.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Appendum.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Appendum.xex"
                     ]
                 }
             ]
@@ -880,7 +880,7 @@
             "Id": 39,
             "Name": "Appendum Menu",
             "CreatedBy": "DeathRGH",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "2.11",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -890,9 +890,9 @@
                     "Name": "Appendum Menu",
                     "Version": "2.11",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/ALLCODS/CODMW2-Appendum-Menu-v2.11-ID44.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/ALLCODS/CODMW2-Appendum-Menu-v2.11-ID44.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Appendum.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Appendum.xex"
                     ]
                 }
             ]
@@ -903,7 +903,7 @@
             "Id": 40,
             "Name": "Appendum Menu",
             "CreatedBy": "DeathRGH",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "2.11",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -913,9 +913,9 @@
                     "Name": "Appendum Menu",
                     "Version": "2.11",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/ALLCODS/CODMW3-Appendum-Menu-v2.11-ID44.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/ALLCODS/CODMW3-Appendum-Menu-v2.11-ID44.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Appendum.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Appendum.xex"
                     ]
                 }
             ]
@@ -926,7 +926,7 @@
             "Id": 41,
             "Name": "Appendum Menu",
             "CreatedBy": "DeathRGH",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "2.11",
             "GameMode": "MP/ZM",
             "ModType": "XEX",
@@ -936,9 +936,9 @@
                     "Name": "Appendum Menu",
                     "Version": "2.11",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/ALLCODS/CODBO2-Appendum-Menu-v2.11-ID44.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/ALLCODS/CODBO2-Appendum-Menu-v2.11-ID44.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Appendum.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Appendum.xex"
                     ]
                 }
             ]
@@ -949,7 +949,7 @@
             "Id": 42,
             "Name": "Appendum Menu",
             "CreatedBy": "DeathRGH",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "2.11",
             "GameMode": "MP/EXT",
             "ModType": "XEX",
@@ -959,9 +959,9 @@
                     "Name": "Appendum Menu",
                     "Version": "2.11",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/ALLCODS/CODGHOSTS-Appendum-Menu-v2.11-ID44.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/ALLCODS/CODGHOSTS-Appendum-Menu-v2.11-ID44.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Appendum.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Appendum.xex"
                     ]
                 }
             ]
@@ -972,7 +972,7 @@
             "Id": 43,
             "Name": "Appendum Menu",
             "CreatedBy": "DeathRGH",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "2.11",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -982,9 +982,9 @@
                     "Name": "Appendum Menu",
                     "Version": "2.11",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/ALLCODS/CODAW-Appendum-Menu-v2.11-ID44.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/ALLCODS/CODAW-Appendum-Menu-v2.11-ID44.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Appendum.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Appendum.xex"
                     ]
                 }
             ]
@@ -995,7 +995,7 @@
             "Id": 44,
             "Name": "Appendum Menu",
             "CreatedBy": "DeathRGH",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "2.11",
             "GameMode": "MP/ZM",
             "ModType": "XEX",
@@ -1005,9 +1005,9 @@
                     "Name": "Appendum Menu",
                     "Version": "2.11",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/ALLCODS/CODBO3-Appendum-Menu-v2.11-ID44.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/ALLCODS/CODBO3-Appendum-Menu-v2.11-ID44.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Appendum.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Appendum.xex"
                     ]
                 }
             ]
@@ -1018,7 +1018,7 @@
             "Id": 45,
             "Name": "Purple Kush Menu",
             "CreatedBy": "Unknown",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -1028,9 +1028,9 @@
                     "Name": "Purple Kush Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODBO/CODBO-Purple-Kush-Menu-v1.0-ID45.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODBO/CODBO-Purple-Kush-Menu-v1.0-ID45.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\purpleKush.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\purpleKush.xex"
                     ]
                 }
             ]
@@ -1041,7 +1041,7 @@
             "Id": 46,
             "Name": "Off Host Menu",
             "CreatedBy": "FALKOR",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0",
             "GameMode": "ZM",
             "ModType": "XEX",
@@ -1051,9 +1051,9 @@
                     "Name": "Off Host Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODBO/CODBO-Off-Host-Menu-v1.0-ID46.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODBO/CODBO-Off-Host-Menu-v1.0-ID46.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\BOZombies.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\BOZombies.xex"
                     ]
                 }
             ]
@@ -1064,7 +1064,7 @@
             "Id": 47,
             "Name": "Revival Project Menu",
             "CreatedBy": "DiiTz xKoVx",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -1074,9 +1074,9 @@
                     "Name": "Off Host Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODBO/CODBO-Off-Host-Menu-v1.0-ID47.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODBO/CODBO-Off-Host-Menu-v1.0-ID47.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Revival_Project.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Revival_Project.xex"
                     ]
                 }
             ]
@@ -1087,7 +1087,7 @@
             "Id": 48,
             "Name": "XDRPC",
             "CreatedBy": "",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0",
             "GameMode": "",
             "ModType": "XEX",
@@ -1097,9 +1097,9 @@
                     "Name": "XDRPC",
                     "Version": "1.0",
                     "LastUpdated": "2022-06-08T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/UTIL/UTIL-XDRPC-v1.0-ID48.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/UTIL/UTIL-XDRPC-v1.0-ID48.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\XDRPC.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\XDRPC.xex"
                     ]
                 }
             ]
@@ -1110,7 +1110,7 @@
             "Id": 49,
             "Name": "JRPC2",
             "CreatedBy": "",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "2.0",
             "GameMode": "",
             "ModType": "XEX",
@@ -1120,9 +1120,9 @@
                     "Name": "JRPC",
                     "Version": "2.0",
                     "LastUpdated": "2022-06-08T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/UTIL/UTIL-JRPC-v2.0-ID49.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/UTIL/UTIL-JRPC-v2.0-ID49.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\JRPC2.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\JRPC2.xex"
                     ]
                 }
             ]
@@ -1133,7 +1133,7 @@
             "Id": 50,
             "Name": "El Host Menu",
             "CreatedBy": "Im Crout",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -1143,9 +1143,9 @@
                     "Name": "El Host Menu",
                     "Version": "1.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODMW3/CODMW3-El-Host-Menu-v1.0-ID51.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODMW3/CODMW3-El-Host-Menu-v1.0-ID51.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\El Host.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\El Host.xex"
                     ]
                 }
             ]
@@ -1156,7 +1156,7 @@
             "Id": 51,
             "Name": "MatrixMods",
             "CreatedBy": "MatrixMods",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -1166,9 +1166,9 @@
                     "Name": "MatrixMods",
                     "Version": "1.0",
                     "LastUpdated": "2023-07-01T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODMW3/CODMW3-MatrixMods-v1.0-ID52.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODMW3/CODMW3-MatrixMods-v1.0-ID52.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\MatrixMods.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\MatrixMods.xex"
                     ]
                 }
             ]
@@ -1189,9 +1189,9 @@
                     "Name": "Exclusion Menu",
                     "Version": "0.1.0",
                     "LastUpdated": "2023-12-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODMW2/CODMW2-Exclusion-Menu-v0.1.0-ID53.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODMW2/CODMW2-Exclusion-Menu-v0.1.0-ID53.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Exclusion.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Exclusion.xex"
                     ]
                 }
             ]
@@ -1212,9 +1212,9 @@
                     "Name": "Myten Menu",
                     "Version": "1.0",
                     "LastUpdated": "2023-12-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODBO/CODBO-Myten-Menu-v1.0-ID54.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODBO/CODBO-Myten-Menu-v1.0-ID54.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\Myten V1 Bo1.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\Myten V1 Bo1.xex"
                     ]
                 }
             ]
@@ -1225,7 +1225,7 @@
             "Id": 54,
             "Name": "420 Menu",
             "CreatedBy": "Unknown",
-            "SubmittedBy": "ohhsodead",
+            "SubmittedBy": "ModDeck",
             "Version": "1.0",
             "GameMode": "MP",
             "ModType": "XEX",
@@ -1235,9 +1235,9 @@
                     "Name": "420 Menu",
                     "Version": "1.0",
                     "LastUpdated": "2024-07-22T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA5/GTA5-420-Menu-v1.0-ID55.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA5/GTA5-420-Menu-v1.0-ID55.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\GTAVMenu.xex"
+                        "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\GTAVMenu.xex"
                     ]
                 }
             ]
@@ -1258,9 +1258,9 @@
                     "Name": "BlastBypass",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODBO2/CODMW2-BlastBypass-v1.0.0-ID55.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODBO2/CODMW2-BlastBypass-v1.0.0-ID55.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\BlastBypass\\BlastBypass.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\BlastBypass\\BlastBypass.xex"
                     ]
                 }
             ]
@@ -1281,9 +1281,9 @@
                     "Name": "GlitchiingV9",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA4/GTA4-GlitchiingV9-v1.0.0-ID61.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA4/GTA4-GlitchiingV9-v1.0.0-ID61.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\GlitchiingV9\\GlitchiingV9.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\GlitchiingV9\\GlitchiingV9.xex"
                     ]
                 }
             ]
@@ -1304,9 +1304,9 @@
                     "Name": "MDv13",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA4/GTA4-MDv13-v1.0.0-ID65.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA4/GTA4-MDv13-v1.0.0-ID65.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\MDv13\\MDv13.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\MDv13\\MDv13.xex"
                     ]
                 }
             ]
@@ -1327,9 +1327,9 @@
                     "Name": "MedakaMW3",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODMW3/CODMW3-MedakaMW3-v1.0.0-ID67.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODMW3/CODMW3-MedakaMW3-v1.0.0-ID67.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\MedakaMW3\\MedakaMW3.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\MedakaMW3\\MedakaMW3.xex"
                     ]
                 }
             ]
@@ -1350,9 +1350,9 @@
                     "Name": "MedakasGhosts",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODGHOSTS/CODGHOSTS-MedakasGhosts-v1.0.0-ID68.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODGHOSTS/CODGHOSTS-MedakasGhosts-v1.0.0-ID68.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\MedakasGhosts\\MedakasGhosts.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\MedakasGhosts\\MedakasGhosts.xex"
                     ]
                 }
             ]
@@ -1373,9 +1373,9 @@
                     "Name": "MegaBypass",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/CODBO2/CODBO2-MegaBypass-v1.0.0-ID69.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/CODBO2/CODBO2-MegaBypass-v1.0.0-ID69.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\MegaBypass\\MegaBypass.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\MegaBypass\\MegaBypass.xex"
                     ]
                 }
             ]
@@ -1396,9 +1396,9 @@
                     "Name": "Skyrim40000Pack",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/TESVS/TESVS-Skyrim40000Pack-v1.0.0-ID71.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/TESVS/TESVS-Skyrim40000Pack-v1.0.0-ID71.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\Skyrim40000Pack\\Skyrim40000Pack.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\Skyrim40000Pack\\Skyrim40000Pack.xex"
                     ]
                 }
             ]
@@ -1419,9 +1419,9 @@
                     "Name": "SkyrimAFT",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimAFT-v1.0.0-ID72.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimAFT-v1.0.0-ID72.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\SkyrimAFT\\SkyrimAFT.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\SkyrimAFT\\SkyrimAFT.xex"
                     ]
                 }
             ]
@@ -1442,9 +1442,9 @@
                     "Name": "SkyrimFF7Blades",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimFF7Blades-v1.0.0-ID73.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimFF7Blades-v1.0.0-ID73.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\SkyrimFF7Blades\\SkyrimFF7Blades.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\SkyrimFF7Blades\\SkyrimFF7Blades.xex"
                     ]
                 }
             ]
@@ -1465,9 +1465,9 @@
                     "Name": "SkyrimGhosusPack",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimGhosusPack-v1.0.0-ID74.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimGhosusPack-v1.0.0-ID74.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\SkyrimGhosusPack\\SkyrimGhosusPack.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\SkyrimGhosusPack\\SkyrimGhosusPack.xex"
                     ]
                 }
             ]
@@ -1488,9 +1488,9 @@
                     "Name": "SkyrimLOS",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimLOS-v1.0.0-ID75.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimLOS-v1.0.0-ID75.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\SkyrimLOS\\SkyrimLOS.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\SkyrimLOS\\SkyrimLOS.xex"
                     ]
                 }
             ]
@@ -1511,9 +1511,9 @@
                     "Name": "SkyrimMultiUtility",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimMultiUtility-v1.0.0-ID76.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimMultiUtility-v1.0.0-ID76.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\SkyrimMultiUtility\\SkyrimMultiUtility.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\SkyrimMultiUtility\\SkyrimMultiUtility.xex"
                     ]
                 }
             ]
@@ -1534,9 +1534,9 @@
                     "Name": "SkyrimNudeFemales",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimNudeFemales-v1.0.0-ID77.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimNudeFemales-v1.0.0-ID77.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\SkyrimNudeFemales\\SkyrimNudeFemales.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\SkyrimNudeFemales\\SkyrimNudeFemales.xex"
                     ]
                 }
             ]
@@ -1557,9 +1557,9 @@
                     "Name": "SkyrimSkyforgePack",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimSkyforgePack-v1.0.0-ID78.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimSkyforgePack-v1.0.0-ID78.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\SkyrimSkyforgePack\\SkyrimSkyforgePack.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\SkyrimSkyforgePack\\SkyrimSkyforgePack.xex"
                     ]
                 }
             ]
@@ -1580,9 +1580,9 @@
                     "Name": "SkyrimWearableLanterns",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimWearableLanterns-v1.0.0-ID79.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/TESVS/TESVS-SkyrimWearableLanterns-v1.0.0-ID79.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\SkyrimWearableLanterns\\SkyrimWearableLanterns.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\SkyrimWearableLanterns\\SkyrimWearableLanterns.xex"
                     ]
                 }
             ]
@@ -1603,9 +1603,9 @@
                     "Name": "SourceLoader",
                     "Version": "1.0.0",
                     "LastUpdated": "2022-04-20T01:13:37.126946+01:00",
-                    "Url": "https://db.arisen.studio/XBOX360/GAME-MODS/GTA4/GTA4-SourceLoader-v1.0.0-ID80.zip",
+                    "Url": "https://db.modco.ie/XBOX360/GAME-MODS/GTA4/GTA4-SourceLoader-v1.0.0-ID80.zip",
                     "InstallPaths": [
-                        "Hdd:\\Arisen Studio\\Game Mods\\SourceLoader\\SourceLoader.xex"
+                        "Hdd:\\ModDeck\\Game Mods\\SourceLoader\\SourceLoader.xex"
                     ]
                 }
             ]

@@ -517,7 +517,7 @@ const PRETTY_SAMPLE: &str = concat!(
 // that fetched it would only fail.
 const DOCTYPE_SAMPLE: &str = concat!(
     "<?xml version=\"1.0\"?>",
-    "<!DOCTYPE titlepatch [ <!ENTITY ext SYSTEM \"file:///nonexistent-arisen-selfcheck/secret.xml\"> ]>",
+    "<!DOCTYPE titlepatch [ <!ENTITY ext SYSTEM \"file:///nonexistent-moddeck-selfcheck/secret.xml\"> ]>",
     "<titlepatch titleid=\"&ext;\" status=\"alive\"/>"
 );
 
@@ -740,7 +740,7 @@ fn title_patch_oversize_refused() {
 
 const NEWS_DOCTYPE_FEED: &str = concat!(
     "<?xml version=\"1.0\"?>",
-    "<!DOCTYPE rss [ <!ENTITY ext SYSTEM \"file:///nonexistent-arisen-selfcheck/news\"> ]>",
+    "<!DOCTYPE rss [ <!ENTITY ext SYSTEM \"file:///nonexistent-moddeck-selfcheck/news\"> ]>",
     "<rss><channel><item><title>&ext;</title></item></channel></rss>"
 );
 
@@ -841,7 +841,7 @@ fn accept_no_error_for_every_host() {
     let hosts = [
         Some(SONY_HOST),
         Some("127.0.0.1"),
-        Some("db.arisen.studio"),
+        Some("db.modco.ie"),
         Some("api.github.com"),
     ];
     for host in hosts {
@@ -894,7 +894,7 @@ fn reject_chain_error_for_other_hosts() {
     let hosts = [
         Some("127.0.0.1"),
         Some("a0.ww.np.dl.playstation.net.evil.example"),
-        Some("db.arisen.studio"),
+        Some("db.modco.ie"),
         None,
     ];
     for host in hosts {

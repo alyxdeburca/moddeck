@@ -1,7 +1,0 @@
-# TLS self-check fixtures made by make-tls-selfcheck-fixture.sh: throwaway keys and certificates. Never commit them.
-*.pfx
-*.pem
-*.key
-*.csr
-*.srl
-.tlsgen.*/

@@ -69,27 +69,25 @@ pub fn copy_target(folder: &str, local_file_path: &str) -> String {
 // Xbox paths use backslashes and "Hdd:\"; these helpers keep that text exactly
 // as the dialog wrote it.
 
-/// Category folder under Hdd:\ArisenStudio\, upper-cased, trailing backslash.
+/// Category folder under Hdd:\ModDeck\, upper-cased, trailing backslash.
 pub fn xbox_category_folder(category: &str) -> String {
-    format!("Hdd:\\ArisenStudio\\{}\\", category.to_uppercase())
+    format!("Hdd:\\ModDeck\\{}\\", category.to_uppercase())
 }
 
 /// Trainers folder for one title, trailing backslash.
 pub fn xbox_trainers_title_folder(title_id: &str) -> String {
-    format!("Hdd:\\ArisenStudio\\Trainers\\{title_id}\\")
+    format!("Hdd:\\ModDeck\\Trainers\\{title_id}\\")
 }
 
 /// Trainers folder for one title, no trailing backslash.
 pub fn xbox_trainers_title_folder_no_slash(title_id: &str) -> String {
-    format!("Hdd:\\ArisenStudio\\Trainers\\{title_id}")
+    format!("Hdd:\\ModDeck\\Trainers\\{title_id}")
 }
 
-/// Trainer name folder: Hdd:\ArisenStudio\ + titleId upper-cased + \ + name + \.
-/// This one has no "Trainers\" part and upper-cases the id, unlike the two
-/// above — that mismatch is in the old code and is kept as written.
+/// Trainer name folder: Hdd:\ModDeck\ + titleId upper-cased + \ + name + \.
 pub fn xbox_trainer_name_folder(title_id: &str, trainer_name: &str) -> String {
     format!(
-        "Hdd:\\ArisenStudio\\{}\\{trainer_name}\\",
+        "Hdd:\\ModDeck\\{}\\{trainer_name}\\",
         title_id.to_uppercase()
     )
 }

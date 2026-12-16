@@ -1,6 +1,4 @@
-//! Announcements plumbing (Rust ports of
-//! `src/ModDeck Mono/Services/Adapters/{AnnouncementsText,AnnouncementsLastGood}.cs`
-//! and `src/Arisen Studio/Models/Dashboard/AnnouncementsData.cs`).
+//! Announcements data models and formatting helpers.
 
 use serde::{Deserialize, Serialize};
 

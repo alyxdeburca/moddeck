@@ -1252,20 +1252,14 @@ where
     }
 }
 
-/// Manifest name prefix of the embedded resx files: ArisenStudio.Languages.en_US.resx
-/// and so on (C# `LanguageStartup.ResourcePrefix`).
-pub const RESOURCE_PREFIX: &str = "ArisenStudio.Languages.";
+/// Manifest name prefix of the embedded resx files: ModDeck.Languages.en_US.resx.
+pub const RESOURCE_PREFIX: &str = "ModDeck.Languages.";
 
-/// Manifest name suffix of the embedded resx files (C# `LanguageStartup.ResourceSuffix`).
+/// Manifest name suffix of the embedded resx files.
 pub const RESOURCE_SUFFIX: &str = ".resx";
 
-/// The languages resx folder of the source tree, read where the C# build embeds
-/// `Languages\*.resx` into the assembly. There is no embedded manifest in Rust, so the
-/// port reads the files from the repository checkout instead.
-pub const LANGUAGES_SOURCE_DIRECTORY: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../src/Arisen Studio/Languages"
-);
+/// The languages resx folder inside `crates/moddeck-core/languages`.
+pub const LANGUAGES_SOURCE_DIRECTORY: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/languages");
 
 /// The embedded resx bytes for a culture, or `None` when it is not embedded
 /// (C# `LanguageStartup.OpenEmbedded`). Missing file: `Ok(None)`; unreadable file:
@@ -1466,30 +1460,18 @@ impl LanguageStartup {
 }
 
 /// Embedded `.resx` resource opener containing all 6 ModDeck language files
-/// compiled directly into the binary (PLAN.md §11).
+/// compiled directly into the binary.
 pub struct EmbeddedResxOpener;
 
 impl EmbeddedResxOpener {
     pub fn bytes_for_culture(culture: &str) -> Option<&'static [u8]> {
         match culture {
-            "en_US" => Some(include_bytes!(
-                "../../../src/Arisen Studio/Languages/en_US.resx"
-            )),
-            "es_ES" => Some(include_bytes!(
-                "../../../src/Arisen Studio/Languages/es_ES.resx"
-            )),
-            "pt_BR" => Some(include_bytes!(
-                "../../../src/Arisen Studio/Languages/pt_BR.resx"
-            )),
-            "ro_RO" => Some(include_bytes!(
-                "../../../src/Arisen Studio/Languages/ro_RO.resx"
-            )),
-            "sv_SE" => Some(include_bytes!(
-                "../../../src/Arisen Studio/Languages/sv_SE.resx"
-            )),
-            "tr_TR" => Some(include_bytes!(
-                "../../../src/Arisen Studio/Languages/tr_TR.resx"
-            )),
+            "en_US" => Some(include_bytes!("../languages/en_US.resx")),
+            "es_ES" => Some(include_bytes!("../languages/es_ES.resx")),
+            "pt_BR" => Some(include_bytes!("../languages/pt_BR.resx")),
+            "ro_RO" => Some(include_bytes!("../languages/ro_RO.resx")),
+            "sv_SE" => Some(include_bytes!("../languages/sv_SE.resx")),
+            "tr_TR" => Some(include_bytes!("../languages/tr_TR.resx")),
             _ => None,
         }
     }

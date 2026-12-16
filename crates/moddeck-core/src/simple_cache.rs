@@ -51,8 +51,8 @@ pub struct SimpleCache<T> {
 }
 
 impl<T: Serialize + DeserializeOwned + Default + Clone> SimpleCache<T> {
-    /// Open (or create) the named cache file in the Arisen Studio cache folder
-    /// under the user's application data (`AppData/Cache`).
+    /// Open (or create) the named cache file in the ModDeck cache folder
+    /// under the user's application data (`Cache`).
     pub fn open_default(cache_file_name: &str) -> Result<Self> {
         let folder = format!("{}/Cache", crate::io::UserFolders::current().app_data);
         Self::open(&folder, cache_file_name)

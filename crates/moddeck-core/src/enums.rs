@@ -1,4 +1,4 @@
-//! Console/platform enums (port of `src/Arisen Studio/Enums/Enums.cs`).
+//! Console and platform enums serialized as integer discriminators in settings.
 //!
 //! The settings file serializes enums as **integers** (Newtonsoft default),
 //! so every enum carries its exact C# discriminator values.
@@ -24,9 +24,7 @@ macro_rules! int_enum_serde {
     };
 }
 
-/// Port of `ArisenStudio.Platform` — values are the C# enum discriminators
-/// (`PS3 = 0`, `PS4 = 1`, `XBOX360 = 2`). The settings file serializes these
-/// as integers.
+/// Console platform (`PS3 = 0`, `PS4 = 1`, `XBOX360 = 2`). Serialized as integers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(i32)]
 pub enum Platform {
@@ -49,7 +47,7 @@ impl Platform {
     }
 }
 
-/// Port of `ArisenStudio.PlatformType` (`PS3Fat = 0` … `Xbox360SlimE = 7`).
+/// Hardware revision (`PS3Fat = 0` … `Xbox360SlimE = 7`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(i32)]
 pub enum PlatformType {
@@ -81,9 +79,9 @@ impl PlatformType {
     }
 }
 
-/// Port of `ArisenStudio.CategoryType` — the full settings-file enum
-/// (`Game = 0` … `GameSave = 4`). The database `CategoryItem` switch only ever
-/// produces the first four; see [`crate::models::CategoryType`].
+/// Settings-file category enum (`Game = 0` … `GameSave = 4`).
+/// The database `CategoryItem` switch only ever produces the first four;
+/// see [`crate::models::CategoryType`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(i32)]
 pub enum SettingsCategoryType {
@@ -109,8 +107,8 @@ impl SettingsCategoryType {
     }
 }
 
-/// Port of `ArisenStudio.TrainerType` (the settings-side discriminator form;
-/// the database files carry it as a string, see `models::TrainerItem`).
+/// Trainer format discriminator used in settings (the database files carry it
+/// as a string, see `models::TrainerItem`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(i32)]
 pub enum TrainerTypeDiscriminator {

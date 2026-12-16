@@ -736,9 +736,9 @@ pub mod ps4_usb_copier {
 
 // ---- Detail dialog rules (Forms/Dialogs/Details/DetailDialogRules.cs) ----
 
-/// Port of `ArisenStudio.TransferType`, the two values the per-file Install
-/// button can send. The discriminators are the C# enum positions
-/// (InstallCustom = 0, UninstallCustom = 1, InstallMods = 2, ...).
+/// Transfer action sent by the per-file Install/Uninstall buttons.
+/// Values use the stable enum discriminators (`InstallCustom = 0`,
+/// `UninstallCustom = 1`, `InstallMods = 2`, ...).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i32)]
 pub enum TransferType {

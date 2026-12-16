@@ -155,40 +155,40 @@ fn ps4_archive_inside() {
     // The archive is one plain file name inside the downloads folder: allowed.
     assert!(
         rules::can_delete_archive_file(
-            Some("/srv/ArisenDownloads"),
-            Some("/srv/ArisenDownloads/app.zip"),
-            Some("/srv/ArisenDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads"),
+            Some("/srv/ModDeckDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads/app.zip"),
         ),
         "the recorded archive directly in the downloads folder is allowed"
     );
     assert!(
         rules::can_delete_archive_file(
-            Some("/srv/ArisenDownloads/"),
-            Some("/srv/ArisenDownloads/app.zip"),
-            Some("/srv/ArisenDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads/"),
+            Some("/srv/ModDeckDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads/app.zip"),
         ),
         "a trailing separator on the downloads folder does not change the answer"
     );
     assert!(
         rules::can_delete_archive_file(
-            Some("/srv/ArisenDownloads"),
-            Some("/srv/ArisenDownloads/Apps/app.zip"),
-            Some("/srv/ArisenDownloads/Apps/app.zip"),
+            Some("/srv/ModDeckDownloads"),
+            Some("/srv/ModDeckDownloads/Apps/app.zip"),
+            Some("/srv/ModDeckDownloads/Apps/app.zip"),
         ),
         "the recorded archive in a subfolder is allowed when it is exactly the recorded path"
     );
     assert!(
         !rules::can_delete_archive_file(
-            Some("/srv/ArisenDownloads"),
-            Some("/srv/ArisenDownloads/Apps/other.zip"),
-            Some("/srv/ArisenDownloads/Apps/app.zip"),
+            Some("/srv/ModDeckDownloads"),
+            Some("/srv/ModDeckDownloads/Apps/other.zip"),
+            Some("/srv/ModDeckDownloads/Apps/app.zip"),
         ),
         "another file in a subfolder is refused, even inside the downloads folder"
     );
     assert!(
         !rules::can_delete_archive_file(
-            Some("/srv/ArisenDownloads"),
-            Some("/srv/ArisenDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads"),
+            Some("/srv/ModDeckDownloads/app.zip"),
             Some(""),
         ),
         "no recorded path refuses"
@@ -198,19 +198,19 @@ fn ps4_archive_inside() {
 // ToolRules.Ps4Guard.SiblingFolderWithSamePrefixRefused
 #[test]
 fn ps4_sibling_prefix() {
-    // "/srv/ArisenDownloads2" starts with the same text but is a different folder.
+    // "/srv/ModDeckDownloads2" starts with the same text but is a different folder.
     assert!(
         !rules::can_delete_archive_file(
-            Some("/srv/ArisenDownloads"),
-            Some("/srv/ArisenDownloads2/app.zip"),
-            Some("/srv/ArisenDownloads2/app.zip"),
+            Some("/srv/ModDeckDownloads"),
+            Some("/srv/ModDeckDownloads2/app.zip"),
+            Some("/srv/ModDeckDownloads2/app.zip"),
         ),
         "an archive in a sibling folder with the same prefix is refused"
     );
     assert!(
         !rules::can_delete_download_folder(
-            Some("/srv/ArisenDownloads"),
-            Some("/srv/ArisenDownloads2/app"),
+            Some("/srv/ModDeckDownloads"),
+            Some("/srv/ModDeckDownloads2/app"),
         ),
         "a folder in a sibling folder with the same prefix is refused"
     );
@@ -222,25 +222,25 @@ fn ps4_null_inputs() {
     assert!(
         !rules::can_delete_archive_file(
             None,
-            Some("/srv/ArisenDownloads/app.zip"),
-            Some("/srv/ArisenDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads/app.zip"),
         ),
         "a null downloads folder refuses"
     );
     assert!(
         !rules::can_delete_archive_file(
-            Some("/srv/ArisenDownloads"),
+            Some("/srv/ModDeckDownloads"),
             None,
-            Some("/srv/ArisenDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads/app.zip"),
         ),
         "a null archive path refuses"
     );
     assert!(
-        !rules::can_delete_download_folder(None, Some("/srv/ArisenDownloads/app")),
+        !rules::can_delete_download_folder(None, Some("/srv/ModDeckDownloads/app")),
         "a null downloads folder refuses a folder"
     );
     assert!(
-        !rules::can_delete_download_folder(Some("/srv/ArisenDownloads"), None),
+        !rules::can_delete_download_folder(Some("/srv/ModDeckDownloads"), None),
         "a null folder refuses"
     );
 }
@@ -251,20 +251,20 @@ fn ps4_folder_refusals() {
     // The downloads folder itself, a sibling with the same prefix and the root are never deleted.
     assert!(
         !rules::can_delete_download_folder(
-            Some("/srv/ArisenDownloads"),
-            Some("/srv/ArisenDownloads"),
+            Some("/srv/ModDeckDownloads"),
+            Some("/srv/ModDeckDownloads"),
         ),
         "the downloads folder is not deleted"
     );
     assert!(
         !rules::can_delete_download_folder(
-            Some("/srv/ArisenDownloads"),
-            Some("/srv/ArisenDownloads2"),
+            Some("/srv/ModDeckDownloads"),
+            Some("/srv/ModDeckDownloads2"),
         ),
         "a sibling folder with the same prefix is not deleted"
     );
     assert!(
-        !rules::can_delete_download_folder(Some("/srv/ArisenDownloads"), Some("/")),
+        !rules::can_delete_download_folder(Some("/srv/ModDeckDownloads"), Some("/")),
         "the file system root is not deleted"
     );
 }

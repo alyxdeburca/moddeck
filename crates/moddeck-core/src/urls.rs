@@ -10,30 +10,13 @@ pub const DATABASE_BASE: &str = "https://db.modco.ie";
 pub const PROJECT_WEBSITE: &str = "https://modco.ie/";
 /// URL pointing to the help page on the official website.
 pub const WEBSITE_HELP: &str = "https://modco.ie/";
-/// URL pointing to the request mods page.
+/// Request mods page.
 pub const REQUEST_FORM: &str = "https://github.com/alyxdeburca/moddeck/issues/new";
-/// URL pointing to the report issues page.
+/// Report issues page.
 pub const REPORT_ISSUE: &str = "https://github.com/alyxdeburca/moddeck/issues/new";
-/// URL pointing to the project's Discord Server.
-pub const DISCORD_SERVER: &str = "https://discord.gg/FTCS3Xu";
-/// Patreon donation page.
-pub const DONATE_PATREON: &str = "https://patreon.com/OhhSoWzrd?utm_medium=unknown&utm_source=join_link_creator&utm_campaign=creatorshare_creator&utm_content=copyLink";
-/// PayPal donation page.
-pub const DONATE_PAYPAL: &str = "https://paypal.me/OhhSoWzrd";
-/// Twitter/X profile.
-pub const TWITTER_PROFILE: &str = "https://twitter.com/OhhSoWzrd";
 
 /// Status check marker on the ModDeck database mirror.
 pub const STATUS_CHECK: &str = "https://db.modco.ie/app/status.txt";
-/// Update data file (upstream Arisen Studio app update feed).
-pub const UPDATE_DATA: &str = "https://db.arisen.studio/app/update.xml";
-/// Announcements file (upstream; ModDeck itself no longer fetches it at startup).
-pub const ANNOUNCEMENTS_DATA: &str = "https://db.arisen.studio/app/announcements.json";
-/// News feed file (upstream).
-pub const RSS_FEED_DATA: &str = "https://db.arisen.studio/app/news.xml";
-
-/// Upstream project repo.
-pub const GITHUB_REPO: &str = "https://github.com/ohhsodead/arisen-studio/";
 
 /// ModDeck GitHub repository, releases page, and GitHub Releases API endpoints.
 pub const MODDECK_REPO: &str = "https://github.com/alyxdeburca/moddeck/";
@@ -42,9 +25,6 @@ pub const MODDECK_GITHUB_RELEASES: &str =
     "https://api.github.com/repos/alyxdeburca/moddeck/releases";
 pub const MODDECK_LATEST_RELEASE_API: &str =
     "https://api.github.com/repos/alyxdeburca/moddeck/releases/latest";
-
-/// Upstream releases information via GitHub API.
-pub const GITHUB_RELEASES: &str = "https://api.github.com/repos/ohhsodead/arisen-studio/releases";
 
 /// Stats file mirrored on `db.modco.ie` (Dashboard "Statistics" panel source).
 pub const STATS_DATA: &str = "https://db.modco.ie/stats/stats.json";
@@ -67,8 +47,7 @@ pub const HOMEBREW_DATA_PS3: &str = "https://db.modco.ie/data/ps3/homebrew.json"
 pub const RESOURCES_DATA_PS3: &str = "https://db.modco.ie/data/ps3/resources.json";
 
 /// Avatars (packages) database file for PS3.
-pub const PACKAGES_AVATARS_DATA_PS3: &str =
-    "https://db.modco.ie/data/ps3/packages/avatars.json";
+pub const PACKAGES_AVATARS_DATA_PS3: &str = "https://db.modco.ie/data/ps3/packages/avatars.json";
 /// Demos (packages) database file for PS3.
 pub const PACKAGES_DEMOS_DATA_PS3: &str = "https://db.modco.ie/data/ps3/packages/demos.json";
 /// DLC (packages) database file for PS3.

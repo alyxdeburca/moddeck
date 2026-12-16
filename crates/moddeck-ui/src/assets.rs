@@ -1,8 +1,7 @@
-//! Embedded ModDeck SVG/PNG asset source + on-disk / LRU cover-art image cache
-//! (PLAN.md §6.3).
+//! Embedded ModDeck SVG/PNG asset source + on-disk / LRU cover-art image cache.
 //!
-//! Reuses ModDeck's restyled `assets/moddeck-mark.svg` and the 14 navigation
-//! SVGs from `src/ModDeck Mono/Resources/Icons/` byte-for-byte, falling back to
+//! Serves ModDeck's `assets/moddeck-mark.svg` and the navigation/dialog SVGs
+//! from `crates/moddeck-ui/assets/icons/`, falling back to
 //! `gpui_kit::assets::Assets` for component icons.
 
 use std::borrow::Cow;
@@ -20,54 +19,50 @@ impl ModDeckAssets {
     fn embedded(path: &str) -> Option<&'static [u8]> {
         match path {
             "moddeck/mark.svg" => Some(include_bytes!("../../../assets/moddeck-mark.svg")),
-            "moddeck/nav-dashboard.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-dashboard-16.svg"
-            )),
-            "moddeck/nav-downloads.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-downloads-16.svg"
-            )),
-            "moddeck/nav-installed-files.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-installed-files-16.svg"
-            )),
-            "moddeck/nav-file-manager.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-file-manager-16.svg"
-            )),
-            "moddeck/nav-settings.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-settings-16.svg"
-            )),
-            "moddeck/nav-games.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-games-16.svg"
-            )),
-            "moddeck/nav-game-mods.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-game-mods-16.svg"
-            )),
-            "moddeck/nav-game-cheats.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-game-cheats-16.svg"
-            )),
-            "moddeck/nav-game-saves.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-game-saves-16.svg"
-            )),
-            "moddeck/nav-pkg-store.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-pkg-store-16.svg"
-            )),
-            "moddeck/nav-homebrew.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-homebrew-16.svg"
-            )),
-            "moddeck/nav-resources.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-resources-16.svg"
-            )),
-            "moddeck/nav-trainers.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-trainers-16.svg"
-            )),
-            "moddeck/nav-custom-mods.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/nav-custom-mods-16.svg"
-            )),
-            "moddeck/dialog-install.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/dialog-install-16.svg"
-            )),
-            "moddeck/dialog-edit.svg" => Some(include_bytes!(
-                "../../../src/ModDeck Mono/Resources/Icons/dialog-edit-16.svg"
-            )),
+            "moddeck/nav-dashboard.svg" => {
+                Some(include_bytes!("../assets/icons/nav-dashboard-16.svg"))
+            }
+            "moddeck/nav-downloads.svg" => {
+                Some(include_bytes!("../assets/icons/nav-downloads-16.svg"))
+            }
+            "moddeck/nav-installed-files.svg" => {
+                Some(include_bytes!("../assets/icons/nav-installed-files-16.svg"))
+            }
+            "moddeck/nav-file-manager.svg" => {
+                Some(include_bytes!("../assets/icons/nav-file-manager-16.svg"))
+            }
+            "moddeck/nav-settings.svg" => {
+                Some(include_bytes!("../assets/icons/nav-settings-16.svg"))
+            }
+            "moddeck/nav-games.svg" => Some(include_bytes!("../assets/icons/nav-games-16.svg")),
+            "moddeck/nav-game-mods.svg" => {
+                Some(include_bytes!("../assets/icons/nav-game-mods-16.svg"))
+            }
+            "moddeck/nav-game-cheats.svg" => {
+                Some(include_bytes!("../assets/icons/nav-game-cheats-16.svg"))
+            }
+            "moddeck/nav-game-saves.svg" => {
+                Some(include_bytes!("../assets/icons/nav-game-saves-16.svg"))
+            }
+            "moddeck/nav-pkg-store.svg" => {
+                Some(include_bytes!("../assets/icons/nav-pkg-store-16.svg"))
+            }
+            "moddeck/nav-homebrew.svg" => {
+                Some(include_bytes!("../assets/icons/nav-homebrew-16.svg"))
+            }
+            "moddeck/nav-resources.svg" => {
+                Some(include_bytes!("../assets/icons/nav-resources-16.svg"))
+            }
+            "moddeck/nav-trainers.svg" => {
+                Some(include_bytes!("../assets/icons/nav-trainers-16.svg"))
+            }
+            "moddeck/nav-custom-mods.svg" => {
+                Some(include_bytes!("../assets/icons/nav-custom-mods-16.svg"))
+            }
+            "moddeck/dialog-install.svg" => {
+                Some(include_bytes!("../assets/icons/dialog-install-16.svg"))
+            }
+            "moddeck/dialog-edit.svg" => Some(include_bytes!("../assets/icons/dialog-edit-16.svg")),
             _ => None,
         }
     }

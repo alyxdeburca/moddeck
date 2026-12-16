@@ -5,7 +5,7 @@ use std::path::Path;
 
 fn plan_root() -> String {
     format!(
-        "{}/arisen-dda-plan-root",
+        "{}/moddeck-dda-plan-root",
         std::env::temp_dir().to_string_lossy()
     )
 }
@@ -109,7 +109,7 @@ fn plan_null_and_blank_candidates() {
 // DownloadsDeleteAll.Execute.DeletesOnlyZipsRecursively
 #[test]
 fn execute_deletes_only_zips() {
-    let temp = std::env::temp_dir().join(format!("arisen-dda-{}", std::process::id()));
+    let temp = std::env::temp_dir().join(format!("moddeck-dda-{}", std::process::id()));
     std::fs::remove_dir_all(&temp).ok();
     let sub = temp.join("sub");
     std::fs::create_dir_all(&sub).unwrap();
@@ -140,7 +140,7 @@ fn execute_deletes_only_zips() {
 // DownloadsDeleteAll.Execute.MissingFolderIsEmpty
 #[test]
 fn execute_missing_folder_is_empty() {
-    let missing = std::env::temp_dir().join(format!("arisen-dda-missing-{}", std::process::id()));
+    let missing = std::env::temp_dir().join(format!("moddeck-dda-missing-{}", std::process::id()));
     std::fs::remove_dir_all(&missing).ok();
 
     let result = execute_delete_all(&missing.to_string_lossy());

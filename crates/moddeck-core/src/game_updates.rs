@@ -1,6 +1,4 @@
-//! PS3 game update parsing (Rust port of
-//! `src/ModDeck Mono/Services/GameUpdateParser.cs` and the `TitlePatch` XML
-//! model in `src/Arisen Studio/Models/Game Data/PS3/GameUpdates.cs`).
+//! PS3 game update parsing and `TitlePatch` XML data models.
 //!
 //! Pure parsing of the Sony PS3 "title patch" XML (the text of
 //! `<titleid>-ver.xml`) into display rows. This module never downloads

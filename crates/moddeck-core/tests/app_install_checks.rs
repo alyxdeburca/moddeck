@@ -718,7 +718,7 @@ fn ps4_usb_planner_ps3_local_usb_refused() {
 // Ps4Usb.Cleanup.RefusesOutsideDownloads
 #[test]
 fn ps4_usb_cleanup_refuses_outside_downloads() {
-    let downloads = "/srv/ArisenDownloads";
+    let downloads = "/srv/ModDeckDownloads";
 
     assert!(
         !rules::can_delete_download_folder(Some(downloads), Some("/srv/other/app")),
@@ -744,15 +744,15 @@ fn ps4_usb_cleanup_refuses_outside_downloads() {
         !rules::can_delete_archive_file(
             Some(downloads),
             Some(""),
-            Some("/srv/ArisenDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads/app.zip"),
         ),
         "an empty archive path is refused"
     );
     assert!(
         !rules::can_delete_archive_file(
             Some(""),
-            Some("/srv/ArisenDownloads/app.zip"),
-            Some("/srv/ArisenDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads/app.zip"),
+            Some("/srv/ModDeckDownloads/app.zip"),
         ),
         "an empty downloads root refuses everything"
     );
@@ -761,7 +761,7 @@ fn ps4_usb_cleanup_refuses_outside_downloads() {
 // Ps4Usb.Cleanup.RefusesRootAndTraversal
 #[test]
 fn ps4_usb_cleanup_refuses_root_and_traversal() {
-    let downloads = "/srv/ArisenDownloads";
+    let downloads = "/srv/ModDeckDownloads";
 
     assert!(
         !rules::can_delete_download_folder(Some(downloads), Some(downloads)),
@@ -1583,8 +1583,8 @@ fn path_helpers_match_mono() {
         Some("/media/etc/app")
     );
     assert_eq!(
-        get_full_path("/srv/ArisenDownloads/").as_deref(),
-        Some("/srv/ArisenDownloads")
+        get_full_path("/srv/ModDeckDownloads/").as_deref(),
+        Some("/srv/ModDeckDownloads")
     );
 
     // ToolFormSupport.RemoveInvalidFileNameChars (the runtime's invalid file

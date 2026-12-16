@@ -27,12 +27,8 @@ concurrency:
 
 jobs:
   checks:
-    name: Rust checks (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, moddeck-x64]
+    name: Rust checks (Linux)
+    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-24.04' || 'moddeck-x64' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -71,22 +67,17 @@ jobs:
         run: cargo test --workspace
 
       - name: Cross-check Windows target (x86_64-pc-windows-gnu)
-        if: matrix.os == 'moddeck-x64'
+        if: github.server_url != 'https://github.com'
         run: |
           sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
           rustup target add x86_64-pc-windows-gnu
           cargo check --target x86_64-pc-windows-gnu --workspace
 
-  # Gated on `checks`: if fmt/clippy/tests fail on either runner, the release
-  # build and capture never start.
+  # Gated on `checks`: if fmt/clippy/tests fail, the release build never starts.
   release:
     needs: [checks]
-    name: Rust release + capture (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, moddeck-x64]
+    name: Rust release + capture (Linux)
+    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-24.04' || 'moddeck-x64' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -142,7 +133,7 @@ jobs:
       - name: Upload captures
         uses: actions/upload-artifact@v4
         with:
-          name: rust-spike-captures-${{ matrix.os }}
+          name: rust-spike-captures-linux
           path: captures/
           if-no-files-found: warn
 

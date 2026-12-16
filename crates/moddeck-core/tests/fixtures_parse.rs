@@ -1,8 +1,6 @@
-//! Fixture-driven parity tests for the database DTOs.
+//! Fixture-driven tests for the `db.modco.ie` database DTOs.
 //!
-//! Fixtures under `tests/fixtures/db/` are the real payloads served by
-//! db.arisen.studio, captured on the day this crate was ported. Every parse
-//! here must match the C# DTOs' view of the same bytes (PLAN.md §12).
+//! Fixtures under `tests/fixtures/db/` verify every JSON payload schema.
 
 use anyhow::Result;
 use moddeck_core::models::*;

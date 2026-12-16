@@ -16,9 +16,9 @@
                "Name":"XDRPC",
                "Version":"1.0",
                "LastUpdated":"2022-06-08T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/XDRPC-v1.0-ID1.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/XDRPC-v1.0-ID1.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\XDRPC\\XDRPC.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\XDRPC\\XDRPC.xex"
                ]
             }
          ]
@@ -39,9 +39,9 @@
                "Name":"JRPC",
                "Version":"2.0",
                "LastUpdated":"2022-06-08T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/JRPC2-v1.0-ID2.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/JRPC2-v1.0-ID2.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\JRPC2\\JRPC2.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\JRPC2\\JRPC2.xex"
                ]
             }
          ]
@@ -62,9 +62,9 @@
                "Name":"XBDM",
                "Version":"1.0",
                "LastUpdated":"2022-06-08T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/XBDM-v1.0-ID3.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/XBDM-v1.0-ID3.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\xbdm\\xbdm.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\xbdm\\xbdm.xex"
                ]
             }
          ]
@@ -85,9 +85,9 @@
                "Name":"Amiga360",
                "Version":"1.0.0",
                "LastUpdated":"2024-07-24T23:15:48.767762",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/Amiga360-v1.0.0-ID320.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/Amiga360-v1.0.0-ID320.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\Amiga360\\Amiga360.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\Amiga360\\Amiga360.xex"
                ]
             }
          ]
@@ -108,9 +108,9 @@
                "Name":"DosBox",
                "Version":"1.0.0",
                "LastUpdated":"2024-07-24T23:15:48.767762",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/DosBox-v1.0.0-ID321.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/DosBox-v1.0.0-ID321.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\DosBox\\DosBox.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\DosBox\\DosBox.xex"
                ]
             }
          ]
@@ -131,9 +131,9 @@
                "Name":"FCE360",
                "Version":"1.0.0",
                "LastUpdated":"2024-07-24T23:15:48.767762",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/FCE360-v1.0.0-ID322.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/FCE360-v1.0.0-ID322.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\FCE360\\FCE360.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\FCE360\\FCE360.xex"
                ]
             }
          ]
@@ -154,9 +154,9 @@
                "Name":"Genesis360",
                "Version":"1.0.0",
                "LastUpdated":"2024-07-24T23:15:48.767762",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/Genesis360-v1.0.0-ID323.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/Genesis360-v1.0.0-ID323.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\Genesis360\\Genesis360.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\Genesis360\\Genesis360.xex"
                ]
             }
          ]
@@ -177,9 +177,9 @@
                "Name":"MAME360",
                "Version":"1.0.0",
                "LastUpdated":"2024-07-24T23:15:48.767762",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/MAME360-v1.0.0-ID324.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/MAME360-v1.0.0-ID324.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\MAME360\\MAME360.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\MAME360\\MAME360.xex"
                ]
             }
          ]
@@ -200,9 +200,9 @@
                "Name":"Mupen64",
                "Version":"1.0.0",
                "LastUpdated":"2024-07-24T23:15:48.767762",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/Mupen64-v1.0.0-ID325.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/Mupen64-v1.0.0-ID325.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\Mupen64\\Mupen64.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\Mupen64\\Mupen64.xex"
                ]
             }
          ]
@@ -223,9 +223,9 @@
                "Name":"SMSPlus",
                "Version":"1.0.0",
                "LastUpdated":"2024-07-24T23:15:48.767762",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/SMSPlus-v1.0.0-ID326.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/SMSPlus-v1.0.0-ID326.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\SMSPlus\\SMSPlus.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\SMSPlus\\SMSPlus.xex"
                ]
             }
          ]
@@ -246,9 +246,9 @@
                "Name":"SNES360",
                "Version":"1.0.0",
                "LastUpdated":"2024-07-24T23:15:48.767762",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/SNES360-v1.0.0-ID327.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/SNES360-v1.0.0-ID327.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\SNES360\\SNES360.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\SNES360\\SNES360.xex"
                ]
             }
          ]
@@ -269,9 +269,9 @@
                "Name":"XBDM",
                "Version":"1.0",
                "LastUpdated":"2022-06-08T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/XBDM-v1.0-ID50.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/XBDM-v1.0-ID50.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\{CATEGORYID}\\{NAME}\\xbdm.xex"
+                  "Hdd:\\ModDeck\\{CATEGORYID}\\{NAME}\\xbdm.xex"
                ]
             }
          ]
@@ -292,9 +292,9 @@
                "Name":"Dash Launch",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/Dash-Launch-v1.0.0-ID320.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/Dash-Launch-v1.0.0-ID320.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Dash Launch\\default.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Dash Launch\\default.xex"
                ]
             }
          ]
@@ -315,11 +315,11 @@
                "Name":"FakeAnim",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/FakeAnim-v1.0.0-ID321.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/FakeAnim-v1.0.0-ID321.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\FakeAnim\\fakeanim.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\FakeAnim\\fakeanim.ini",
-                  "Hdd:\\Arisen Studio\\Homebrew\\FakeAnim\\jukebox\\Bootanim Fall 2010.wmv"
+                  "Hdd:\\ModDeck\\Homebrew\\FakeAnim\\fakeanim.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\FakeAnim\\fakeanim.ini",
+                  "Hdd:\\ModDeck\\Homebrew\\FakeAnim\\jukebox\\Bootanim Fall 2010.wmv"
                ]
             }
          ]
@@ -340,9 +340,9 @@
                "Name":"GOD Unlocker",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/GOD-Unlocker-v1.0.0-ID322.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/GOD-Unlocker-v1.0.0-ID322.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\GOD Unlocker\\Default.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\GOD Unlocker\\Default.xex"
                ]
             }
          ]
@@ -363,9 +363,9 @@
                "Name":"Modded Avatar Editor",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/Modded-Avatar-Editor-v1.0.0-ID323.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/Modded-Avatar-Editor-v1.0.0-ID323.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Modded Avatar Editor\\default.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Modded Avatar Editor\\default.xex"
                ]
             }
          ]
@@ -386,9 +386,9 @@
                "Name":"Netflix",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/Netflix-v1.0.0-ID324.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/Netflix-v1.0.0-ID324.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Netflix\\Netflix.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Netflix\\Netflix.xex"
                ]
             }
          ]
@@ -409,10 +409,10 @@
                "Name":"NXE2GOD",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/NXE2GOD-v1.0.0-ID325.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/NXE2GOD-v1.0.0-ID325.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\NXE2GOD\\live\\Content\\0000000000000000\\FFFF0055\\00080000\\NXE2GOD",
-                  "Hdd:\\Arisen Studio\\Homebrew\\NXE2GOD\\xex\\Default.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\NXE2GOD\\live\\Content\\0000000000000000\\FFFF0055\\00080000\\NXE2GOD",
+                  "Hdd:\\ModDeck\\Homebrew\\NXE2GOD\\xex\\Default.xex"
                ]
             }
          ]
@@ -433,13 +433,13 @@
                "Name":"ProfileSettings - Inked Edition",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/ProfileSettings-Inked-Edition-v1.0.0-ID326.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/ProfileSettings-Inked-Edition-v1.0.0-ID326.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\ProfileSettings - Inked Edition\\ProfileSettings.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\ProfileSettings - Inked Edition\\ProfileSettings.exe",
-                  "Hdd:\\Arisen Studio\\Homebrew\\ProfileSettings - Inked Edition\\Media\\Effects\\SimpleShaders.fxobj",
-                  "Hdd:\\Arisen Studio\\Homebrew\\ProfileSettings - Inked Edition\\Media\\Fonts\\Arial_16.xpr",
-                  "Hdd:\\Arisen Studio\\Homebrew\\ProfileSettings - Inked Edition\\Media\\Help\\Help.xpr"
+                  "Hdd:\\ModDeck\\Homebrew\\ProfileSettings - Inked Edition\\ProfileSettings.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\ProfileSettings - Inked Edition\\ProfileSettings.exe",
+                  "Hdd:\\ModDeck\\Homebrew\\ProfileSettings - Inked Edition\\Media\\Effects\\SimpleShaders.fxobj",
+                  "Hdd:\\ModDeck\\Homebrew\\ProfileSettings - Inked Edition\\Media\\Fonts\\Arial_16.xpr",
+                  "Hdd:\\ModDeck\\Homebrew\\ProfileSettings - Inked Edition\\Media\\Help\\Help.xpr"
                ]
             }
          ]
@@ -460,9 +460,9 @@
                "Name":"Simple 360 NAND Flasher",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/Simple-360-NAND-Flasher-v1.0.0-ID327.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/Simple-360-NAND-Flasher-v1.0.0-ID327.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Simple 360 NAND Flasher\\Simple 360 Nand Flasher.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Simple 360 NAND Flasher\\Simple 360 Nand Flasher.xex"
                ]
             }
          ]
@@ -483,9 +483,9 @@
                "Name":"XDKMemoryFixerGUI",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/XDKMemoryFixerGUI-v1.0.0-ID328.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/XDKMemoryFixerGUI-v1.0.0-ID328.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\XDKMemoryFixerGUI\\XDKMemoryFixerGUI.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\XDKMemoryFixerGUI\\XDKMemoryFixerGUI.xex"
                ]
             }
          ]
@@ -506,10 +506,10 @@
                "Name":"XellLaunch",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/XellLaunch-v1.0.0-ID329.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/XellLaunch-v1.0.0-ID329.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\XellLaunch\\default.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\XellLaunch\\xell.bin"
+                  "Hdd:\\ModDeck\\Homebrew\\XellLaunch\\default.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\XellLaunch\\xell.bin"
                ]
             }
          ]
@@ -530,18 +530,18 @@
                "Name":"XeX Menu",
                "Version":"1.1",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/XeXMenu-v1.1-ID330.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/XeXMenu-v1.1-ID330.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\XeXMenu 1.1\\XeXMenu 1.1.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\XeXMenu 1.1\\XeXMenu 1.1.xex"
                ]
             },
             {
                "Name":"XeX Menu",
                "Version":"1.2",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/XeXMenu-v1.2-ID331.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/XeXMenu-v1.2-ID331.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\XeXMenu 1.2\\XeXMenu 1.2.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\XeXMenu 1.2\\XeXMenu 1.2.xex"
                ]
             }
          ]
@@ -562,9 +562,9 @@
                "Name":"XM360",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/XM360-v1.0.0-ID332.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/XM360-v1.0.0-ID332.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\XM360\\XM360.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\XM360\\XM360.xex"
                ]
             }
          ]
@@ -585,9 +585,9 @@
                "Name":"Aurora",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/DASH/Aurora-v1.0.0-ID320.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/DASH/Aurora-v1.0.0-ID320.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Aurora\\Aurora.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Aurora\\Aurora.xex"
                ]
             }
          ]
@@ -608,9 +608,9 @@
                "Name":"FSD",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/DASH/FSD-v1.0.0-ID321.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/DASH/FSD-v1.0.0-ID321.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\FSD\\FSD.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\FSD\\FSD.xex"
                ]
             }
          ]
@@ -631,9 +631,9 @@
                "Name":"IngeniouX",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/DASH/IngeniouX-v1.0.0-ID322.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/DASH/IngeniouX-v1.0.0-ID322.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\IngeniouX\\IngeniouX.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\IngeniouX\\IngeniouX.xex"
                ]
             }
          ]
@@ -654,9 +654,9 @@
                "Name":"XeXDash",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/DASH/XeXDash-v1.0.0-ID323.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/DASH/XeXDash-v1.0.0-ID323.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\XeXDash\\XeXDash.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\XeXDash\\XeXDash.xex"
                ]
             }
          ]
@@ -677,9 +677,9 @@
                "Name":"Amiga360",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/Amiga360-v1.0.0-ID320.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/Amiga360-v1.0.0-ID320.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Amiga360\\Amiga360.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Amiga360\\Amiga360.xex"
                ]
             }
          ]
@@ -700,10 +700,10 @@
                "Name":"DosBox",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/DosBox-v1.0.0-ID321.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/DosBox-v1.0.0-ID321.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\DosBox\\DOSBox.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\DosBox\\Dosbox.conf"
+                  "Hdd:\\ModDeck\\Homebrew\\DosBox\\DOSBox.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\DosBox\\Dosbox.conf"
                ]
             }
          ]
@@ -724,9 +724,9 @@
                "Name":"FCE360",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/FCE360-v1.0.0-ID322.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/FCE360-v1.0.0-ID322.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\FCE360\\FCE360.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\FCE360\\FCE360.xex"
                ]
             }
          ]
@@ -747,9 +747,9 @@
                "Name":"Genesis360",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/Genesis360-v1.0.0-ID323.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/Genesis360-v1.0.0-ID323.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Genesis360\\Genesis360.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Genesis360\\Genesis360.xex"
                ]
             }
          ]
@@ -770,9 +770,9 @@
                "Name":"MAME360",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/MAME360-v1.0.0-ID324.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/MAME360-v1.0.0-ID324.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\MAME360\\MAME360.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\MAME360\\MAME360.xex"
                ]
             }
          ]
@@ -793,9 +793,9 @@
                "Name":"Mupen64",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/Mupen64-v1.0.0-ID325.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/Mupen64-v1.0.0-ID325.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Mupen64\\Mupen64.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Mupen64\\Mupen64.xex"
                ]
             }
          ]
@@ -816,9 +816,9 @@
                "Name":"SMSPlus",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/SMSPlus-v1.0.0-ID326.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/SMSPlus-v1.0.0-ID326.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\SMSPlus\\SMSPlus.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\SMSPlus\\SMSPlus.xex"
                ]
             }
          ]
@@ -839,9 +839,9 @@
                "Name":"SNES360",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/EMU/SNES360-v1.0.0-ID327.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/EMU/SNES360-v1.0.0-ID327.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\SNES360\\SNES360.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\SNES360\\SNES360.xex"
                ]
             }
          ]
@@ -862,9 +862,9 @@
                "Name":"JRPC",
                "Version":"1.0",
                "LastUpdated":"2022-06-08T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/JRPC-v1.0-ID38.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/JRPC-v1.0-ID38.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\JRPC\\JRPC.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\JRPC\\JRPC.xex"
                ]
             }
          ]
@@ -885,9 +885,9 @@
                "Name":"RPC",
                "Version":"1.0",
                "LastUpdated":"2022-06-08T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/RPC-v1.0-ID39.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/RPC-v1.0-ID39.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\RPC\\RPC.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\RPC\\RPC.xex"
                ]
             }
          ]
@@ -908,9 +908,9 @@
                "Name":"XRPC",
                "Version":"1.0",
                "LastUpdated":"2022-06-08T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/UTIL/XRPC-v1.0-ID40.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/UTIL/XRPC-v1.0-ID40.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\XRPC\\XRPC.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\XRPC\\XRPC.xex"
                ]
             }
          ]
@@ -931,9 +931,9 @@
                "Name":"XRPC",
                "Version":"1.0",
                "LastUpdated":"2022-06-08T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/PLUG/xbPirate-v1.0-ID41.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/PLUG/xbPirate-v1.0-ID41.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\MSP\\xbPirate.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\MSP\\xbPirate.xex"
                ]
             }
          ]
@@ -954,9 +954,9 @@
                "Name":"BlankINI",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/PLUG/BlankINI-v1.0.0-ID42.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/PLUG/BlankINI-v1.0.0-ID42.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\BlankINI\\BlankINI.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\BlankINI\\BlankINI.xex"
                ]
             }
          ]
@@ -977,10 +977,10 @@
                "Name":"ConnectX",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/PLUG/ConnectX-v1.0.0-ID43.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/PLUG/ConnectX-v1.0.0-ID43.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\ConnectX\\connectx.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\ConnectX\\connectx_patch.xexp"
+                  "Hdd:\\ModDeck\\Homebrew\\ConnectX\\connectx.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\ConnectX\\connectx_patch.xexp"
                ]
             }
          ]
@@ -1001,14 +1001,14 @@
                "Name":"Functionality-Plugins",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/PLUG/Functionality-Plugins-v1.0.0-ID44.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/PLUG/Functionality-Plugins-v1.0.0-ID44.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Functionality-Plugins\\JRPC.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\Functionality-Plugins\\JRPC2.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\Functionality-Plugins\\RPC.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\Functionality-Plugins\\xbdm.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\Functionality-Plugins\\XDRPC.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\Functionality-Plugins\\XRPC.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Functionality-Plugins\\JRPC.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\Functionality-Plugins\\JRPC2.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\Functionality-Plugins\\RPC.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\Functionality-Plugins\\xbdm.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\Functionality-Plugins\\XDRPC.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\Functionality-Plugins\\XRPC.xex"
                ]
             }
          ]
@@ -1029,10 +1029,10 @@
                "Name":"NetISO",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/PLUG/NetISO-v1.0.0-ID45.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/PLUG/NetISO-v1.0.0-ID45.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\NetISO\\FreestylePlugin.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\NetISO\\NetISO.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\NetISO\\FreestylePlugin.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\NetISO\\NetISO.xex"
                ]
             }
          ]
@@ -1053,11 +1053,11 @@
                "Name":"Patches-and-Fixes",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/PLUG/Patches-and-Fixes-v1.0.0-ID46.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/PLUG/Patches-and-Fixes-v1.0.0-ID46.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Patches-and-Fixes\\AuroraCrashPatcher.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\Patches-and-Fixes\\launch.ini",
-                  "Hdd:\\Arisen Studio\\Homebrew\\Patches-and-Fixes\\UsbdSecPatch.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\Patches-and-Fixes\\AuroraCrashPatcher.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\Patches-and-Fixes\\launch.ini",
+                  "Hdd:\\ModDeck\\Homebrew\\Patches-and-Fixes\\UsbdSecPatch.xex"
                ]
             }
          ]
@@ -1078,21 +1078,21 @@
                "Name":"AuroraSkinsPack",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/AuroraSkinsPack-v1.0.0-ID47.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/AuroraSkinsPack-v1.0.0-ID47.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\Assassin_s Creed Black Flag.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\Call of duty III.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\CallOfDuty.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\CyberPunk 2077 Skin Aurora 0.7b3.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\Dark Theme sin avatar.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\Dark theme.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\Dash EN-US.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\Default con Avatar.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\Default.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\Gears Of War.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\God of War 4_Aurora.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\steamOS.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\AuroraSkinsPack\\Xbox One X.xzp"
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\Assassin_s Creed Black Flag.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\Call of duty III.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\CallOfDuty.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\CyberPunk 2077 Skin Aurora 0.7b3.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\Dark Theme sin avatar.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\Dark theme.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\Dash EN-US.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\Default con Avatar.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\Default.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\Gears Of War.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\God of War 4_Aurora.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\steamOS.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\AuroraSkinsPack\\Xbox One X.xzp"
                ]
             }
          ]
@@ -1113,9 +1113,9 @@
                "Name":"BladesBootAnimation",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/BladesBootAnimation-v1.0.0-ID48.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/BladesBootAnimation-v1.0.0-ID48.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\BladesBootAnimation\\bootanim.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\BladesBootAnimation\\bootanim.xex"
                ]
             }
          ]
@@ -1136,11 +1136,11 @@
                "Name":"Bootuppack",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/Bootuppack-v1.0.0-ID49.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/Bootuppack-v1.0.0-ID49.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\Bootuppack\\Evil Laugh.wmv",
-                  "Hdd:\\Arisen Studio\\Homebrew\\Bootuppack\\Original XBOX DVDPlayer.wmv",
-                  "Hdd:\\Arisen Studio\\Homebrew\\Bootuppack\\RealModScene.wmv"
+                  "Hdd:\\ModDeck\\Homebrew\\Bootuppack\\Evil Laugh.wmv",
+                  "Hdd:\\ModDeck\\Homebrew\\Bootuppack\\Original XBOX DVDPlayer.wmv",
+                  "Hdd:\\ModDeck\\Homebrew\\Bootuppack\\RealModScene.wmv"
                ]
             }
          ]
@@ -1161,11 +1161,11 @@
                "Name":"FakeAnim",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/FakeAnim-v1.0.0-ID50.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/FakeAnim-v1.0.0-ID50.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\FakeAnim\\Bootanim Fall 2010.wmv",
-                  "Hdd:\\Arisen Studio\\Homebrew\\FakeAnim\\fakeanim.ini",
-                  "Hdd:\\Arisen Studio\\Homebrew\\FakeAnim\\fakeanim.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\FakeAnim\\Bootanim Fall 2010.wmv",
+                  "Hdd:\\ModDeck\\Homebrew\\FakeAnim\\fakeanim.ini",
+                  "Hdd:\\ModDeck\\Homebrew\\FakeAnim\\fakeanim.xex"
                ]
             }
          ]
@@ -1186,9 +1186,9 @@
                "Name":"FSDAuroraCrashPatch",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/FSDAuroraCrashPatch-v1.0.0-ID51.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/FSDAuroraCrashPatch-v1.0.0-ID51.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\FSDAuroraCrashPatch\\AuroraCrashPatcher.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\FSDAuroraCrashPatch\\AuroraCrashPatcher.xex"
                ]
             }
          ]
@@ -1209,13 +1209,13 @@
                "Name":"FSDSkinsPack",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/FSDSkinsPack-v1.0.0-ID52.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/FSDSkinsPack-v1.0.0-ID52.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\FSDSkinsPack\\CarbonPRENXE.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\FSDSkinsPack\\Dash RT v2.1 [eng] by DOC.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\FSDSkinsPack\\Default.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\FSDSkinsPack\\Illume.xzp",
-                  "Hdd:\\Arisen Studio\\Homebrew\\FSDSkinsPack\\PlayBox One 1.4.xzp"
+                  "Hdd:\\ModDeck\\Homebrew\\FSDSkinsPack\\CarbonPRENXE.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\FSDSkinsPack\\Dash RT v2.1 [eng] by DOC.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\FSDSkinsPack\\Default.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\FSDSkinsPack\\Illume.xzp",
+                  "Hdd:\\ModDeck\\Homebrew\\FSDSkinsPack\\PlayBox One 1.4.xzp"
                ]
             }
          ]
@@ -1236,11 +1236,11 @@
                "Name":"TeapotLive",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/TeapotLive-v1.0.0-ID53.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/TeapotLive-v1.0.0-ID53.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\TeapotLive\\Teapot.xex",
-                  "Hdd:\\Arisen Studio\\Homebrew\\TeapotLive\\Teapot.ini",
-                  "Hdd:\\Arisen Studio\\Homebrew\\TeapotLive\\TeapotCE.ini"
+                  "Hdd:\\ModDeck\\Homebrew\\TeapotLive\\Teapot.xex",
+                  "Hdd:\\ModDeck\\Homebrew\\TeapotLive\\Teapot.ini",
+                  "Hdd:\\ModDeck\\Homebrew\\TeapotLive\\TeapotCE.ini"
                ]
             }
          ]
@@ -1261,10 +1261,10 @@
                "Name":"TetheredLive",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/TetheredLive-v1.0.0-ID54.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/TetheredLive-v1.0.0-ID54.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\TetheredLive\\Tethered.ini",
-                  "Hdd:\\Arisen Studio\\Homebrew\\TetheredLive\\Tethered.Live"
+                  "Hdd:\\ModDeck\\Homebrew\\TetheredLive\\Tethered.ini",
+                  "Hdd:\\ModDeck\\Homebrew\\TetheredLive\\Tethered.Live"
                ]
             }
          ]
@@ -1285,9 +1285,9 @@
                "Name":"XbCore",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/XbCore-v1.0.0-ID55.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/XbCore-v1.0.0-ID55.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\XbCore\\xbCore.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\XbCore\\xbCore.xex"
                ]
             }
          ]
@@ -1308,9 +1308,9 @@
                "Name":"XBLKyuubii",
                "Version":"1.0.0",
                "LastUpdated":"2022-04-20T01:13:37.126946+01:00",
-               "Url":"https://db.arisen.studio/XBOX360/HOMEBREW/SRVR/XBLKyuubii-v1.0.0-ID56.zip",
+               "Url":"https://db.modco.ie/XBOX360/HOMEBREW/SRVR/XBLKyuubii-v1.0.0-ID56.zip",
                "InstallPaths":[
-                  "Hdd:\\Arisen Studio\\Homebrew\\XBLKyuubii\\XBLKyuubii.xex"
+                  "Hdd:\\ModDeck\\Homebrew\\XBLKyuubii\\XBLKyuubii.xex"
                ]
             }
          ]

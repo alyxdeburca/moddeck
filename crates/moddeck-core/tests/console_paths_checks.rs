@@ -7,7 +7,8 @@ use moddeck_core::simple_cache::{CacheMetadata, SimpleCache};
 // ---- SafeCacheChecks.cs ----
 
 fn new_folder(label: &str) -> String {
-    let dir = std::env::temp_dir().join(format!("arisen-selfcheck-{}-{label}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("moddeck-selfcheck-{}-{label}", std::process::id()));
     std::fs::remove_dir_all(&dir).ok();
     dir.to_string_lossy().to_string()
 }

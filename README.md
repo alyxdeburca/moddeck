@@ -1,34 +1,41 @@
 <p align="center">
-  <img src="assets/moddeck-banner.svg" alt="ModDeck: Independent Linux and Mono console mod manager" width="100%">
+  <img src="assets/moddeck-banner.svg" alt="ModDeck by ModCo — Native console mod manager" width="100%">
 </p>
 
 # ModDeck
 
-**ModDeck** is a native Linux and Mono desktop mod manager and console utility suite for **PlayStation 3** and **Xbox 360**, **based on [Arisen Studio](https://github.com/ohhsodead/arisen-studio)** and powered by the Arisen Studio mod database.
+**ModDeck** is a native cross-platform desktop mod manager and console utility suite built by **[ModCo](https://modco.ie/)** in **Rust + GPUI** for **PlayStation 3**, **PlayStation 4**, and **Xbox 360**.
 
-> **Based on Arisen Studio — Independent Community Port**
->
-> **ModDeck** is an independent, unofficial Linux and Mono port based on [`ohhsodead/arisen-studio`](https://github.com/ohhsodead/arisen-studio). It is **not** affiliated with, endorsed by, or maintained by the official Arisen Studio project or its authors. Open ModDeck bug reports and support questions on [`alyxdeburca/moddeck`](https://github.com/alyxdeburca/moddeck/issues) rather than official Arisen Studio channels.
+- **Website & downloads:** [modco.ie/deck](https://modco.ie/deck)
+- **Catalogue:** 22,470+ indexed console mods, packages, homebrew, trainers, saves, and cheats via `db.modco.ie`
+- **Installers:** Standalone single-file downloads for **Linux** (`.AppImage`), **macOS Apple Silicon** (`.dmg`), and **Windows** (`-setup.exe`) on [GitHub Releases](https://github.com/alyxdeburca/moddeck/releases/latest)
 
-## What it does
+## Features
 
-- **Main Features:** Browse, filter, inspect, and install mods by game, category, system type, region, version, and status, with FTP and USB transfer workflows and backup support.
-- **PlayStation 3:** PKG Store packages, Homebrew, community Resources, Games, Game Saves, Game Cheats, and webMAN console utilities.
-- **Xbox 360:** Game Trainers, Homebrew, Game Saves, Game Cheats, Save Resigner, XUID Game Spoofer, and DashLaunch console utilities.
-- **Linux and Mono native UI:** Rebuilt with stock WinForms controls and a custom dark skin (`OldDarkSkin`), with no Windows-only DevExpress or WebView2 dependencies.
+- **Unified Library & Transfers:** Browse, filter, inspect, favorite, download, and install mods by game, category, system type, region, version, and status, with direct LAN transfer and backup workflows.
+- **PlayStation 3 (CFW / HEN):** Game Mods (SPRX / EBOOT), PKG Store with RAP licences, Homebrew, Resources, Game Saves, 883-game PS3MAPI Game Cheats, and webMAN MOD utilities over FTP and HTTP.
+- **PlayStation 4 (GoldHEN):** Stream catalogued or local `.pkg` files directly to GoldHEN Remote Package Installer (`:12800`) or stage onto USB storage.
+- **Xbox 360 (RGH / JTAG):** Game Mods, Homebrew, Aurora Trainers over XBDM + JRPC2, DashLaunch `launch.ini` editor, XUID Game Spoofer, Xbox HD Key calculator, and local STFS Save Resigner.
+- **Console File Manager:** Dual-pane drive browser across `/dev_hdd0` and `Hdd1` with upload, download, rename, delete, and backup actions.
+- **Native Rust + GPUI:** GPU-accelerated interface with built-in self-updater, 6 embedded languages, and zero Mono / Electron runtime dependencies.
 
-## CI and Verification
+## Workspace Layout
 
-Builds and automated checks run via GitHub Actions ([`.github/workflows/build-selfcheck-smoke.yml`](.github/workflows/build-selfcheck-smoke.yml)):
+- `crates/moddeck-core` — database client (`db.modco.ie`), settings, localization, transfer/backup rules, STFS / Xbox HD key / PS3 update parsers.
+- `crates/moddeck-net` — FTP, webMAN MOD, PS3MAPI, GoldHEN RPI, XBDM, and JRPC2 console protocol clients.
+- `crates/moddeck-ui` — GPUI desktop application (`moddeck`).
+- `crates/moddeck-cli` — command-line catalogue, diagnostics, and l10n audit tool (`moddeck-cli`).
+- `docs/` — ModCo (`modco.ie`) and ModDeck (`modco.ie/deck`) static site.
 
-1. `SelfCheck` build inside `mono:6.12`
-2. Offline self-check runner (including TLS fixture verification under `xvfb`)
-3. `Release` build and headless `--smoke` checks
-4. Page, dialog, and live-catalogue capture verification
+## Building from Source
 
-## Origin and Licence
+```bash
+cargo test --workspace
+cargo build --workspace --release
+```
 
-- `src/ModDeck Mono/` contains the independent Linux/Mono port (internal C# namespaces and project filenames are retained for build and self-check compatibility).
-- `src/Arisen Studio/` contains 41 upstream files from [`ohhsodead/arisen-studio`](https://github.com/ohhsodead/arisen-studio) that the port links against (models, database client definitions, extensions, language resources, and utility icons). Those files remain the work of the upstream authors and are redistributed under the upstream **GNU Affero General Public License v3.0**; see [`LICENSE-UPSTREAM.md`](LICENSE-UPSTREAM.md).
+On Linux, install X11/Vulkan/font development packages (`pkg-config`, `libfontconfig1-dev`, `libfreetype6-dev`, `libxkbcommon-dev`, `libxkbcommon-x11-dev`, `libxcb1-dev`, `libxcb-render0-dev`, `libxcb-shm0-dev`, `libxcb-xfixes0-dev`, `libvulkan1`).
 
-Nothing in this repository is an official release of Arisen Studio.
+## Licence
+
+ModDeck is free, open-source software licensed under the **GNU Affero General Public License v3.0**; see [`LICENSE.md`](LICENSE.md).

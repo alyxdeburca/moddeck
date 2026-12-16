@@ -1,17 +1,12 @@
-//! Database DTOs (Rust port of the C# model classes).
+//! Database DTOs for `db.modco.ie`.
 //!
-//! Sources: `src/ModDeck Mono/Models/Database/*.cs`,
-//! `src/Arisen Studio/Models/Database/*.cs`, `src/Arisen Studio/Database/*.cs`,
-//! `src/Arisen Studio/Models/Dashboard/*.cs`.
-//!
-//! The db.arisen.studio JSON uses the C# property names verbatim (PascalCase,
-//! Newtonsoft default), so every type renames its fields accordingly. Defaults
-//! mirror the C# property initializers (e.g. `FirmwareType = "n/a"`), and
-//! unknown properties are ignored the way Newtonsoft ignores them.
+//! The `db.modco.ie` JSON feeds use PascalCase property names, so every type
+//! renames its fields accordingly. Defaults mirror the standard field defaults
+//! (e.g. `firmware_type = "n/a"`), and unknown properties are ignored.
 
 use serde::{Deserialize, Serialize};
 
-/// Library category type (port of `ArisenStudio.CategoryType` in Enums.cs).
+/// Library category type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum CategoryType {
@@ -325,7 +320,7 @@ impl TrainerItem {
     }
 }
 
-/// Port of `ArisenStudio.TrainerType`.
+/// Xbox 360 trainer type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum TrainerType {

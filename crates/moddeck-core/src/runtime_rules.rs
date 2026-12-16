@@ -625,13 +625,12 @@ pub mod log_retention {
     /// (not discarded), so latest.log stays small (`FileErrorLog.MaxBytesBeforeRestart`).
     pub const MAX_BYTES_BEFORE_RESTART: i64 = 1024 * 1024;
 
-    const PREFIX: &str = "arisen-studio-";
+    const PREFIX: &str = "moddeck-";
     const SUFFIX: &str = ".log";
     const STAMP_LENGTH: usize = 15;
 
-    /// Port of `LogRetentionPlanner.ArchiveNameFor`: the archive file name for
-    /// a local time, for example arisen-studio-20261122-173005.log
-    /// (`yyyyMMdd-HHmmss`, invariant culture).
+    /// Archive file name for a local time, for example
+    /// `moddeck-20261122-173005.log` (`yyyyMMdd-HHmmss`).
     pub fn archive_name_for(local_time: jiff::civil::DateTime) -> String {
         format!(
             "{PREFIX}{:04}{:02}{:02}-{:02}{:02}{:02}{SUFFIX}",
@@ -644,11 +643,10 @@ pub mod log_retention {
         )
     }
 
-    /// Port of `LogRetentionPlanner.TryParseArchiveName`: reads the stamp from
-    /// an archive name. Returns None for any name that is not exactly the
-    /// archive pattern with a real date and time (so
-    /// "arisen-studio-2026-11-22.log", "latest.log" and
-    /// "arisen-studio-20261322-000000.log" are None).
+    /// Reads the timestamp from a dated log archive name. Returns `None` for
+    /// any name that is not exactly the archive pattern with a real date and
+    /// time (so `"moddeck-2026-11-22.log"`, `"latest.log"`, and
+    /// `"moddeck-20261322-000000.log"` are `None`).
     pub fn try_parse_archive_name(file_name: Option<&str>) -> Option<jiff::civil::DateTime> {
         let name = file_name?;
         if name.is_empty() {
@@ -1297,8 +1295,6 @@ pub mod updater {
         sb.push_str("rm -rf \"$STAGE_ROOT\"\n");
         sb.push_str("if [ -x \"$INSTALL_DIR/moddeck\" ]; then\n");
         sb.push_str("  nohup \"$INSTALL_DIR/moddeck\" >/dev/null 2>&1 &\n");
-        sb.push_str("else\n");
-        sb.push_str("  nohup mono \"$INSTALL_DIR/ArisenStudioMono.exe\" >/dev/null 2>&1 &\n");
         sb.push_str("fi\n");
         sb
     }
@@ -1363,12 +1359,10 @@ pub mod updater {
         format!("{nanos:x}-{}", std::process::id())
     }
 
-    /// Port of `ModDeckUpdater.ExtractAndStageZip`: safely extracts a ModDeck
-    /// release zip into `payload_dir`, flattening a single top-level folder if
-    /// present, enforcing zip-slip/size/count limits, verifying
-    /// `ArisenStudioMono.exe` (MZ header), and ensuring the `moddeck` launcher
-    /// script resolves symlinks via `readlink -f`. Errors where the C# threw
-    /// `InvalidDataException`/`FileNotFoundException`.
+    /// Safely extracts a ModDeck release zip into `payload_dir`, flattening a
+    /// single top-level folder if present, enforcing zip-slip/size/count limits,
+    /// verifying the `moddeck` executable, and ensuring any launcher script
+    /// resolves symlinks via `readlink -f`.
     pub fn extract_and_stage_zip(zip_path: &str, payload_dir: &str) -> Result<()> {
         if zip_path.trim().is_empty() || !Path::new(zip_path).is_file() {
             anyhow::bail!("Update archive not found.");
@@ -1471,18 +1465,10 @@ pub mod updater {
             raw_dir.to_string()
         };
 
-        let exe_candidate = Path::new(&source_root).join("ArisenStudioMono.exe");
-        if !exe_candidate.is_file() {
-            anyhow::bail!("The update archive does not contain ArisenStudioMono.exe.");
-        }
-
-        let mut header = [0u8; 2];
-        let header_len = {
-            let mut file = std::fs::File::open(&exe_candidate)?;
-            file.read(&mut header)?
-        };
-        if header_len != 2 || header[0] != b'M' || header[1] != b'Z' {
-            anyhow::bail!("ArisenStudioMono.exe in the update archive is not a valid executable.");
+        let bin_unix = Path::new(&source_root).join("moddeck");
+        let bin_win = Path::new(&source_root).join("moddeck.exe");
+        if !bin_unix.is_file() && !bin_win.is_file() {
+            anyhow::bail!("The update archive does not contain the moddeck binary.");
         }
 
         // Ensure the launcher script resolves symlinks so ~/.local/bin/moddeck
@@ -1728,8 +1714,7 @@ pub mod item_paths {
     use crate::enums::Platform;
     use crate::safe_path;
 
-    /// Port of the `Platform` description texts ("Humanize" of the enum with
-    /// its `Description` attributes in `src/Arisen Studio/Enums/Enums.cs`).
+    /// Human-readable `Platform` description texts for download folder paths.
     /// `crate::platform_text` owns the full parser in a later slice; these
     /// three descriptions are what the download path helpers need.
     pub fn platform_display_name(platform: Platform) -> &'static str {

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="tonal" data-motion="" class="m-enter mo-js m-enter-done mo-safe" data-mode="dark" style="--g-kl: 1.000; --g-k: 1.000; --g-kp: 0.556; --g-kd: 1.000;" data-tone="dark" data-moments-ready="1" data-ready="1"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ModDeck by ModCo: console mod manager for PS3, PS4, and Xbox 360</title>
+<meta name="description" content="ModDeck by ModCo is a native Rust and GPUI console mod manager for Linux, macOS, and Windows with 22,470 indexed mods on db.modco.ie.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ModDeck by ModCo: console mod manager for PS3, PS4, and Xbox 360">
+<meta property="og:description" content="Browse 22,470 console mods and transfer directly over FTP, webMAN, GoldHEN, and XBDM from Linux, macOS, or Windows.">
+<meta property="og:image" content="https://modco.ie/assets/video-poster.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://modco.ie/deck/">
+<link rel="icon" href="../assets/moddeck-mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e1014">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&amp;family=JetBrains+Mono:wght@400..500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/system.css">
+<link rel="stylesheet" href="../assets/ui/cards.css">
+<link rel="stylesheet" href="../assets/motion/motion.css">
+<link rel="stylesheet" href="../assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="../assets/layout/layout.css">
+<link rel="stylesheet" href="../assets/icons/icon.css">
+<link rel="stylesheet" href="../assets/diagrams/diagram.css">
+<style>
+:root {
+  --p-bg: #0e1014; --p-surface: #161920; --p-ink: #f2f1ed; --p-muted: #98999e;
+  --p-accent: #ff5a26; --p-accent-ink: #0e1014; --p-action: #ff5a26; --p-action-ink: #0e1014;
+  --p-inv-bg: #f2f1ed; --p-inv-surface: #e0dfdc; --p-inv-ink: #0e1014; --p-inv-muted: #5a5b5d;
+  --p-inv-accent: #c83c0f; --p-inv-accent-ink: #f2f1ed; --p-inv-action: #0e1014; --p-inv-action-ink: #f2f1ed;
+  --font-display: "Epilogue", system-ui, sans-serif;
+  --font-text: "Epilogue", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="../assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="../assets/moments/moments.js">
+<link rel="modulepreload" href="../assets/moments/lib.js">
+<link rel="modulepreload" href="../assets/moments/word-highlight/moment.js">
+<style>
+  .nav__logo img { width: 28px; height: 28px; border-radius: 6px; display: block; }
+  .nav__by { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  .menu-card .panel { --p-h: 150px; }
+
+  /* Triptych collage pieces (sized in % of collage, text in container units) */
+  .ly-collage { container-type: inline-size; }
+  .ly-collage .ly-piece { border: 1px solid rgb(255 255 255 / .12); background: #14171e; box-shadow: 0 1px 2px rgb(0 0 0 / .24), 0 22px 48px -20px rgb(0 0 0 / .6); }
+  .ly-collage .pc-shot img { width: 100%; height: 100%; object-fit: cover; object-position: 0% 0%; display: block; }
+  .ly-collage .pc-meta { background: #181c24; color: #f2f1ed; padding: 3.4cqw 3.8cqw; display: grid; gap: 1.4cqw; font: 400 max(13px, 2cqw)/1.3 var(--font-text); }
+  .pc-meta .lbl { color: #ff7a4d; font: 500 max(13px, 1.8cqw)/1.2 var(--font-mono); }
+  .pc-meta strong { font: 500 max(14px, 2.5cqw)/1.2 var(--font-display); }
+  .pc-meta .ln { display: flex; justify-content: space-between; gap: 2cqw; padding-top: 1.4cqw; border-top: 1px solid rgb(255 255 255 / .12); color: #b9bbc2; font-family: var(--font-mono); font-size: max(13px, 1.8cqw); }
+
+  /* App frame section */
+  .deck-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--s-5); }
+  .deck-tab { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: 500 14px/1 var(--font-text); cursor: pointer; }
+  .deck-tab.is-active, .deck-tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .app-stage { position: relative; overflow: hidden; height: 450px; border-radius: var(--r-lg); border: 1px solid var(--line); padding: 24px 24px 0; display: flex; justify-content: center; align-items: flex-end; }
+  .app-window { position: relative; z-index: 2; width: min(100%, 1040px); height: 100%; border-radius: var(--r-md) var(--r-md) 0 0; overflow: hidden; border: 1px solid rgb(255 255 255 / .14); border-bottom: 0; background: #12141a; box-shadow: 0 24px 60px rgb(0 0 0 / .45); }
+  .app-window img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+
+  /* Feature cards, diagrams & FAQ */
+  #consoles .panel { --p-h: 280px; }
+  #network .mo-wh__text { font: var(--display-weight) clamp(19px, 1.4vw, 22px)/1.4 var(--font-display); letter-spacing: var(--display-tracking); margin: 0 0 var(--s-4); }
+  #network .net-panel { --p-h: 400px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); }
+  #faq .faq-shot { position: relative; overflow: hidden; height: 400px; border-radius: var(--r-lg); border: 1px solid var(--line); background: #141519; }
+  #faq .faq-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+
+  /* Download cards */
+  .dl-card { text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .dl-card__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .dl-card__icon { width: 44px; height: 44px; border-radius: var(--r-sm); background: #f2f1ed; display: grid; place-items: center; flex: 0 0 auto; }
+  .dl-card__icon img { width: 26px; height: 26px; display: block; }
+  .dl-card__size { font: 500 13px/1 var(--font-mono); color: var(--muted); }
+  .dl-card__file { font: 400 13px/1.4 var(--font-mono); color: var(--muted); word-break: break-all; }
+  .dl-meta { margin-top: var(--s-5); }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    main > section.section { --g-screen: calc(var(--h, 1) * 100svh); }
+    .app-stage { height: 360px; padding: 16px 16px 0; }
+    #consoles .panel { --p-h: 210px; }
+    #network .net-panel { --p-h: 320px; }
+    #faq .faq-shot { height: 280px; }
+  }
+  @media (max-width: 639px) {
+    main > section.section { --g-screen: calc(var(--hm, var(--h, 1)) * 100lvh); }
+    .nav__by { display: none; }
+    .app-stage { height: 220px; padding: 12px 12px 0; }
+    #consoles { --hm: 2; }
+    #consoles .panel { --p-h: 130px; }
+    #network .net-panel { --p-h: 200px; }
+    #downloads { --hm: 2; }
+    #faq .faq-shot { display: none; }
+    .footer__col:nth-of-type(n+4) { display: none; }
+  }
+</style>
+<link rel="stylesheet" href="http://127.0.0.1:5200/assets/moments/word-highlight/moment.css"></head>
+<body>
+<!-- type: software
+     deal: hero triptych, nav nav-mega, close close-type, footer footer-statement, rhythm dark-band (inverse light band on dark page), buttons tonal, mark moddeck-mark.svg, ground sage, effect fluted-glass (band), grounds consoles:bg-mist faq:bg-band
+     moments: word-highlight on #network -->
+
+<header class="nav" data-m-nav="1">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><img src="../assets/moddeck-mark.svg" alt="" width="28" height="28">ModDeck<span class="nav__by">by ModCo</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#consoles">Consoles <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a><button class="nav__expand" type="button" aria-label="Show Consoles links" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Consoles</p>
+              <a href="#consoles">PlayStation 3<span>FTP, webMAN MOD, PS3MAPI cheats</span></a>
+              <a href="#consoles">PlayStation 4<span>GoldHEN Remote Package Installer</span></a>
+              <a href="#consoles">Xbox 360<span>XBDM, JRPC2, Aurora trainers</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">ModCo</p>
+              <a href="#network">ModCo Database<span>22,470 mods on db.modco.ie</span></a>
+              <a href="#downloads">Single-file builds<span>AppImage, DMG, Setup EXE</span></a>
+              <a href="../">ModCo Studio<span>Parent studio at modco.ie</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#downloads">
+              <div class="panel"><img class="frame__img" src="../assets/screens/dashboard.png" alt="ModDeck v1.0.0-beta.3 desktop dashboard"></div>
+              <span class="t-card">Release <span data-release-version="">v1.0.0-beta.3</span></span>
+              <span class="t-small muted">Linux, macOS, and Windows installers</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#app">Interface</a></div>
+      <div class="nav__item"><a class="nav__link" href="#network">Database</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+      <div class="nav__item"><a class="nav__link" href="../">ModCo</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#downloads">Download ModDeck</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--triptych is-still is-entered" data-enter="" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero__grid">
+        <div class="span-3">
+          <h1 id="hero-h">ModDeck console mod manager</h1>
+          <p class="hero__lead">By ModCo. Native Rust and GPUI desktop app with 22,470 mods for PS3, PS4, and Xbox 360.</p>
+        </div>
+        <div class="ly-collage span-6 start-4" role="img" aria-label="ModDeck by ModCo screens showing Game Mods, PKG Store, Xbox 360 Trainers, and the console File Manager" data-ui-pause-host="">
+          <div class="ly-collage__set is-on" aria-hidden="false">
+            <div class="ly-piece pc-shot" style="left: 4%; top: 5%; width: 68%; height: 56%"><img src="../assets/screens/game-mods.png" alt="" fetchpriority="high"></div>
+            <div class="ly-piece pc-shot" style="left: 34%; top: 44%; width: 62%; height: 52%"><img src="../assets/screens/pkg-store.png" alt=""></div>
+            <div class="ly-piece pc-meta" style="left: 4%; top: 66%; width: 42%">
+              <span class="lbl">ModDeck by ModCo</span>
+              <strong><span data-release-version="">v1.0.0-beta.3</span></strong>
+              <div class="ln"><span>db.modco.ie</span><span data-live-mods="">22,470</span></div>
+            </div>
+          </div>
+          <div class="ly-collage__set" aria-hidden="true" inert="">
+            <div class="ly-piece pc-shot" style="left: 4%; top: 6%; width: 66%; height: 54%"><img src="../assets/screens/trainers.png" alt=""></div>
+            <div class="ly-piece pc-shot" style="left: 36%; top: 44%; width: 60%; height: 52%"><img src="../assets/screens/XboxGameSaveResigner.png" alt=""></div>
+            <div class="ly-piece pc-meta" style="left: 4%; top: 66%; width: 42%">
+              <span class="lbl">Xbox 360 tools</span>
+              <strong>XBDM and STFS</strong>
+              <div class="ln"><span>Aurora</span><span>JRPC2</span></div>
+            </div>
+          </div>
+          <div class="ly-collage__set" aria-hidden="true" inert="">
+            <div class="ly-piece pc-shot" style="left: 4%; top: 5%; width: 66%; height: 54%"><img src="../assets/screens/file-manager.png" alt=""></div>
+            <div class="ly-piece pc-shot" style="left: 34%; top: 44%; width: 62%; height: 52%"><img src="../assets/screens/dashboard.png" alt=""></div>
+            <div class="ly-piece pc-meta" style="left: 4%; top: 66%; width: 42%">
+              <span class="lbl">PlayStation LAN</span>
+              <strong>FTP and GoldHEN</strong>
+              <div class="ln"><span>PS3MAPI</span><span>:12800</span></div>
+            </div>
+          </div>
+        <button type="button" class="ui-pause loop-pause" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"></rect><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"></rect></svg></button></div>
+        <div class="span-3 start-10 hero__cta">
+          <a class="btn btn--primary" href="#downloads">Download ModDeck</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="app" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="app-h">Interface built for console libraries. <span class="muted">Inspect real captures across consoles.</span></h2>
+      </div>
+      <div class="deck-tabs" role="tablist" aria-label="ModDeck desktop screens">
+        <button type="button" class="deck-tab is-active" role="tab" aria-selected="true" data-deck-tab="" data-screen-src="../assets/screens/game-mods.png" data-screen-alt="ModDeck Game Mods list with category, region, version, and status filters" tabindex="0">Game Mods</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab="" data-screen-src="../assets/screens/pkg-store.png" data-screen-alt="ModDeck PKG Store showing PlayStation 3 games, DLC, themes, and RAP licences" tabindex="-1">PKG Store</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab="" data-screen-src="../assets/screens/homebrew.png" data-screen-alt="ModDeck Homebrew catalogue for PlayStation 3, PlayStation 4, and Xbox 360" tabindex="-1">Homebrew</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab="" data-screen-src="../assets/screens/trainers.png" data-screen-alt="ModDeck Xbox 360 Aurora trainers indexed by Title ID" tabindex="-1">Trainers</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab="" data-screen-src="../assets/screens/file-manager.png" data-screen-alt="ModDeck File Manager connected directly to console storage" tabindex="-1">File Manager</button>
+        <button type="button" class="deck-tab" role="tab" aria-selected="false" data-deck-tab="" data-screen-src="../assets/screens/dashboard.png" data-screen-alt="ModDeck Dashboard showing live db.modco.ie statistics and console connection" tabindex="-1">Dashboard</button>
+      </div>
+      <div class="app-stage frame" data-visual="" data-fx="fluted-glass" data-fx-seed="77" data-fx-palette="{&quot;bg&quot;:&quot;#cdd6c6&quot;,&quot;surface&quot;:&quot;#dce3d6&quot;,&quot;ink&quot;:&quot;#262d24&quot;,&quot;accent&quot;:&quot;#6c8e63&quot;}" data-fx-mounted="fluted-glass"><canvas width="1278" height="432" class="fx-canvas is-baked" aria-hidden="true" style="position: absolute; inset: 0px; width: 100%; height: 100%; display: block; z-index: -1; pointer-events: none; border-radius: inherit;"></canvas>
+        <div class="app-window">
+          <img id="deck-screen-img" src="../assets/screens/game-mods.png" alt="ModDeck Game Mods list with category, region, version, and status filters">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2 bg-mist" id="consoles" aria-labelledby="consoles-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="consoles-h">Consoles connected directly. <span class="muted">Built-in protocols, no extra tools.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>Transfer PlayStation 3 mods and PKGs</h3>
+            <p>Install SPRX menus, EBOOT patches, PKG packages, RAP licences, and live PS3MAPI cheats over FTP and webMAN MOD.</p>
+            <div class="panel"><img class="frame__img" src="../assets/screens/pkg-store.png" alt="ModDeck PlayStation 3 PKG Store catalogue" loading="eager"></div>
+          </article>
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>Stream PlayStation 4 packages over LAN</h3>
+            <p>Send catalogued or local PKG files straight to GoldHEN Remote Package Installer on port 12800, or stage onto USB.</p>
+            <div class="panel"><img class="frame__img" src="../assets/screens/homebrew.png" alt="ModDeck PlayStation 4 homebrew package browser" loading="eager"></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>Load Xbox 360 trainers and resign saves</h3>
+          <p>Push Aurora trainers over XBDM, launch via JRPC2, edit DashLaunch launch.ini, and resign STFS game saves locally.</p>
+          <div class="panel"><img class="frame__img" src="../assets/screens/trainers.png" alt="ModDeck Xbox 360 Aurora trainer list" loading="eager"></div>
+        </article>
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>Manage console drives in one pane</h3>
+          <p>Inspect, upload, rename, and back up files across /dev_hdd0 and Hdd1 drives without leaving the ModDeck window.</p>
+          <div class="panel"><img class="frame__img" src="../assets/screens/file-manager.png" alt="ModDeck dual-pane console file manager" loading="eager"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse mo-wh" id="network" data-moment="word-highlight" aria-labelledby="network-h" data-moment-mounted="1">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="network-h">Database hosted at db.modco.ie. <span class="muted">Self-hosted catalogue and live counts.</span></h2>
+      </div>
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <p class="mo-wh__text" aria-label="Every JSON feed, PS3 cheat sheet, and mod archive loads directly from db.modco.ie with atomic edge counting."><span class="mo-w is-on" aria-hidden="true"><span class="mo-i">Every</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">JSON</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">feed,</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">PS3</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">cheat</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">sheet,</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">and</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">mod</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">archive</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">loads</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">directly</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">from</span></span> <strong><span class="mo-w is-on" aria-hidden="true"><span class="mo-i">db.modco.ie</span></span></strong> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">with</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">atomic</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">edge</span></span> <span class="mo-w is-on" aria-hidden="true"><span class="mo-i">counting.</span></span></p>
+          <ul class="rows">
+            <li><span class="rows__name">Indexed catalogue entries</span><span class="rows__value" data-live-mods="">22,470</span></li>
+            <li><span class="rows__name">Live archive downloads</span><span class="rows__value" data-live-downloads="">0</span></li>
+            <li><span class="rows__name">PS3 per-game cheat tables</span><span class="rows__value">883</span></li>
+            <li><span class="rows__name">Catalogue endpoint</span><span class="rows__value"><a class="link" href="https://db.modco.ie/stats/stats.json">db.modco.ie</a></span></li>
+          </ul>
+        </div>
+        <div class="span-6 start-7">
+          <div class="panel net-panel">
+            <div class="dg is-still" data-diagram="" data-dg-still="" data-icon-base="../assets/icons" data-layout="lanes" role="img" aria-label="db.modco.ie feeds ModDeck, which installs directly to PS3, PS4, and Xbox 360." data-tier="n" data-orient="h" data-ground="light" data-dg-ground="dots" style="--dg-cx: 319.5px; --dg-cy: 199px;" data-size="band"><svg class="dg-svg" width="626" height="398" viewBox="0 0 626 398" aria-hidden="true" focusable="false"><defs><radialGradient id="dgh31"><stop offset="0" class="dg-halo__in"></stop><stop offset="1" class="dg-halo__out"></stop></radialGradient><linearGradient id="dgc32" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc33" gradientUnits="userSpaceOnUse" x1="379.3" y1="140.1" x2="386" y2="131"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc34" gradientUnits="userSpaceOnUse" x1="362" y1="199" x2="386" y2="199"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc35" gradientUnits="userSpaceOnUse" x1="362" y1="199" x2="370.3" y2="214"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient></defs><circle class="dg-halo" cx="319.5" cy="199" r="119.4" fill="url(#dgh31)"></circle><g class="dg-edges"><g class="dg-e"><path class="dg-line" d="M253 199L277 199"></path><path class="dg-lit" d="M253 199L277 199" stroke-dasharray="none" style="opacity: 0.014;"></path><path class="dg-glow" d="M253 199L277 199" stroke="url(#dgc32)" stroke-dasharray="16.5 124" stroke-dashoffset="124"></path><path class="dg-comet" d="M253 199L277 199" stroke="url(#dgc32)" stroke-dasharray="30 124" stroke-dashoffset="124"></path><circle class="dg-spark-halo" r="6" cx="-50" cy="-50"></circle><circle class="dg-spark" r="2.1" cx="-50" cy="-50"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M362 199C374 199 374 131 386 131"></path><path class="dg-lit" d="M362 199C374 199 374 131 386 131" stroke-dasharray="74.8 76.8" style="opacity: 1;"></path><path class="dg-glow" d="M362 199C374 199 374 131 386 131" stroke="url(#dgc33)" stroke-dasharray="16.5 174.8" stroke-dashoffset="-76.4"></path><path class="dg-comet" d="M362 199C374 199 374 131 386 131" stroke="url(#dgc33)" stroke-dasharray="30 174.8" stroke-dashoffset="-62.9"></path><circle class="dg-spark-halo" r="6" cx="386" cy="131" style="opacity: 0;"></circle><circle class="dg-spark" r="2.1" cx="386" cy="131" style="opacity: 0;"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M362 199L386 199"></path><path class="dg-lit" d="M362 199L386 199" stroke-dasharray="24 26" style="opacity: 1;"></path><path class="dg-glow" d="M362 199L386 199" stroke="url(#dgc34)" stroke-dasharray="16.5 124" stroke-dashoffset="-12.8"></path><path class="dg-comet" d="M362 199L386 199" stroke="url(#dgc34)" stroke-dasharray="30 124" stroke-dashoffset="0.7"></path><circle class="dg-spark-halo" r="6" cx="386" cy="199" style="opacity: 0;"></circle><circle class="dg-spark" r="2.1" cx="386" cy="199" style="opacity: 0;"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M362 199C374 199 374 267 386 267"></path><path class="dg-lit" d="M362 199C374 199 374 267 386 267" stroke-dasharray="18 76.8" style="opacity: 1;"></path><path class="dg-glow" d="M362 199C374 199 374 267 386 267" stroke="url(#dgc35)" stroke-dasharray="16.5 174.8" stroke-dashoffset="-1.5"></path><path class="dg-comet" d="M362 199C374 199 374 267 386 267" stroke="url(#dgc35)" stroke-dasharray="30 174.8" stroke-dashoffset="12"></path><circle class="dg-spark-halo" r="6" cx="370.3" cy="214" style="opacity: 1;"></circle><circle class="dg-spark" r="2.1" cx="370.3" cy="214" style="opacity: 1;"></circle></g></g><g class="dg-ports"><circle class="dg-port" cx="253" cy="199" r="2"></circle><circle class="dg-port" cx="277" cy="199" r="2"></circle><circle class="dg-port" cx="362" cy="199" r="2"></circle><circle class="dg-port" cx="386" cy="131" r="2"></circle><circle class="dg-port" cx="362" cy="199" r="2"></circle><circle class="dg-port" cx="386" cy="199" r="2"></circle><circle class="dg-port" cx="362" cy="199" r="2"></circle><circle class="dg-port" cx="386" cy="267" r="2"></circle></g></svg><div class="dg-nodes" aria-hidden="true"><div class="dg-node dg-node--pill" data-id="db-modco-ie" style="left: 18px; top: 183px;"><span class="dg-ic dg-ic--wide" data-icon="cloudflare"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 117" aria-hidden="true" focusable="false"><g>
+        <path d="M205.519951,50.8125742 C204.661781,50.8125742 203.815314,50.8437762 202.968846,50.871078 C202.831721,50.8784556 202.696997,50.9101509 202.570968,50.9646842 C202.115855,51.1195467 201.769635,51.4935902 201.650387,51.9592502 L198.022668,64.6311918 C196.45846,70.0798536 197.039673,75.1111876 199.668794,78.8047329 C202.079471,82.2213599 206.089465,84.226093 210.957627,84.4601084 L230.63702,85.6535877 C231.222135,85.6847899 231.729236,85.9656084 232.037396,86.4297393 C232.364426,86.9319605 232.438017,87.5581091 232.236336,88.1224517 C231.912697,89.0468783 231.078269,89.6966401 230.102615,89.783962 L209.654769,90.9774413 C198.545372,91.4922754 186.593409,100.556477 182.400078,111.609811 L180.925586,115.51007 C180.796838,115.838108 180.834315,116.208105 181.026226,116.503672 C181.218139,116.79924 181.540899,116.984051 181.892978,117 L252.317508,117 C253.159095,117.003367 253.899541,116.444915 254.127466,115.634879 C255.378255,111.139455 256.008217,106.494098 256,101.827962 C256,73.6680919 233.41827,50.8437762 205.551158,50.8437762" fill="#FBAD41"></path>
+        <path d="M174.781871,115.36186 L176.08473,110.779056 C177.652839,105.330394 177.071624,100.29906 174.446405,96.6055149 C172.027927,93.1888881 168.021834,91.184155 163.149771,90.9501394 L70.8380116,89.7566601 C70.2555718,89.7460583 69.7133301,89.4575773 69.379123,88.9805087 C69.0507868,88.4789246 68.97575,87.8527387 69.1762829,87.2877963 C69.502798,86.3573288 70.346548,85.7062594 71.3295088,85.6262859 L164.503339,84.4328067 C175.565927,83.9218728 187.517891,74.8537706 191.71122,63.8004365 L197.024071,49.7595042 C197.238085,49.1642337 197.294308,48.5220696 197.180101,47.8990807 C191.126105,20.511462 166.910115,0 137.958588,0 C111.269509,0 88.62553,17.4029556 80.5002228,41.5962621 C75.0297818,37.4367347 68.1785531,35.5201492 61.3435337,36.2373062 C48.5490029,37.5243917 38.250966,47.9458838 36.9793145,60.8791426 C36.6500607,64.1093172 36.8876784,67.3721713 37.6814534,70.5205828 C16.7733178,71.1446242 0,88.4539736 0,109.725986 C0,111.648814 0.136527005,113.54434 0.413481787,115.393062 C0.527528867,116.290245 1.29161639,116.962286 2.1961344,116.96097 L172.675455,116.96097 C173.661494,116.944738 174.519026,116.281033 174.781871,115.330658" fill="#F6821F"></path>
+    </g></svg></span><span class="dg-label">db.modco.ie</span><span class="dg-meta">22,470 mods</span></div><div class="dg-node dg-node--core is-ink is-hit" data-id="moddeck" style="left: 277px; top: 164px;"><span class="dg-ic" data-icon="rust"><svg data-ic="ink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><g>
+        <path d="M254.251166,124.861882 L243.503784,118.208973 C243.413284,117.162119 243.310556,116.11771 243.198043,115.078193 L252.433845,106.463655 C253.37308,105.588015 253.793778,104.291676 253.539402,103.036918 C253.292364,101.777268 252.409386,100.740197 251.208438,100.292593 L239.401972,95.8777039 C239.106015,94.8553084 238.795383,93.8402507 238.477413,92.8300848 L245.842085,82.6012382 C246.592983,81.5617213 246.747076,80.2091263 246.257892,79.0228541 C245.768707,77.8414737 244.699839,76.9951846 243.435298,76.7872812 L230.985554,74.7620576 C230.501261,73.8179317 229.997401,72.8884812 229.488649,71.9663686 L234.720477,60.4827639 C235.256134,59.3136131 235.146067,57.9536803 234.431858,56.8921501 C233.720095,55.825728 232.514255,55.2020179 231.2277,55.2509363 L218.592066,55.6912023 C217.939005,54.8742643 217.273714,54.0646641 216.596194,53.2697394 L219.499503,40.9618589 C219.793014,39.7119927 219.42368,38.4034243 218.513797,37.4959872 C217.611251,36.5909959 216.300237,36.2167699 215.050371,36.5102805 L202.744936,39.4111442 C201.947566,38.7360697 201.137965,38.068333 200.318581,37.4152717 L200.761293,24.7796377 C200.810212,23.5004204 200.186502,22.2847971 199.120079,21.5754796 C198.051211,20.8612704 196.698617,20.7536498 195.531912,21.2844149 L184.050753,26.5186884 C183.123748,26.0099366 182.194298,25.5060766 181.255064,25.0193381 L179.224948,12.5671482 C179.019491,11.3050524 178.173202,10.2337384 176.989376,9.744554 C175.807995,9.25292364 174.452954,9.41190858 173.413437,10.1603608 L163.177253,17.5250325 C162.169533,17.2046167 161.156921,16.8964305 160.134526,16.6029198 L155.719636,4.79400749 C155.272032,3.59061377 154.234961,2.70763586 152.975311,2.4581518 C151.718107,2.21111366 150.424215,2.62936635 149.55102,3.56370863 L140.936482,12.8068486 C139.896966,12.6918902 138.850111,12.5867156 137.805702,12.5011083 L131.152794,1.75128029 C130.480165,0.662844913 129.289001,0 128.007338,0 C126.725675,0 125.53451,0.662844913 124.864328,1.75128029 L118.211419,12.5011083 C117.164565,12.5867156 116.11771,12.6918902 115.078193,12.8068486 L106.461209,3.56370863 C105.588015,2.62936635 104.291676,2.21111366 103.036918,2.4581518 C101.777268,2.71008179 100.740197,3.59061377 100.292593,4.79400749 L95.8777039,16.6029198 C94.8553084,16.8964305 93.8426966,17.2070626 92.8325308,17.5250325 L82.5987923,10.1603608 C81.5592754,9.40946266 80.2042345,9.25047772 79.0204082,9.744554 C77.8390277,10.2337384 76.9902927,11.3050524 76.7848353,12.5671482 L74.7547199,25.0193381 C73.8154857,25.5060766 72.8860353,26.0074906 71.9590308,26.5186884 L60.477872,21.2844149 C59.3111672,20.7512039 57.9512344,20.8612704 56.8897042,21.5754796 C55.8232821,22.2847971 55.199572,23.5004204 55.2484904,24.7796377 L55.6887564,37.4152717 C54.8718184,38.068333 54.0622181,38.7360697 53.2624016,39.4111442 L40.9569671,36.5102805 C39.7071008,36.2192158 38.3960865,36.5909959 37.4910953,37.4959872 C36.5812123,38.4034243 36.211878,39.7119927 36.5053887,40.9618589 L39.4038065,53.2697394 C38.7311779,54.06711 38.065887,54.8742643 37.4128258,55.6912023 L24.7771918,55.2509363 C23.5028663,55.2142475 22.2847971,55.825728 21.5730337,56.8921501 C20.8588244,57.9536803 20.7512039,59.3136131 21.281969,60.4827639 L26.5162425,71.9663686 C26.0074906,72.8884812 25.5036307,73.8179317 25.0168922,74.7620576 L12.5671482,76.7872812 C11.3026064,76.9927387 10.2361844,77.8390277 9.744554,79.0228541 C9.25536956,80.2091263 9.41435451,81.5617213 10.1603608,82.6012382 L17.5250325,92.8300848 C17.2046167,93.8402507 16.8939846,94.8553084 16.6004739,95.8777039 L4.79156157,100.292593 C3.5930597,100.740197 2.71008179,101.777268 2.46059772,103.036918 C2.21111366,104.294122 2.62936635,105.588015 3.56615455,106.463655 L12.8044027,115.078193 C12.6894443,116.11771 12.5867156,117.164565 12.4986624,118.208973 L1.75128029,124.861882 C0.662844913,125.53451 -1.42108547e-14,126.723229 -1.42108547e-14,128.007338 C-1.42108547e-14,129.291447 0.662844913,130.480165 1.75128029,131.150348 L12.4986624,137.803256 C12.5867156,138.850111 12.6894443,139.89452 12.8044027,140.934037 L3.56615455,149.55102 C2.62936635,150.424215 2.21111366,151.720553 2.46059772,152.975311 C2.71008179,154.234961 3.5930597,155.269586 4.79156157,155.719636 L16.6004739,160.134526 C16.8939846,161.156921 17.2046167,162.171979 17.5250325,163.182145 L10.1603608,173.413437 C9.41190858,174.4554 9.25292364,175.807995 9.744554,176.989376 C10.2361844,178.175648 11.3050524,179.021937 12.5695941,179.224948 L25.0168922,181.250172 C25.5036307,182.194298 26.0025988,183.123748 26.5162425,184.050753 L21.281969,195.529466 C20.7487579,196.696171 20.8588244,198.053657 21.5730337,199.120079 C22.287243,200.188947 23.5028663,200.812658 24.7771918,200.761293 L37.407934,200.318581 C38.065887,201.140411 38.7287319,201.94512 39.4038065,202.744936 L36.5053887,215.055263 C36.211878,216.302683 36.5812123,217.606359 37.4910953,218.513797 C38.3936406,219.426126 39.7071008,219.790568 40.9569671,219.497057 L53.2624016,216.598639 C54.0622181,217.278606 54.8718184,217.939005 55.6887564,218.58962 L55.2484904,231.2277 C55.199572,232.506917 55.8232821,233.720095 56.8897042,234.434304 C57.9512344,235.146067 59.3111672,235.253688 60.477872,234.720477 L71.9590308,229.488649 C72.8835894,230.002293 73.8130398,230.501261 74.7547199,230.988 L76.7848353,243.432852 C76.9902927,244.699839 77.8365818,245.771153 79.0204082,246.257892 C80.2017886,246.749522 81.5592754,246.590537 82.5987923,245.844531 L92.8276389,238.474968 C93.8378048,238.795383 94.8528625,239.108461 95.875258,239.401972 L100.290148,251.205993 C100.737751,252.404494 101.774822,253.292364 103.034472,253.536956 C104.291676,253.791332 105.585569,253.370634 106.458763,252.4314 L115.075747,243.193151 C116.115264,243.313002 117.162119,243.413284 118.208973,243.506229 L124.861882,254.253612 C125.532065,255.337155 126.723229,256.004892 128.004892,256.004892 C129.286555,256.004892 130.477719,255.339601 131.150348,254.253612 L137.803256,243.506229 C138.850111,243.413284 139.89452,243.313002 140.934037,243.193151 L149.548574,252.4314 C150.421769,253.370634 151.718107,253.791332 152.972866,253.536956 C154.232515,253.289918 155.269586,252.404494 155.71719,251.205993 L160.13208,239.401972 C161.154475,239.108461 162.169533,238.795383 163.179699,238.474968 L173.410991,245.844531 C174.450508,246.590537 175.805549,246.749522 176.98693,246.257892 C178.170756,245.771153 179.017045,244.697394 179.222502,243.432852 L181.252618,230.988 C182.191852,230.501261 183.121302,229.994955 184.048307,229.488649 L195.529466,234.720477 C196.696171,235.253688 198.053657,235.146067 199.117634,234.434304 C200.184056,233.720095 200.80532,232.509363 200.758847,231.2277 L200.318581,218.58962 C201.135519,217.936559 201.94512,217.278606 202.74249,216.598639 L215.047925,219.497057 C216.297791,219.790568 217.608805,219.426126 218.511351,218.513797 C219.421234,217.606359 219.790568,216.302683 219.497057,215.055263 L216.598639,202.744936 C217.273714,201.94512 217.939005,201.140411 218.58962,200.318581 L231.225254,200.761293 C232.49958,200.812658 233.717649,200.188947 234.429412,199.120079 C235.143621,198.053657 235.253688,196.696171 234.718031,195.529466 L229.486203,184.050753 C229.997401,183.123748 230.498815,182.194298 230.983108,181.250172 L243.432852,179.224948 C244.699839,179.021937 245.766262,178.175648 246.255446,176.989376 C246.74463,175.807995 246.590537,174.4554 245.839639,173.413437 L238.474968,163.182145 C238.792937,162.171979 239.10357,161.156921 239.399526,160.134526 L251.205993,155.719636 C252.40694,155.269586 253.292364,154.234961 253.536956,152.975311 C253.791332,151.718107 253.370634,150.424215 252.4314,149.55102 L243.195597,140.934037 C243.30811,139.89452 243.410838,138.847665 243.501338,137.803256 L254.24872,131.150348 C255.337155,130.480165 256,129.289001 256,128.007338 C256,126.725675 255.339601,125.53451 254.251166,124.861882 L254.251166,124.861882 Z M182.31904,214.018192 C178.214783,213.132768 175.604984,209.087212 176.485516,204.970725 C177.363602,200.85913 181.406711,198.241993 185.508523,199.127417 C189.61278,200.005503 192.227471,204.058396 191.346939,208.167546 C190.466407,212.276695 186.420851,214.896278 182.31904,214.018192 L182.31904,214.018192 Z M178.667278,189.319269 C174.922571,188.517007 171.239012,190.899335 170.43675,194.65138 L166.621111,212.457693 C154.846442,217.802033 141.770542,220.771383 128,220.771383 C113.913934,220.771383 100.554307,217.655278 88.5692884,212.083467 L84.7560957,194.277154 C83.9538332,190.530001 80.2702744,188.142781 76.5280135,188.947489 L60.8080715,192.322862 C57.8900864,189.319269 55.1751127,186.120003 52.6802721,182.742185 L129.169151,182.742185 C130.035007,182.742185 130.612245,182.585645 130.612245,181.798059 L130.612245,154.741267 C130.612245,153.95368 130.035007,153.797141 129.169151,153.797141 L106.798746,153.797141 L106.798746,136.646335 L130.993809,136.646335 C133.202476,136.646335 142.802721,137.277383 145.872353,149.548574 C146.833601,153.322632 148.944432,165.598716 150.387526,169.529313 C151.825728,173.936865 157.681266,182.742185 163.920813,182.742185 L202.035619,182.742185 C202.468547,182.742185 202.930826,182.693266 203.417565,182.605213 C200.773523,186.198273 197.872659,189.598104 194.749217,192.775357 L178.667278,189.319269 L178.667278,189.319269 Z M72.8762516,213.646411 C68.7719942,214.531835 64.7313307,211.914698 63.8483528,207.803103 C62.9702668,203.68417 65.5800657,199.641061 69.6843232,198.755637 C73.7885806,197.877551 77.83169,200.494688 78.712222,204.606283 C79.590308,208.715432 76.9780631,212.765879 72.8762516,213.646411 L72.8762516,213.646411 Z M43.8602767,95.9853245 C45.5626385,99.8278682 43.8309256,104.330811 39.9932737,106.030727 C36.1556218,107.735535 31.6649087,106.001376 29.9625468,102.156386 C28.260185,98.3113965 29.9918979,93.8157915 33.8295498,92.1109837 C37.6696476,90.4086219 42.1579149,92.1403348 43.8602767,95.9853245 L43.8602767,95.9853245 Z M34.9424444,117.12543 L51.3178934,109.848811 C54.8155622,108.295651 56.3956279,104.196285 54.8424673,100.691279 L51.4695406,93.0648934 L64.7337767,93.0648934 L64.7337767,152.853015 L37.972942,152.853015 C35.6517618,144.693419 34.4067874,136.081327 34.4067874,127.180616 C34.4067874,123.78323 34.5902316,120.424979 34.9424444,117.12543 L34.9424444,117.12543 Z M106.803638,111.318811 L106.803638,93.6959413 L138.390277,93.6959413 C140.021708,93.6959413 149.910571,95.5817473 149.910571,102.97577 C149.910571,109.115035 142.325766,111.316365 136.088665,111.316365 L106.803638,111.316365 L106.803638,111.318811 Z M221.595658,127.180616 C221.595658,129.518918 221.510051,131.83276 221.338837,134.129481 L211.736146,134.129481 C210.774899,134.129481 210.388443,134.760529 210.388443,135.702209 L210.388443,140.112207 C210.388443,150.4927 204.535351,152.750287 199.406252,153.325078 C194.521746,153.875411 189.106474,151.280287 188.438737,148.29137 C185.557441,132.08469 180.756096,128.62371 173.173737,122.64343 C182.5832,116.668042 192.374226,107.852939 192.374226,96.0538103 C192.374226,83.3130016 183.639838,75.2879309 177.686463,71.3524421 C169.333639,65.8466713 160.085607,64.7435603 157.590767,64.7435603 L58.278988,64.7435603 C71.7462356,49.7133685 89.9977069,39.0662692 110.64129,35.1919285 L122.347474,47.4729038 C124.993962,50.2441336 129.377054,50.3468623 132.145838,47.6979286 L145.243751,35.1699152 C172.689444,40.2794466 195.925705,57.3642131 209.317129,80.8034854 L200.350378,101.055721 C198.80211,104.560728 200.382175,108.660093 203.877398,110.213254 L221.140717,117.88122 C221.439119,120.94596 221.595658,124.042498 221.595658,127.180616 L221.595658,127.180616 Z M122.352366,24.7453948 C125.385309,21.8396392 130.196438,21.9545976 133.099748,24.9924329 C135.998166,28.0376061 135.888099,32.8536268 132.847818,35.7569365 C129.814874,38.662692 125.003745,38.5501796 122.100436,35.5074524 C119.204464,32.4671711 119.31453,27.6511503 122.352366,24.7453948 L122.352366,24.7453948 Z M211.335015,96.3546587 C213.034931,92.512115 217.525644,90.7779561 221.363296,92.4827639 C225.200948,94.1851257 226.932661,98.6856226 225.230299,102.528166 C223.530383,106.373156 219.03967,108.107315 215.199572,106.402507 C211.366812,104.700145 209.635099,100.202094 211.335015,96.3546587 L211.335015,96.3546587 Z" fill="currentColor"></path>
+    </g></svg></span><span class="dg-cap dg-cap--in"><span class="dg-cap__l">ModDeck</span></span></div><div class="dg-node dg-node--pill is-hit is-done" data-id="ps3" style="left: 386px; top: 115px;"><span class="dg-ic" data-icon="playstation"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.48 2.116 24.96 19.768" fill="#0070D1" aria-hidden="true" focusable="false"><path d="M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z"></path></svg></span><span class="dg-label">PS3</span><span class="dg-meta">FTP + PS3MAPI</span><span class="dg-st"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6.2 5 8.2 9 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div><div class="dg-node dg-node--pill is-hit is-done" data-id="ps4" style="left: 386px; top: 183px;"><span class="dg-ic" data-icon="playstation"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.48 2.116 24.96 19.768" fill="#0070D1" aria-hidden="true" focusable="false"><path d="M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z"></path></svg></span><span class="dg-label">PS4</span><span class="dg-meta">GoldHEN</span><span class="dg-st"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6.2 5 8.2 9 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div><div class="dg-node dg-node--pill" data-id="xbox-360" style="left: 386px; top: 251px;"><span class="dg-ic" data-icon="ui:cpu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 20v2m0-20v2m5 16v2m0-20v2M2 12h2m-2 5h2M2 7h2m16 5h2m-2 5h2M20 7h2M7 20v2M7 2v2"></path><rect width="16" height="16" x="4" y="4" rx="2"></rect><rect width="8" height="8" x="8" y="8" rx="1"></rect></g></svg></span><span class="dg-label">Xbox 360</span><span class="dg-meta">XBDM + JRPC2</span><span class="dg-st"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6.2 5 8.2 9 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="downloads" aria-labelledby="downloads-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="downloads-h">Download single-file installers. <span class="muted">Release <span data-release-version="">v1.0.0-beta.3</span> with SHA-256 sums.</span></h2>
+      </div>
+      <div class="grid">
+        <a class="card dl-card span-4" data-dl-os="linux" href="https://github.com/alyxdeburca/moddeck/releases/download/v1.0.0-beta.3/ModDeck-1.0.0-beta.3-linux-x86_64.AppImage">
+          <div class="dl-card__top">
+            <span class="dl-card__icon"><img src="../assets/icons/linux-tux.svg" alt="" width="26" height="26"></span>
+            <span class="dl-card__size" data-dl-size="">18.7 MB</span>
+          </div>
+          <h3>Download for Linux</h3>
+          <p>Native x86_64 AppImage. Run directly or register in your launcher with <code>--install-desktop</code>.</p>
+          <span class="dl-card__file" data-dl-file="">ModDeck-1.0.0-beta.3-linux-x86_64.AppImage</span>
+        </a>
+        <a class="card dl-card span-4" data-dl-os="macos" href="https://github.com/alyxdeburca/moddeck/releases/download/v1.0.0-beta.3/ModDeck-1.0.0-beta.3-macos-aarch64.dmg">
+          <div class="dl-card__top">
+            <span class="dl-card__icon"><img src="../assets/icons/apple.svg" alt="" width="24" height="26"></span>
+            <span class="dl-card__size" data-dl-size="">12.9 MB</span>
+          </div>
+          <h3>Download for macOS</h3>
+          <p>Apple Silicon disk image containing the native Metal-accelerated ModDeck.app bundle.</p>
+          <span class="dl-card__file" data-dl-file="">ModDeck-1.0.0-beta.3-macos-aarch64.dmg</span>
+        </a>
+        <a class="card dl-card span-4" data-dl-os="windows" href="https://github.com/alyxdeburca/moddeck/releases/download/v1.0.0-beta.3/ModDeck-1.0.0-beta.3-windows-x86_64-setup.exe">
+          <div class="dl-card__top">
+            <span class="dl-card__icon"><img src="../assets/icons/windows.svg" alt="" width="24" height="24"></span>
+            <span class="dl-card__size" data-dl-size="">10.2 MB</span>
+          </div>
+          <h3>Download for Windows</h3>
+          <p>Single-file x86_64 setup installer with Start Menu integration and uninstaller.</p>
+          <span class="dl-card__file" data-dl-file="">ModDeck-1.0.0-beta.3-windows-x86_64-setup.exe</span>
+        </a>
+      </div>
+      <ul class="rows dl-meta">
+        <li><span class="rows__name">Release checksums</span><span class="rows__value"><a class="link" data-dl-checksums="" href="https://github.com/alyxdeburca/moddeck/releases/download/v1.0.0-beta.3/SHA256SUMS.txt">SHA256SUMS.txt</a></span></li>
+        <li><span class="rows__name">Release notes and source</span><span class="rows__value"><a class="link" data-dl-notes="" href="https://github.com/alyxdeburca/moddeck/releases/tag/v1.0.0-beta.3">GitHub Release</a></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-band" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-h">Questions before you install</h2>
+      </div>
+      <div class="grid">
+        <div class="span-5">
+          <div class="faq">
+            <div class="faq__item">
+              <h3>Which consoles work with ModDeck?</h3>
+              <p>PS3 on CFW or HEN (FTP, webMAN MOD, PS3MAPI), PS4 on GoldHEN (:12800 or USB), and Xbox 360 RGH or JTAG (XBDM, JRPC2, Aurora).</p>
+            </div>
+            <div class="faq__item">
+              <h3>How do I add the Linux AppImage to my menu?</h3>
+              <p>Make it executable and run <code>--install-desktop</code> to write a persistent desktop launcher entry.</p>
+            </div>
+            <div class="faq__item">
+              <h3>Who builds ModDeck?</h3>
+              <p>ModDeck is built by <a class="link" href="../">ModCo</a> as free, open-source software backed by db.modco.ie.</p>
+            </div>
+          </div>
+        </div>
+        <div class="span-6 start-7">
+          <div class="faq-shot frame">
+            <img src="../assets/screens/settings.png" alt="ModDeck settings panel showing console profiles, downloads folder, and desktop integration" loading="eager">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Install ModDeck by ModCo</h2>
+        <p>Free single-file downloads for Linux, macOS, and Windows.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#downloads">Download ModDeck</a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="../assets/moddeck-mark.svg" alt="" width="28" height="28">ModDeck<span class="nav__by">by ModCo</span></a>
+          <p class="footer__lede">Cross-platform Rust console mod manager built by ModCo.</p>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>ModDeck</h3>
+          <ul>
+            <li><a href="#app">Interface</a></li>
+            <li><a href="#consoles">Consoles</a></li>
+            <li><a href="#network">Database</a></li>
+            <li><a href="#downloads">Downloads</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Installers</h3>
+          <ul>
+            <li><a href="#downloads">Linux AppImage</a></li>
+            <li><a href="#downloads">macOS DMG</a></li>
+            <li><a href="#downloads">Windows Setup</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>ModCo</h3>
+          <ul>
+            <li><a href="../">ModCo Home</a></li>
+            <li><a href="https://db.modco.ie/stats/stats.json">Live stats</a></li>
+            <li><a href="https://db.modco.ie/manifest.json">Manifest</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Source</h3>
+          <ul>
+            <li><a href="https://github.com/alyxdeburca/moddeck">Repository</a></li>
+            <li><a href="https://github.com/alyxdeburca/moddeck/releases">Releases</a></li>
+            <li><a href="https://github.com/alyxdeburca/moddeck/issues">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>© 2026 ModCo</span>
+        <span class="credits">Product names and logos are trademarks of their owners.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/system.js"></script>
+<script type="module" src="../assets/motion/motion.js"></script>
+<script type="module" src="../assets/layout/layout.js"></script>
+<script type="module" src="../assets/diagrams/mount.js"></script>
+<script type="module" src="../assets/modco-live.js"></script>
+
+
+</body></html>

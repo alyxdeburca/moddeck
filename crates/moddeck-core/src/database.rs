@@ -32,6 +32,13 @@ impl DatabaseClient {
         Self { http }
     }
 
+    /// The error context for a parse failure: at most 120 characters, cut on
+    /// a character boundary (a non-JSON error page may carry multi-byte
+    /// characters, and a byte-index slice would panic).
+    fn context_head(text: &str) -> String {
+        text.chars().take(120).collect()
+    }
+
     fn fetch<T: serde::de::DeserializeOwned>(&self, url: &str) -> Result<T> {
         let text = self
             .http
@@ -46,7 +53,7 @@ impl DatabaseClient {
         serde_json::from_str(trimmed).with_context(|| {
             format!(
                 "parsing {url} (first bytes: {:?})",
-                &trimmed[..trimmed.len().min(120)]
+                Self::context_head(trimmed)
             )
         })
     }
@@ -223,4 +230,20 @@ pub enum PackagesKind {
     Dlcs,
     Games,
     Themes,
+}
+
+#[cfg(test)]
+mod context_head_tests {
+    use super::*;
+
+    #[test]
+    fn truncates_on_a_char_boundary() {
+        assert_eq!(DatabaseClient::context_head(""), "");
+        assert_eq!(DatabaseClient::context_head("abc"), "abc");
+        // 130 'é' characters: a byte-index slice at 120 used to panic here.
+        let body = "é".repeat(130);
+        let head = DatabaseClient::context_head(&body);
+        assert_eq!(head.chars().count(), 120);
+        assert_eq!(head, "é".repeat(120));
+    }
 }

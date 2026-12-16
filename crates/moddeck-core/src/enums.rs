@@ -25,9 +25,10 @@ macro_rules! int_enum_serde {
 }
 
 /// Console platform (`PS3 = 0`, `PS4 = 1`, `XBOX360 = 2`). Serialized as integers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[repr(i32)]
 pub enum Platform {
+    #[default]
     Ps3 = 0,
     Ps4 = 1,
     Xbox360 = 2,

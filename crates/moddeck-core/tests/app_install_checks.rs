@@ -1594,3 +1594,117 @@ fn path_helpers_match_mono() {
     assert_eq!(remove_invalid_file_name_chars(Some(" x. ")), "x");
     assert_eq!(remove_invalid_file_name_chars(None), "");
 }
+
+// Audit R5: a hostile device can put a symlink where the plan wants to copy;
+// the copier must never write through it, and every destination must still
+// lie inside the destination folder this call was given.
+#[cfg(unix)]
+#[test]
+fn ps4_usb_copier_refuses_symlink_destinations() {
+    let scratch = new_scratch_folder("ps4-usb-symlink");
+    let source = format!("{scratch}/local");
+    let device = format!("{scratch}/usb");
+    let destination = format!("{device}/PS4/Homebrew/App");
+
+    std::fs::create_dir_all(&source).expect("the scratch source is created");
+    std::fs::create_dir_all(&destination).expect("the destination folder is created");
+    std::fs::write(format!("{source}/one.pkg"), "payload").expect("one.pkg is written");
+    let outside = format!("{scratch}/host-file.txt");
+    std::fs::write(&outside, "host").expect("the host file is written");
+    std::os::unix::fs::symlink(&outside, format!("{destination}/link.pkg"))
+        .expect("the destination symlink is created");
+    // A symlinked folder inside the destination folder, with an existing
+    // file behind it.
+    let outside_dir = format!("{scratch}/host-dir");
+    std::fs::create_dir_all(&outside_dir).expect("the outside folder is created");
+    std::fs::write(format!("{outside_dir}/inner.pkg"), "host-inner")
+        .expect("the inner file is written");
+    std::os::unix::fs::symlink(&outside_dir, format!("{destination}/sub"))
+        .expect("the intermediate symlink is created");
+
+    let plan = vec![moddeck_core::app_install::Ps4UsbCopyItem {
+        source: format!("{source}/one.pkg"),
+        destination: format!("{destination}/link.pkg"),
+        exists: true,
+    }];
+    let err = ps4_usb_copier::copy(&plan, &destination, true, None::<fn(usize, usize, &str)>)
+        .expect_err("a symlink destination is refused");
+    assert!(
+        err.message.contains("symbolic link"),
+        "the error names the symlink: {}",
+        err.message
+    );
+    assert_eq!(
+        std::fs::read_to_string(&outside).expect("the host file is read"),
+        "host",
+        "the symlink target is untouched"
+    );
+
+    // A symlinked folder inside the destination is refused too, and an
+    // existing file that a plan tries to overwrite through it stays.
+    let through_link = vec![moddeck_core::app_install::Ps4UsbCopyItem {
+        source: format!("{source}/one.pkg"),
+        destination: format!("{destination}/sub/inner.pkg"),
+        exists: true,
+    }];
+    let err = ps4_usb_copier::copy(
+        &through_link,
+        &destination,
+        true,
+        None::<fn(usize, usize, &str)>,
+    )
+    .expect_err("a destination under a symlinked folder is refused");
+    assert!(
+        err.message.contains("symbolic link"),
+        "the error names the symlink: {}",
+        err.message
+    );
+    assert_eq!(
+        std::fs::read_to_string(format!("{destination}/sub/inner.pkg"))
+            .expect("the inner file is read"),
+        "host-inner",
+        "the file behind the link is untouched"
+    );
+
+    // A hand-built or stale plan pointing outside the destination folder is
+    // refused before anything is copied.
+    let outside_plan = vec![moddeck_core::app_install::Ps4UsbCopyItem {
+        source: format!("{source}/one.pkg"),
+        destination: format!("{scratch}/elsewhere.pkg"),
+        exists: false,
+    }];
+    let err = ps4_usb_copier::copy(
+        &outside_plan,
+        &destination,
+        false,
+        None::<fn(usize, usize, &str)>,
+    )
+    .expect_err("a destination outside the folder is refused");
+    assert!(
+        err.message.contains("destination folder"),
+        "the error names the containment failure: {}",
+        err.message
+    );
+    assert!(
+        !std::path::Path::new(&format!("{scratch}/elsewhere.pkg")).exists(),
+        "nothing was written outside the destination folder"
+    );
+
+    // A normal copy through the hardened path still works.
+    std::fs::remove_file(format!("{destination}/link.pkg")).ok();
+    let ok_plan = vec![moddeck_core::app_install::Ps4UsbCopyItem {
+        source: format!("{source}/one.pkg"),
+        destination: format!("{destination}/link.pkg"),
+        exists: false,
+    }];
+    let ok = ps4_usb_copier::copy(
+        &ok_plan,
+        &destination,
+        false,
+        None::<fn(usize, usize, &str)>,
+    )
+    .expect("a plain destination is copied");
+    assert_eq!(ok.copied, 1);
+
+    let _ = std::fs::remove_dir_all(&scratch);
+}

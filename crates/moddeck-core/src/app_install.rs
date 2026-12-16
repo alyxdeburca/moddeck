@@ -702,6 +702,46 @@ pub mod ps4_usb_copier {
                 continue;
             }
 
+            // The plan was built earlier, against a device that can be
+            // swapped or tampered with: revalidate that every destination
+            // still lies inside `destination_folder` before anything is
+            // written.
+            if safe_path::ensure_under_root(destination_folder, &item.destination).is_err() {
+                return Err(Ps4UsbCopyError {
+                    file_name: name.clone(),
+                    message: format!(
+                        "The destination is not inside the destination folder: {name}"
+                    ),
+                });
+            }
+
+            // A symlink at the destination (or inside its path) would make
+            // the copy follow through to a host file outside the device.
+            // `symlink_metadata` never follows the link itself.
+            let destination = Path::new(&item.destination);
+            if std::fs::symlink_metadata(destination)
+                .is_ok_and(|meta| meta.file_type().is_symlink())
+            {
+                return Err(Ps4UsbCopyError {
+                    file_name: name.clone(),
+                    message: format!("The destination file is a symbolic link: {name}"),
+                });
+            }
+            let mut ancestor = destination;
+            while let Some(parent) = ancestor.parent() {
+                ancestor = parent;
+                if parent == Path::new(destination_folder) {
+                    break;
+                }
+                if std::fs::symlink_metadata(parent).is_ok_and(|meta| meta.file_type().is_symlink())
+                {
+                    return Err(Ps4UsbCopyError {
+                        file_name: name.clone(),
+                        message: format!("The destination path contains a symbolic link: {name}"),
+                    });
+                }
+            }
+
             // Overwrite only a file that existed and was allowed to be
             // replaced; a new file is copied without overwrite (the C# passes
             // `item.Exists` as File.Copy's overwrite flag).

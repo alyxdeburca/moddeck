@@ -280,11 +280,16 @@ impl SingleInstanceGuard {
         fs::create_dir_all(lock_dir)?;
         let path = lock_dir.join("moddeck.instance.lock");
 
-        // Clean up a stale lock if its recorded PID is no longer alive.
+        // Clean up a stale lock: a recorded dead PID is stale, and so is
+        // garbage — a crash between creating the file and writing the PID
+        // leaves an empty (or truncated) file that must not wedge startup
+        // forever.
         if path.exists()
             && let Ok(content) = fs::read_to_string(&path)
-            && let Ok(pid) = content.trim().parse::<u32>()
-            && !is_pid_alive(pid)
+            && match content.trim().parse::<u32>() {
+                Ok(pid) => !is_pid_alive(pid),
+                Err(_) => true,
+            }
         {
             let _ = fs::remove_file(&path);
         }
@@ -409,5 +414,37 @@ mod tests {
 
         let ps4 = visible_library_pages(Platform::Ps4, true);
         assert_eq!(ps4, vec![page_keys::HOMEBREW, page_keys::CUSTOM_MODS]);
+    }
+
+    // Audit R8: a garbage, empty or "stale" lock file is reclaimed, exactly
+    // like one whose recorded PID is dead.
+    #[test]
+    fn garbage_lock_files_are_treated_as_stale() {
+        let dir = std::env::temp_dir().join(format!(
+            "moddeck-lock-garbage-{}-{}",
+            std::process::id(),
+            jiff::Timestamp::now().as_nanosecond()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("moddeck.instance.lock");
+
+        for garbage in ["stale", "", "   ", "not-a-pid", "-1"] {
+            fs::write(&path, garbage).unwrap();
+            let guard = SingleInstanceGuard::try_acquire(&dir).unwrap();
+            assert!(
+                guard.is_some(),
+                "a {garbage:?} lock file does not wedge startup"
+            );
+            drop(guard);
+        }
+
+        // A dead PID stays reclaimable, and a live one (this process) still
+        // blocks a second instance.
+        fs::write(&path, format!("{}", u32::MAX - 1)).unwrap();
+        assert!(SingleInstanceGuard::try_acquire(&dir).unwrap().is_some());
+        fs::write(&path, format!("{}", std::process::id())).unwrap();
+        assert!(SingleInstanceGuard::try_acquire(&dir).unwrap().is_none());
+
+        let _ = fs::remove_dir_all(dir);
     }
 }

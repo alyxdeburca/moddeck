@@ -103,19 +103,17 @@ fn list_all_files(root: &str) -> std::io::Result<Vec<String>> {
     let mut files = Vec::new();
     let mut stack = vec![root.to_string()];
     while let Some(dir) = stack.pop() {
-        let entries = match std::fs::read_dir(&dir) {
-            Ok(entries) => entries,
-            Err(err) => {
-                if files.is_empty() && dir == root {
-                    return Err(err);
-                }
-                continue;
-            }
-        };
+        let entries = std::fs::read_dir(&dir)?;
         for entry in entries {
             let entry = entry?;
             let path = entry.path();
-            if path.is_dir() {
+            // `DirEntry::file_type` does not follow symlinks (the C# port's
+            // Mono listing did): a symlinked directory is never traversed, so
+            // nothing outside the root can be listed (and then deleted)
+            // through a link, and a symlink cycle cannot hang the walk. The
+            // link itself is listed as a file; removing it only unlinks the
+            // link, never its target.
+            if entry.file_type()?.is_dir() {
                 stack.push(path.to_string_lossy().to_string());
             } else {
                 files.push(path.to_string_lossy().to_string());

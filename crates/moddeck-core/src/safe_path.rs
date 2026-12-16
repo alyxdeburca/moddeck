@@ -189,7 +189,9 @@ pub fn segment_problem(segment: Option<&str>) -> Option<String> {
         .next()
         .unwrap_or(segment)
         .trim_matches(' ');
-    if device_names().contains(stem) {
+    // Device names compare without case: "con", "Nul" and "aux.txt" are the
+    // same reserved names on Windows as their upper-case spellings.
+    if device_names().contains(stem.to_ascii_uppercase().as_str()) {
         return Some("the name is a reserved Windows device name".to_string());
     }
 
@@ -413,6 +415,7 @@ pub fn user_profile_folder() -> Option<String> {
 
 #[cfg(test)]
 mod windows_canonical_tests {
+    #[cfg(windows)]
     use super::*;
 
     /// Drive letters survive canonicalization, so paths on different drives
@@ -421,7 +424,9 @@ mod windows_canonical_tests {
     #[test]
     fn canonical_keeps_the_drive_prefix() {
         assert_eq!(
-            canonical(r"C:\Users\A\Downloads").unwrap().to_string_lossy(),
+            canonical(r"C:\Users\A\Downloads")
+                .unwrap()
+                .to_string_lossy(),
             "C:/Users/A/Downloads"
         );
         assert_eq!(canonical(r"C:\").unwrap().to_string_lossy(), "C:/");

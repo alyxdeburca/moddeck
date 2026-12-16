@@ -73,9 +73,14 @@ fn need_client(client: Option<FtpClient>) -> Result<FtpClient, WriteFault> {
 }
 
 /// The `RenameAsync` name check: the new name must be a name, not a path
-/// (empty or containing a slash is refused).
+/// (empty, whitespace-only, or containing a slash or control character is
+/// refused). The name becomes an FTP `RNTO` target, so CR/LF or any other
+/// control character would inject commands into the FTP control stream —
+/// the same hygiene `console_paths::problem_with` applies to remote paths.
 pub fn rename_name_problem(new_name: Option<&str>) -> Result<(), WriteFault> {
-    let refused = new_name.is_none_or(|n| n.is_empty() || n.contains('/'));
+    let refused = new_name.is_none_or(|n| {
+        n.trim().is_empty() || n.contains('/') || n.chars().any(|c| c < ' ' || c == '\u{7f}')
+    });
     if refused {
         return Err(WriteFault::Refused);
     }

@@ -46,8 +46,16 @@ pub struct ExtractReport {
 /// - empty or whitespace-only names (`BlankNameArchiveChecks`)
 /// - NUL characters
 /// - absolute paths (`/etc/passwd`, `\windows\...`, `C:\...`)
-/// - parent directory traversal (`..`)
+/// - parent directory traversal (`..`, and the Windows-normalized forms `.. `
+///   and `...`, which Win32 strips to `..`)
 /// - empty path segments after stripping trailing directory slashes
+/// - Windows reserved device names (`CON`, `NUL`, `COM1`, ...), in any letter
+///   case and with or without an extension
+/// - colons in any segment beyond the drive-prefix check (alternate data
+///   streams like `file.txt:stream`)
+///
+/// The segment rules are `safe_path::segment_problem`'s, so both extractors
+/// enforce the same Windows-aware name checks.
 pub fn sanitize_archive_entry_name(raw_name: &str) -> Result<PathBuf> {
     if raw_name.trim().is_empty() {
         bail!("archive contains an entry with a blank name");
@@ -77,8 +85,14 @@ pub fn sanitize_archive_entry_name(raw_name: &str) -> Result<PathBuf> {
         if part == ".." {
             bail!("archive entry attempts directory traversal: {raw_name}");
         }
-        if part.trim().is_empty() {
-            bail!("archive entry has a whitespace-only segment: {raw_name}");
+        // Windows strips trailing dots and spaces from every path component,
+        // so segments like ".. ", "..." or "con." normalize to traversal or
+        // reserved device names there. `safe_path::segment_problem` already
+        // refuses dot/space-only names, separators, colons (alternate data
+        // streams), control characters and device names — this sanitizer
+        // applies the same rules to every segment.
+        if let Some(problem) = crate::safe_path::segment_problem(Some(part)) {
+            bail!("archive entry has an unsafe segment ({problem}): {raw_name}");
         }
         clean.push(part);
     }
@@ -222,6 +236,32 @@ mod tests {
             sanitize_archive_entry_name(r"USRDIR\mod\EBOOT.BIN").unwrap(),
             PathBuf::from("USRDIR/mod/EBOOT.BIN")
         );
+    }
+
+    #[test]
+    fn rejects_windows_normalized_and_device_name_segments() {
+        // Windows strips trailing dots and spaces from a component, so these
+        // all normalize to `..` (zip-slip) there.
+        assert!(sanitize_archive_entry_name("dir/.. /evil.bin").is_err());
+        assert!(sanitize_archive_entry_name("dir/../evil.bin").is_err());
+        assert!(sanitize_archive_entry_name("dir/.../evil.bin").is_err());
+        assert!(sanitize_archive_entry_name("dir/. ./evil.bin").is_err());
+
+        // Reserved device names, in any letter case, with or without an
+        // extension.
+        assert!(sanitize_archive_entry_name("CON.txt").is_err());
+        assert!(sanitize_archive_entry_name("con").is_err());
+        assert!(sanitize_archive_entry_name("mod/Nul").is_err());
+        assert!(sanitize_archive_entry_name("mod/com1.bin").is_err());
+        assert!(sanitize_archive_entry_name(r"mod\LPT9").is_err());
+
+        // Alternate data stream colons are refused beyond the drive check.
+        assert!(sanitize_archive_entry_name("mod/file.txt:stream").is_err());
+
+        // Ordinary names keep passing: a trailing dot on a normal name is
+        // fine, and so are dots inside a name.
+        assert!(sanitize_archive_entry_name("mod/Game./notes.txt").is_ok());
+        assert!(sanitize_archive_entry_name("mod/EBOOT.BIN").is_ok());
     }
 
     #[test]

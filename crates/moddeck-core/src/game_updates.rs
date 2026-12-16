@@ -209,8 +209,8 @@ fn attr_of(e: &quick_xml::events::BytesStart<'_>, key: &str) -> Option<String> {
     e.attributes()
         .flatten()
         .find(|a| a.key.as_ref().eq_ignore_ascii_case(key.as_bytes()))
-        .map(|a| a.value.to_vec())
-        .and_then(|v| String::from_utf8(v).ok())
+        .and_then(|a| a.unescape_value().ok())
+        .map(|v| v.into_owned())
 }
 
 /// Game title for the label: the title of the newest package, with any "(...)"
@@ -279,9 +279,14 @@ pub fn min_firmware(ps3_system_ver: Option<&str>) -> String {
     let Some(ver) = ps3_system_ver.filter(|v| !v.is_empty()) else {
         return String::new();
     };
+    // Count in characters, never bytes: a non-ASCII value from the remote XML
+    // must not panic on a mid-character byte index.
     let trimmed = ver.trim_start_matches('0');
-    let count = trimmed.len().min(ver.len().saturating_sub(3));
-    trimmed[..count].to_string()
+    let count = trimmed
+        .chars()
+        .count()
+        .min(ver.chars().count().saturating_sub(3));
+    trimmed.chars().take(count).collect()
 }
 
 /// File name part of a URL, without the query string. Empty if the URL is

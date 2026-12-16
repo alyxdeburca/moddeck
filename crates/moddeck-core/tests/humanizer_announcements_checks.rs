@@ -307,3 +307,35 @@ fn empty_tag_gives_no_title() {
     assert!(get_clean_title(&patch).is_none(), "no packages, no title");
     assert!(to_rows(&patch, None).is_empty());
 }
+
+// Audit R4: a non-ASCII ps3_system_ver from the remote XML must never panic
+// on a mid-character byte index (min_firmware used to slice by bytes).
+#[test]
+fn min_firmware_survives_non_ascii_versions() {
+    assert_eq!(min_firmware(Some("éé00")), "é", "cuts on a char boundary");
+    assert_eq!(min_firmware(Some("é")), "");
+    assert_eq!(min_firmware(Some("日本語00")), "日本");
+    // The ASCII cases keep the documented behavior.
+    assert_eq!(min_firmware(Some("04.8800")), "4.88");
+    assert_eq!(min_firmware(Some("0004.8800")), "4.8800");
+    assert_eq!(min_firmware(Some("")), "");
+    assert_eq!(min_firmware(None), "");
+    assert_eq!(min_firmware(Some("12")), "");
+}
+
+// Audit 045 low: XML attribute values are entity-unescaped, so a URL with a
+// query string parsed from `&amp;` survives to the download.
+#[test]
+fn attribute_entities_are_unescaped() {
+    let xml = r#"<titlepatch titleid="NPUB30024" status="1">
+  <tag>
+    <package version="01.00" size="1234" sha1sum="abc" url="http://x/y/a.pkg?c=1&amp;d=2" ps3_system_ver="04.8800">
+      <paramsfo><TITLE>Some &amp; Game</TITLE></paramsfo>
+    </package>
+  </tag>
+</titlepatch>"#;
+    let patch = try_parse(xml).expect("valid XML parses");
+    assert_eq!(patch.titleid.as_deref(), Some("NPUB30024"));
+    let rows = to_rows(&patch, None);
+    assert_eq!(rows[0].url, "http://x/y/a.pkg?c=1&d=2");
+}

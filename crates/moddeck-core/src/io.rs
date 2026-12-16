@@ -9,7 +9,12 @@ fn is_rooted_path(p: &str) -> bool {
     if trimmed.is_empty() {
         return false;
     }
-    if trimmed.starts_with('/') || trimmed.starts_with('\\') {
+    if trimmed.starts_with('/') {
+        return true;
+    }
+    // A leading backslash is a root only on Windows (UNC paths); on Unix it
+    // is an ordinary file name character.
+    if cfg!(target_os = "windows") && trimmed.starts_with('\\') {
         return true;
     }
     let bytes = trimmed.as_bytes();
@@ -42,7 +47,12 @@ pub fn resolve_user_data_root(
     }
     if is_rooted(home_folder) {
         let home = home_folder.unwrap();
-        if home.contains('\\') {
+        // The `.config` suffix takes the home path's own style: a Windows
+        // profile path (backslash separators) gets a backslash, everything
+        // else a slash — a Unix home that merely contains a backslash
+        // somewhere must not be treated as Windows-style.
+        let windows_style = home.contains('\\') && !home.contains('/');
+        if windows_style {
             return format!("{}\\.config", home.trim_end_matches('\\'));
         }
         return format!("{}/.config", home.trim_end_matches('/'));
@@ -54,12 +64,13 @@ pub fn resolve_user_data_root(
 pub fn user_data_root() -> String {
     #[cfg(target_os = "windows")]
     {
-        let appdata = std::env::var("APPDATA")
-            .ok()
-            .filter(|v| !v.trim().is_empty());
+        // Only a usable (rooted) value may win, or a non-rooted APPDATA
+        // discards the USERPROFILE-derived fallback and the root silently
+        // becomes HOME\.config.
+        let appdata = std::env::var("APPDATA").ok().filter(|v| is_rooted_path(v));
         let profile = std::env::var("USERPROFILE")
             .ok()
-            .filter(|v| !v.trim().is_empty());
+            .filter(|v| is_rooted_path(v));
         let fallback_appdata = profile
             .as_deref()
             .map(|p| format!("{}\\AppData\\Roaming", p.trim_end_matches('\\')));
@@ -72,16 +83,18 @@ pub fn user_data_root() -> String {
     #[cfg(target_os = "macos")]
     {
         let home = std::env::var("HOME").ok();
-        let xdg = std::env::var("XDG_CONFIG_HOME").ok();
+        // The standard macOS layout wins over a stray XDG_CONFIG_HOME (the
+        // module contract is application data, then XDG, then home), and a
+        // non-rooted XDG value may never discard the Application Support
+        // fallback.
+        let xdg = std::env::var("XDG_CONFIG_HOME")
+            .ok()
+            .filter(|v| is_rooted_path(v));
         let mac_app_support = home
             .as_deref()
             .filter(|h| is_rooted_path(h))
             .map(|h| format!("{}/Library/Application Support", h.trim_end_matches('/')));
-        resolve_user_data_root(
-            xdg.as_deref().or(mac_app_support.as_deref()),
-            None,
-            home.as_deref(),
-        )
+        resolve_user_data_root(mac_app_support.as_deref(), xdg.as_deref(), home.as_deref())
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
@@ -176,6 +189,18 @@ impl UserFolders {
     pub fn from_root(root: &str) -> Self {
         let sep = if root.contains('\\') { '\\' } else { '/' };
         let root = root.trim_end_matches(['/', '\\']);
+        if root.is_empty() {
+            // No usable root (an empty or "/" root resolved here): derive
+            // nothing rather than a path under the file system root.
+            return Self {
+                app_data: String::new(),
+                settings_data: String::new(),
+                backup_files_data: String::new(),
+                backup_files: String::new(),
+                xbox_profiles: String::new(),
+                logs: String::new(),
+            };
+        }
         let app_data = format!("{root}{sep}ModDeck");
         Self {
             app_data: app_data.clone(),
@@ -230,6 +255,35 @@ mod resolve {
             resolve_user_data_root(None, None, Some("/home/alyx/")),
             "/home/alyx/.config"
         );
+    }
+
+    // Audit 039: a Unix home that contains a backslash somewhere keeps the
+    // slash separator, and a leading backslash is not a root on Unix.
+    #[cfg(not(target_os = "windows"))]
+    #[test]
+    fn unix_home_is_never_windows_style_by_accident() {
+        assert_eq!(
+            resolve_user_data_root(None, None, Some("/ho\\me/alyx")),
+            "/ho\\me/alyx/.config",
+            "a Unix home keeps the slash separator even with a backslash in it"
+        );
+        assert_eq!(
+            resolve_user_data_root(Some("\\backslash-name"), None, None),
+            "\\backslash-name",
+            "a leading backslash is an ordinary Unix name, not a root"
+        );
+    }
+
+    // Audit 039 medium: an empty root derives nothing instead of paths under
+    // the file system root ("/ModDeck").
+    #[test]
+    fn an_empty_root_derives_nothing() {
+        let f = UserFolders::from_root("");
+        assert_eq!(f.app_data, "");
+        assert_eq!(f.settings_data, "");
+        assert_eq!(f.logs, "");
+        let root = UserFolders::from_root("/");
+        assert_eq!(root.app_data, "", "a \"/\" root derives nothing either");
     }
 
     #[test]

@@ -104,6 +104,8 @@ pub const FETCHABLE: &[(&str, &str)] = &[
     ("ps3/packages/themes", PACKAGES_THEMES_DATA_PS3),
     ("ps3/cheats/games", GAMES_DATA_PS3),
     ("ps4/homebrew", HOMEBREW_DATA_PS4),
+    ("game-saves", GAME_SAVES_DATA),
+    ("moddeck-releases", MODDECK_LATEST_RELEASE_API),
     ("xbox360/game-mods", GAME_MODS_DATA_XBOX),
     ("xbox360/homebrew", HOMEBREW_DATA_XBOX),
     ("xbox360/trainers", TRAINERS_DATA_XBOX),
@@ -137,9 +139,14 @@ mod pinned {
             "https://db.modco.ie/data/ps3/cheats/game-cheats/1942 Joint Strike US-NPUB30024-01.00.json"
         );
         for (key, url) in FETCHABLE {
+            // Everything comes from the ModDeck database over HTTPS, except
+            // the GitHub Releases API (the updater's feed, also dumped by
+            // `dump-fixtures` so its JSON shape is a fixture like the rest).
+            let allowed = url.starts_with("https://db.modco.ie/")
+                || *key == "moddeck-releases" && url.starts_with("https://api.github.com/");
             assert!(
-                url.starts_with("https://db.modco.ie/"),
-                "FETCHABLE entry {key} must point to db.modco.ie, got {url}"
+                allowed,
+                "FETCHABLE entry {key} must point to db.modco.ie (or the pinned GitHub API), got {url}"
             );
         }
     }

@@ -1229,6 +1229,13 @@ fn rename_rejects_path_as_name() {
             && rename_name_problem(None).is_err(),
         "empty names and None are refused too"
     );
+    // Audit 056: the name is an FTP RNTO target — CR/LF and other control
+    // characters would inject commands into the control stream.
+    assert!(rename_name_problem(Some("a\r\nDELE b")).is_err());
+    assert!(rename_name_problem(Some("a\u{0}b")).is_err());
+    assert!(rename_name_problem(Some("\u{1f}x")).is_err());
+    assert!(rename_name_problem(Some("   ")).is_err());
+    assert!(rename_name_problem(Some("valid_name.sprx")).is_ok());
 }
 
 // ConsoleFileWrite.RemoteGuardOffByDefault

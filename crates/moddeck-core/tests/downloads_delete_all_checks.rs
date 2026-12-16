@@ -156,3 +156,88 @@ fn execute_missing_folder_is_empty() {
     );
     assert!(!missing.exists(), "Execute must not create the folder");
 }
+
+// Audit R2: Delete All must never leave the downloads root through a
+// symlinked directory, and a symlink cycle must not hang the walk.
+#[cfg(unix)]
+#[test]
+fn execute_delete_all_never_follows_symlinked_directories() {
+    let scratch = std::env::temp_dir().join(format!("moddeck-dda-symlink-{}", std::process::id()));
+    std::fs::remove_dir_all(&scratch).ok();
+    let root = scratch.join("downloads");
+    let outside = scratch.join("outside");
+    std::fs::create_dir_all(&root).expect("the downloads root is created");
+    std::fs::create_dir_all(&outside).expect("the outside folder is created");
+    std::fs::write(root.join("keep.zip"), "inside").expect("keep.zip is written");
+    std::fs::write(outside.join("victim.zip"), "outside").expect("victim.zip is written");
+    std::os::unix::fs::symlink(&outside, root.join("link"))
+        .expect("the symlinked directory is created");
+
+    let result = execute_delete_all(&root.to_string_lossy());
+
+    assert_eq!(
+        result.deleted,
+        vec![root.join("keep.zip").to_string_lossy().to_string()],
+        "only the zip physically inside the root is deleted"
+    );
+    assert!(
+        outside.join("victim.zip").exists(),
+        "the zip outside the root is untouched"
+    );
+    assert!(result.list_error.is_none(), "the listing itself worked");
+
+    // A cycle (root/cycle -> root) is a symlink, so the walk ends instead of
+    // looping forever.
+    std::os::unix::fs::symlink(&root, root.join("cycle")).expect("the cycle symlink is created");
+    let result = execute_delete_all(&root.to_string_lossy());
+    assert!(
+        result.list_error.is_none(),
+        "the cycle did not error the walk"
+    );
+
+    std::fs::remove_dir_all(&scratch).ok();
+}
+
+// Audit 039 medium: a subfolder that cannot be listed must surface as a
+// listing error (nothing was fully listed, so nothing may be deleted).
+#[cfg(unix)]
+#[test]
+fn execute_delete_all_reports_unreadable_subfolders() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let root = std::env::temp_dir().join(format!("moddeck-dda-locked-{}", std::process::id()));
+    std::fs::remove_dir_all(&root).ok();
+    let sub = root.join("locked");
+    std::fs::create_dir_all(&sub).expect("the subfolder is created");
+    std::fs::write(sub.join("a.zip"), "x").expect("a.zip is written");
+    std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o000))
+        .expect("the subfolder is locked");
+
+    // As root the permission check does not bite; skip instead of failing.
+    let locked_writes_denied = std::fs::read_dir(&sub).is_err();
+    if locked_writes_denied {
+        let result = execute_delete_all(&root.to_string_lossy());
+        assert!(
+            result.list_error.is_some(),
+            "an unreadable subfolder is a listing error"
+        );
+        assert_eq!(
+            result.deleted.len(),
+            0,
+            "nothing is deleted when the listing fails"
+        );
+    }
+
+    // Unlock first: the test process cannot look inside the locked folder
+    // either, so the zip's survival is checked after the permissions are
+    // restored.
+    std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o755))
+        .expect("the subfolder is unlocked");
+    if locked_writes_denied {
+        assert!(
+            sub.join("a.zip").exists(),
+            "the zip in the unreadable subfolder stays"
+        );
+    }
+    std::fs::remove_dir_all(&root).ok();
+}

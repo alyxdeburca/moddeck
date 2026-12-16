@@ -100,7 +100,7 @@ pub fn created_on_text(utc_unix_secs: i64) -> String {
         h => (h - 12, "PM"),
     };
     format!(
-        "{}/{}/{} {:02}:{:02}:{:02} {}",
+        "{}/{}/{} {}:{:02}:{:02} {}",
         d.month(),
         d.day(),
         d.year(),
@@ -124,6 +124,10 @@ pub mod boot_plugins_file {
     /// .NET semantics (probed against Mono): every break terminates the line
     /// in progress; "a\n" → ["a"], "\n" → [""], "a\n\n" → ["a", ""].
     pub fn parse_lines(text: &str) -> Vec<String> {
+        // A UTF-8 BOM on the first line would otherwise become part of the
+        // first plugin path (trim does not remove U+FEFF): strip it, as .NET
+        // readers do when they detect the encoding.
+        let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
         if text.is_empty() {
             return Vec::new();
         }
@@ -238,15 +242,33 @@ pub mod boot_plugins_file {
 
     /// Write a local boot_plugins.txt, creating its folder if needed. Plain
     /// UTF-8 without a byte order mark, since the console reads the file as
-    /// raw text.
+    /// raw text. The bytes go through a sibling temporary file first and are
+    /// renamed over the destination only after a successful sync, so a crash
+    /// or a full disk mid-write leaves the previous plugin list intact.
     pub fn write_file(local_path: &str, lines: &[Option<&str>]) -> Result<(), std::io::Error> {
+        use std::io::Write;
+
         if local_path.is_empty() {
             panic!("localPath is empty");
         }
-        if let Some(parent) = std::path::Path::new(local_path).parent() {
+        let path = std::path::Path::new(local_path);
+        if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
         // UTF-8 without BOM is Rust's native string encoding on write.
-        std::fs::write(local_path, serialize(lines, None))
+        let bytes = serialize(lines, None);
+        let temp = path.with_extension(format!("txt.tmp-{}", std::process::id()));
+        let write = (|| -> std::io::Result<()> {
+            let mut file = std::fs::File::create(&temp)?;
+            file.write_all(bytes.as_bytes())?;
+            file.sync_all()?;
+            drop(file);
+            std::fs::rename(&temp, path)
+        })();
+        if write.is_err() {
+            // Never leave the temporary file behind on a failed write.
+            let _ = std::fs::remove_file(&temp);
+        }
+        write
     }
 }

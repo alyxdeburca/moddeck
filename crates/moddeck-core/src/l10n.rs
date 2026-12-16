@@ -1639,9 +1639,7 @@ mod embedded_l10n_tests {
         assert!(problem.is_none(), "parse problem: {problem:?}");
         assert_eq!(values.get("LABEL_BACK").map(String::as_str), Some("Back"));
         assert_eq!(
-            values
-                .get("ERROR_OCCURRED")
-                .map(String::as_str),
+            values.get("ERROR_OCCURRED").map(String::as_str),
             Some("<a href=\"https://example.com/issue\">opening a new issue</a> failed")
         );
         assert_eq!(

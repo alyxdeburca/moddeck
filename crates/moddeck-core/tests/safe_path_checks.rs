@@ -321,3 +321,19 @@ fn shell_paths() {
     assert!(!is_safe_shell_path(Some("/x\"y")));
     assert!(!is_safe_shell_path(Some("/x\u{1}y")));
 }
+
+// Audit 041 M3: the reserved-device check is case-blind, as it is on Windows.
+#[test]
+fn device_names_match_without_case() {
+    assert!(!is_safe_child_name(Some("con")));
+    assert!(!is_safe_child_name(Some("Con")));
+    assert!(!is_safe_child_name(Some("nul")));
+    assert!(!is_safe_child_name(Some("NUL.txt")));
+    assert!(!is_safe_child_name(Some("aux.")));
+    assert!(!is_safe_child_name(Some("com1")));
+    assert!(!is_safe_child_name(Some("lpt9.bin")));
+    assert!(!is_safe_child_name(Some("conin$")));
+    // Non-reserved names that merely contain device-like text still pass.
+    assert!(is_safe_child_name(Some("console")));
+    assert!(is_safe_child_name(Some("com100")));
+}

@@ -817,7 +817,7 @@ pub mod log_retention {
                 let _ = std::fs::rename(&self.path, format!("{folder}/{archive}"));
             }
 
-            self.prune_archives(folder)?;
+            self.prune_archives(folder);
 
             let mut file = std::fs::OpenOptions::new()
                 .create(true)
@@ -833,21 +833,23 @@ pub mod log_retention {
 
         /// Deletes only the archives the planner names: all but the newest
         /// [`MAX_ARCHIVES`]. latest.log and other names are never deleted.
-        /// Never throws.
-        fn prune_archives(&self, folder: &str) -> Result<()> {
+        /// Best effort, like the C# `PruneArchives` catching its own
+        /// exceptions: an unreadable log folder only skips the prune and
+        /// never disables the log itself.
+        fn prune_archives(&self, folder: &str) {
             let mut names = Vec::new();
-            for entry in std::fs::read_dir(folder)? {
-                let entry = entry?;
-                if entry.file_type()?.is_file()
-                    && let Some(name) = entry.file_name().to_str()
-                {
-                    names.push(Some(name.to_string()));
+            if let Ok(entries) = std::fs::read_dir(folder) {
+                for entry in entries.flatten() {
+                    if entry.file_type().is_ok_and(|t| t.is_file())
+                        && let Some(name) = entry.file_name().to_str()
+                    {
+                        names.push(Some(name.to_string()));
+                    }
                 }
             }
             for name in archives_to_prune(&names, MAX_ARCHIVES) {
                 let _ = std::fs::remove_file(format!("{folder}/{name}"));
             }
-            Ok(())
         }
 
         /// The file this log writes to (`FileErrorLog.FilePath`).
@@ -1006,11 +1008,27 @@ pub mod updater {
         }
     }
 
-    fn host_of(uri: &str) -> Option<String> {
+    pub(crate) fn host_of(uri: &str) -> Option<String> {
         // Minimal authority parse of an absolute https URI (the C# took a
-        // `Uri` and read Host, which is already lower-cased).
-        let rest = uri.strip_prefix("https://")?;
-        let authority = rest.split(['/', '?', '#']).next()?;
+        // `Uri` and read Host, which is already lower-cased). The parse must
+        // agree with the `url` crate the downloader uses: for special schemes
+        // a `\` also ends the authority (so `https://evil.example\@github.com`
+        // resolves `evil.example`), and tab/newline are stripped from a URL
+        // while any other control character or space makes the host invalid.
+        // The scheme is matched without case (`Uri.Scheme` is case-blind).
+        const PREFIX: &[u8; 8] = b"https://";
+        let bytes = uri.as_bytes();
+        if bytes.len() < PREFIX.len() || !bytes[..PREFIX.len()].eq_ignore_ascii_case(PREFIX) {
+            return None;
+        }
+        let rest = &uri[PREFIX.len()..];
+        if rest
+            .chars()
+            .any(|c| c.is_whitespace() || c.is_ascii_control())
+        {
+            return None;
+        }
+        let authority = rest.split(['/', '\\', '?', '#']).next()?;
         let authority = authority.rsplit('@').next()?; // drop user info
         let host = authority.split(':').next()?; // drop port
         if host.is_empty() {
@@ -1164,6 +1182,15 @@ pub mod updater {
                 } else {
                     0
                 };
+                // A zero match names no target OS/architecture: refuse it, so
+                // a windows .exe/.dmg is never installed on another platform
+                // and an incompatible release reports no asset at all. The
+                // one exception is the documented legacy fallback of
+                // ParseLatestReleaseJson (target "linux-mono"): any .zip
+                // still wins there when the legacy asset is absent.
+                if match_score == 0 && exact_token != "linux-mono" {
+                    continue;
+                }
                 let score = match_score + ext_bonus;
                 if best_zip.is_none_or(|(_, best_score)| score > best_score) {
                     best_zip = Some((token, score));
@@ -1687,7 +1714,9 @@ pub mod io_extensions {
 
         let mut candidate = file_name.to_string();
         let mut i = 0;
-        while Path::new(&candidate).exists() {
+        // File.Exists is false for a folder: a directory named like the file
+        // does not force a "-1" suffix (the C# parity).
+        while Path::new(&candidate).is_file() {
             i += 1;
             let name = format!("{base}-{i}{extension}");
             candidate = if directory.is_empty() {
@@ -1926,5 +1955,113 @@ mod sha256_known_answers {
         );
         assert!(cmd.contains("set \"OLD_PID=42\""));
         assert!(cmd.contains("moddeck.exe"));
+    }
+
+    /// A release without an asset matching the target OS/arch reports no
+    /// asset at all: a foreign-platform installer is never selected.
+    #[test]
+    fn foreign_platform_assets_are_never_selected() {
+        use super::updater::parse_latest_release_json_for_target;
+
+        let json = r#"{
+            "tag_name": "v1.0.0",
+            "assets": [
+                {"name": "ModDeck-1.0.0-windows-x86_64-setup.exe", "browser_download_url": "https://github.com/a/m/releases/download/v1.0.0/setup.exe"},
+                {"name": "ModDeck-1.0.0-macos-aarch64.dmg", "browser_download_url": "https://github.com/a/m/releases/download/v1.0.0/moddeck.dmg"}
+            ]
+        }"#;
+
+        let lin = parse_latest_release_json_for_target(Some(json), "linux", "x86_64").unwrap();
+        assert!(
+            lin.asset_name.is_none() && lin.asset_download_url.is_none(),
+            "a linux target selects nothing from a windows/macos-only release"
+        );
+
+        // The legacy linux-mono fallback keeps its documented behavior: any
+        // .zip still wins when no linux-mono asset exists.
+        let zips = r#"{
+            "tag_name": "v1.0.0",
+            "assets": [
+                {"name": "ModDeck.zip", "browser_download_url": "https://github.com/a/m/releases/download/v1.0.0/ModDeck.zip"}
+            ]
+        }"#;
+        let legacy = super::updater::parse_latest_release_json(Some(zips)).unwrap();
+        assert_eq!(legacy.asset_name.as_deref(), Some("ModDeck.zip"));
+    }
+}
+
+#[cfg(test)]
+mod updater_uri_allowlist_tests {
+    use super::updater::{host_of, is_allowed_download_uri};
+
+    // The scheme is matched without case, as Uri.Scheme was.
+    #[test]
+    fn scheme_case_is_ignored() {
+        assert!(is_allowed_download_uri(Some("HTTPS://github.com/a/b")));
+        assert!(is_allowed_download_uri(Some("Https://api.github.com/")));
+        assert!(!is_allowed_download_uri(Some("HTTP://github.com/a/b")));
+    }
+
+    // Audit R1: `\` ends the authority for special schemes, so the host the
+    // downloader (url crate) resolves must be the host that is checked.
+    #[test]
+    fn backslash_authority_cannot_smuggle_a_host() {
+        assert!(!is_allowed_download_uri(Some(
+            "https://evil.example\\@github.com/file.zip"
+        )));
+        assert!(!is_allowed_download_uri(Some(
+            "https://evil.example\\github.com/file.zip"
+        )));
+        assert_eq!(
+            host_of("https://evil.example\\@github.com/x"),
+            Some("evil.example".to_string()),
+            "the parsed host is the one the downloader would connect to"
+        );
+    }
+
+    // User info alone is fine: the real host after '@' decides.
+    #[test]
+    fn user_info_drops_out_of_the_host() {
+        assert!(is_allowed_download_uri(Some("https://user@github.com/a/b")));
+        assert!(!is_allowed_download_uri(Some(
+            "https://user@evil.example/a/b"
+        )));
+        assert_eq!(
+            host_of("https://user@GitHub.com:443/a/b").as_deref(),
+            Some("github.com")
+        );
+    }
+
+    #[test]
+    fn control_characters_and_whitespace_are_refused() {
+        // WHATWG strips tab/newline before parsing, so the checked text would
+        // differ from the text the downloader parses.
+        assert!(!is_allowed_download_uri(Some(
+            "https://evil.example\t@github.com/x"
+        )));
+        assert!(!is_allowed_download_uri(Some("https://evil .example/x")));
+        assert!(!is_allowed_download_uri(Some(
+            "https://evil.example\u{0}/x"
+        )));
+    }
+
+    #[test]
+    fn allowed_and_disallowed_hosts() {
+        assert!(is_allowed_download_uri(Some(
+            "https://github.com/alyxdeburca/moddeck/releases/latest"
+        )));
+        assert!(is_allowed_download_uri(Some(
+            "https://release-assets.githubusercontent.com/x"
+        )));
+        assert!(is_allowed_download_uri(Some(
+            "https://objects.githubusercontent.com/x"
+        )));
+        assert!(!is_allowed_download_uri(Some("https://evil.example/x")));
+        assert!(!is_allowed_download_uri(Some(
+            "http://github.com/alyxdeburca/moddeck/releases/latest"
+        )));
+        assert!(!is_allowed_download_uri(None));
+        assert!(!is_allowed_download_uri(Some("https://")));
+        assert!(!is_allowed_download_uri(Some("notaurl")));
     }
 }

@@ -3,6 +3,7 @@
 //! Fixtures under `tests/fixtures/db/` verify every JSON payload schema.
 
 use anyhow::Result;
+use moddeck_core::enums::Platform;
 use moddeck_core::models::*;
 use serde_json::Value;
 
@@ -159,5 +160,115 @@ fn mod_item_round_trip_is_stable() -> Result<()> {
         data.library[0].download_files.len(),
         round.library[0].download_files.len()
     );
+    Ok(())
+}
+
+// Audit R6: an explicit `"Field": null` must not abort the whole feed parse
+// (Newtonsoft tolerated it); `#[serde(default)]` alone only covers missing
+// fields, so every non-Option field carries a null-to-default deserializer.
+#[test]
+fn explicit_nulls_do_not_abort_feed_parsing() -> Result<()> {
+    let mods: ModsData = serde_json::from_str(
+        r#"{
+            "Library": [{
+                "Platform": null, "Id": null, "CategoryId": null, "Name": null,
+                "FirmwareType": null, "Region": null, "CreatedBy": null,
+                "SubmittedBy": null, "Version": null, "GameMode": null,
+                "ModType": null, "Description": null,
+                "DownloadFiles": [{
+                    "Name": null, "Region": null, "Version": null,
+                    "LastUpdated": null, "Url": null, "InstallPaths": null
+                }]
+            }]
+        }"#,
+    )?;
+    assert_eq!(mods.library.len(), 1);
+    let item = &mods.library[0];
+    assert_eq!(item.id, 0);
+    assert_eq!(item.name, "");
+    assert_eq!(item.firmware_type, "n/a");
+    assert_eq!(item.region, "n/a");
+    assert_eq!(item.created_by, "Unknown");
+    assert_eq!(item.download_files.len(), 1);
+    assert_eq!(
+        item.download_files[0].region, "n/a",
+        "a null Region falls back to the documented n/a"
+    );
+    assert_eq!(item.download_files[0].install_paths.len(), 0);
+
+    // The collection roots and the remaining endpoint DTOs are null-tolerant too.
+    let categories: CategoriesData =
+        serde_json::from_str(r#"{"LastUpdated": null, "Categories": null}"#)?;
+    assert!(categories.categories.is_empty());
+    let packages: PackagesData = serde_json::from_str(r#"{"Category": null, "Packages": null}"#)?;
+    assert!(packages.packages.is_empty());
+    let trainers: TrainersData = serde_json::from_str(r#"{"Library": null}"#)?;
+    assert!(trainers.library.is_empty());
+    let saves: GameSavesData = serde_json::from_str(r#"{"GameSaves": null}"#)?;
+    assert!(saves.game_saves.is_empty());
+    let apps: AppsData = serde_json::from_str(r#"{"Library": null}"#)?;
+    assert!(apps.library.is_empty());
+    let cheats: GamesDataPs3 = serde_json::from_str(
+        r#"{"Games": [{"Game": null, "Region": null, "Version": null, "File": null}]}"#,
+    )?;
+    assert_eq!(cheats.games.len(), 1);
+    assert_eq!(cheats.games[0].file, "");
+    let patches: GamePatchesData = serde_json::from_str(r#"{"GamePatches": null}"#)?;
+    assert!(patches.game_patches.is_empty());
+    let favorites: FavoriteGamesData = serde_json::from_str(
+        r#"{"Favorites": [{"CategoryId": null, "Message": null, "ImageUrl": null, "Platform": null}]}"#,
+    )?;
+    assert_eq!(favorites.favorites[0].category_id, "");
+    let mod_favorites: FavoriteModsData = serde_json::from_str(
+        r#"{"Favorites": [{"CategoryId": null, "ModId": null, "Name": null}]}"#,
+    )?;
+    assert_eq!(mod_favorites.favorites[0].mod_id, 0);
+    let stats: StatsData = serde_json::from_str(r#"{"totalDownloads": null, "totalMods": null}"#)?;
+    assert_eq!(stats.total_downloads, 0);
+    let backups: BackupFilesData = serde_json::from_str(
+        r#"{"BackupFiles": [{"Platform": null, "CategoryId": null, "FileName": null}]}"#,
+    )?;
+    assert_eq!(backups.backup_files.len(), 1);
+    assert_eq!(backups.backup_files[0].platform, Platform::Ps3);
+    let trainers_full: TrainersData = serde_json::from_str(
+        r#"{"Library": [{"TitleId": null, "Trainers": [{"Name": null, "Url": null, "InstallPaths": null, "Type": null}]}]}"#,
+    )?;
+    assert_eq!(
+        trainers_full.library[0].trainers[0].trainer_type(),
+        TrainerType::Xbdm
+    );
+    let patch: GamePatchesData = serde_json::from_str(
+        r#"{"GamePatches": [{"hash": null, "title_id": null, "patch": [{"author": null, "is_enabled": null, "name": null, "be32": null}]}]}"#,
+    )?;
+    assert!(!patch.game_patches[0].patch.as_ref().expect("patch kept")[0].is_enabled);
+    Ok(())
+}
+
+// One partial record must not kill the rest of a feed: omitted members are
+// defaulted exactly like Newtonsoft does.
+#[test]
+fn a_partial_record_does_not_abort_the_feed() -> Result<()> {
+    let mods: ModsData = serde_json::from_str(
+        r#"{
+            "Library": [
+                {"Name": "complete-ish", "Id": 5},
+                {"Name": "minimal"}
+            ]
+        }"#,
+    )?;
+    assert_eq!(mods.library.len(), 2);
+    assert_eq!(mods.library[0].id, 5);
+    assert_eq!(mods.library[1].firmware_type, "n/a");
+    assert!(mods.library[1].download_files.is_empty());
+
+    let packages: PackagesData = serde_json::from_str(r#"{"Packages": [{}]}"#)?;
+    assert!(packages.packages[0].is_name_missing());
+    assert!(packages.packages[0].is_url_missing());
+
+    let patches: GamePatchesData =
+        serde_json::from_str(r#"{"GamePatches": [{"patch": [{"is_enabled": true}]}]}"#)?;
+    let entry = &patches.game_patches[0].patch.as_ref().expect("patch kept")[0];
+    assert!(entry.is_enabled);
+    assert_eq!(entry.author, None);
     Ok(())
 }

@@ -4,7 +4,31 @@
 //! renames its fields accordingly. Defaults mirror the standard field defaults
 //! (e.g. `firmware_type = "n/a"`), and unknown properties are ignored.
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
+
+/// Newtonsoft parity: one explicit `"Field": null` must not abort a whole
+/// feed parse. `#[serde(default)]` covers missing fields, but a present
+/// `null` still fails strict deserialization, so non-`Option` fields carry
+/// this helper: a `null` (or a missing field) becomes `Default::default()`.
+fn null_to_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Default + Deserialize<'de>,
+{
+    let value: Option<T> = Deserialize::deserialize(deserializer)?;
+    Ok(value.unwrap_or_default())
+}
+
+/// The same null tolerance for a region that C# default-populates to "n/a".
+fn null_to_default_na<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    match Option::<String>::deserialize(deserializer)? {
+        Some(value) => Ok(value),
+        None => Ok(default_na()),
+    }
+}
 
 /// Library category type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,11 +57,13 @@ impl CategoryType {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CategoryItem {
+    #[serde(default, deserialize_with = "null_to_default")]
     pub id: String,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub title: String,
     #[serde(rename = "Type")]
     pub kind: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub regions: Vec<String>,
 }
 
@@ -51,16 +77,18 @@ impl CategoryItem {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "PascalCase")]
 pub struct DownloadFiles {
+    #[serde(default, deserialize_with = "null_to_default")]
     pub name: String,
-    /// C# default-populates "n/a" when the JSON omits it.
-    #[serde(default = "default_na")]
+    /// C# default-populates "n/a" when the JSON omits it (a null too).
+    #[serde(default = "default_na", deserialize_with = "null_to_default_na")]
     pub region: String,
     #[serde(default)]
     pub version: Option<String>,
     #[serde(default)]
     pub last_updated: Option<String>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub url: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub install_paths: Vec<String>,
 }
 
@@ -116,14 +144,20 @@ impl DownloadFiles {
 pub struct ModItemData {
     #[serde(default)]
     pub platform: Option<String>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub id: i64,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub category_id: String,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub name: String,
-    #[serde(default = "default_na")]
+    #[serde(default = "default_na", deserialize_with = "null_to_default_na")]
     pub firmware_type: String,
-    #[serde(default = "default_na")]
+    #[serde(default = "default_na", deserialize_with = "null_to_default_na")]
     pub region: String,
-    #[serde(default = "default_unknown")]
+    #[serde(
+        default = "default_unknown",
+        deserialize_with = "null_to_default_unknown"
+    )]
     pub created_by: String,
     #[serde(default)]
     pub submitted_by: Option<String>,
@@ -143,14 +177,29 @@ fn default_unknown() -> String {
     "Unknown".to_string()
 }
 
+/// The same null tolerance for a created-by that C# default-populates to
+/// "Unknown".
+fn null_to_default_unknown<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    match Option::<String>::deserialize(deserializer)? {
+        Some(value) => Ok(value),
+        None => Ok(default_unknown()),
+    }
+}
+
 /// Port of `GameSaveItemData` (game saves for PS3 and Xbox 360).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct GameSaveItemData {
     #[serde(default)]
     pub platform: Option<String>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub id: i64,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub category_id: String,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub name: String,
     #[serde(default)]
     pub region: Option<String>,
@@ -176,11 +225,13 @@ pub struct GameSaveItemData {
 pub struct AppItemFile {
     #[serde(default)]
     pub last_updated: Option<String>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub name: String,
     #[serde(default)]
     pub version: Option<String>,
     #[serde(default)]
     pub playable_version: Option<String>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub install_path: String,
 }
 
@@ -190,12 +241,16 @@ impl AppItemFile {
         format!(
             "https://pkg-zone.com/download/ps4/{}/{}",
             title_id,
-            self.version.clone().unwrap_or_default()
+            self.version.as_deref().unwrap_or_default()
         )
     }
     /// Port of `GetFileName(titleId)`.
     pub fn file_name(&self, title_id: &str) -> String {
-        format!("{}/{}", title_id, self.version.clone().unwrap_or_default())
+        format!(
+            "{}/{}",
+            title_id,
+            self.version.as_deref().unwrap_or_default()
+        )
     }
 }
 
@@ -205,10 +260,16 @@ impl AppItemFile {
 pub struct AppItemData {
     #[serde(default)]
     pub platform: Option<String>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub id: i64,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub category_id: String,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub name: String,
-    #[serde(default = "default_unknown")]
+    #[serde(
+        default = "default_unknown",
+        deserialize_with = "null_to_default_unknown"
+    )]
     pub created_by: String,
     #[serde(default)]
     pub submitted_by: Option<String>,
@@ -253,7 +314,7 @@ impl Default for AppItemData {
 pub struct PackageItemData {
     /// Newtonsoft defaults a missing value-type `Id` to 0 — and most package
     /// entries omit it entirely (7239 of the first fixture's entries).
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub id: i64,
     #[serde(default)]
     pub category: Option<String>,
@@ -296,26 +357,27 @@ impl PackageItemData {
 pub struct TrainerItem {
     #[serde(default)]
     pub last_updated: Option<String>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub name: String,
     #[serde(default, rename = "Type")]
     pub kind: Option<String>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub url: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub install_paths: Vec<String>,
 }
 
 impl TrainerItem {
     /// Port of `TrainerItem.GetType` — Aurora else Xbdm.
     pub fn trainer_type(&self) -> TrainerType {
-        match self
+        if self
             .kind
             .as_deref()
-            .unwrap_or_default()
-            .to_ascii_lowercase()
-            .as_str()
+            .is_some_and(|kind| kind.eq_ignore_ascii_case("aurora"))
         {
-            "aurora" => TrainerType::Aurora,
-            _ => TrainerType::Xbdm,
+            TrainerType::Aurora
+        } else {
+            TrainerType::Xbdm
         }
     }
 }
@@ -332,6 +394,7 @@ pub enum TrainerType {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct TrainerGameItem {
+    #[serde(default, deserialize_with = "null_to_default")]
     pub title_id: String,
     #[serde(default)]
     pub description: Option<String>,
@@ -359,7 +422,7 @@ pub struct PatchEntry {
     pub author: Option<String>,
     #[serde(rename = "desc", default, skip_serializing_if = "Option::is_none")]
     pub desc: Option<String>,
-    #[serde(rename = "is_enabled")]
+    #[serde(rename = "is_enabled", default, deserialize_with = "null_to_default")]
     pub is_enabled: bool,
     #[serde(rename = "name")]
     pub name: Option<String>,
@@ -373,7 +436,7 @@ pub struct PatchEntry {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PatchWrite<T> {
-    #[serde(rename = "address")]
+    #[serde(rename = "address", default, deserialize_with = "null_to_default")]
     pub address: u32,
     #[serde(rename = "value")]
     pub value: T,
@@ -387,7 +450,7 @@ pub struct PatchWrite<T> {
 pub struct CategoriesData {
     #[serde(default)]
     pub last_updated: Option<String>,
-    #[serde(default, rename = "Categories")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "Categories")]
     pub categories: Vec<CategoryItem>,
 }
 
@@ -395,7 +458,7 @@ pub struct CategoriesData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModsData {
-    #[serde(default, rename = "Library")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "Library")]
     pub library: Vec<ModItemData>,
 }
 
@@ -405,7 +468,7 @@ pub struct ModsData {
 pub struct PackagesData {
     #[serde(default)]
     pub category: Option<String>,
-    #[serde(default, rename = "Packages")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "Packages")]
     pub packages: Vec<PackageItemData>,
 }
 
@@ -413,7 +476,7 @@ pub struct PackagesData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct TrainersData {
-    #[serde(default, rename = "Library")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "Library")]
     pub library: Vec<TrainerGameItem>,
 }
 
@@ -421,7 +484,7 @@ pub struct TrainersData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct GameSavesData {
-    #[serde(default, rename = "GameSaves")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "GameSaves")]
     pub game_saves: Vec<GameSaveItemData>,
 }
 
@@ -429,7 +492,7 @@ pub struct GameSavesData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct AppsData {
-    #[serde(default, rename = "Library")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "Library")]
     pub library: Vec<AppItemData>,
 }
 
@@ -437,7 +500,7 @@ pub struct AppsData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct GamesDataPs3 {
-    #[serde(default, rename = "Games")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "Games")]
     pub games: Vec<GameItemDataPs3>,
 }
 
@@ -445,13 +508,13 @@ pub struct GamesDataPs3 {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct GameItemDataPs3 {
-    #[serde(rename = "Game")]
+    #[serde(rename = "Game", default, deserialize_with = "null_to_default")]
     pub game: String,
-    #[serde(rename = "Region")]
+    #[serde(rename = "Region", default, deserialize_with = "null_to_default")]
     pub region: String,
-    #[serde(rename = "Version")]
+    #[serde(rename = "Version", default, deserialize_with = "null_to_default")]
     pub version: String,
-    #[serde(rename = "File")]
+    #[serde(rename = "File", default, deserialize_with = "null_to_default")]
     pub file: String,
 }
 
@@ -459,7 +522,7 @@ pub struct GameItemDataPs3 {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct GamePatchesData {
-    #[serde(default, rename = "GamePatches")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "GamePatches")]
     pub game_patches: Vec<GamePatchItemData>,
 }
 
@@ -469,7 +532,7 @@ pub struct GamePatchesData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct FavoriteGamesData {
-    #[serde(default, rename = "Favorites")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "Favorites")]
     pub favorites: Vec<FavoriteGame>,
 }
 
@@ -477,6 +540,7 @@ pub struct FavoriteGamesData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct FavoriteGame {
+    #[serde(default, deserialize_with = "null_to_default")]
     pub category_id: String,
     #[serde(default)]
     pub message: Option<String>,
@@ -490,7 +554,7 @@ pub struct FavoriteGame {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct FavoriteModsData {
-    #[serde(default, rename = "Favorites")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "Favorites")]
     pub favorites: Vec<FavoriteMod>,
 }
 
@@ -498,8 +562,9 @@ pub struct FavoriteModsData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct FavoriteMod {
+    #[serde(default, deserialize_with = "null_to_default")]
     pub category_id: String,
-    #[serde(rename = "ModId")]
+    #[serde(rename = "ModId", default, deserialize_with = "null_to_default")]
     pub mod_id: i64,
     #[serde(default)]
     pub name: Option<String>,
@@ -516,9 +581,9 @@ pub struct FavoriteMod {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatsData {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub total_downloads: i64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub total_mods: i64,
 }
 
@@ -528,6 +593,7 @@ pub struct StatsData {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BackupFile {
+    #[serde(deserialize_with = "null_to_default")]
     pub platform: crate::enums::Platform,
     pub category_id: Option<String>,
     pub file_name: Option<String>,
@@ -554,7 +620,7 @@ impl Default for BackupFile {
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BackupFilesData {
-    #[serde(default, rename = "BackupFiles")]
+    #[serde(default, deserialize_with = "null_to_default", rename = "BackupFiles")]
     pub backup_files: Vec<BackupFile>,
 }
 
@@ -568,20 +634,23 @@ impl BackupFilesData {
         file_name: &str,
         install_path: &str,
     ) -> Option<&BackupFile> {
+        // The lower-cased needles are computed once, not once per record.
+        let file_name_lc = file_name.to_ascii_lowercase();
+        let install_path_lc = install_path.to_ascii_lowercase();
         self.backup_files.iter().find(|item| {
             item.platform == platform
                 && item
                     .category_id
                     .as_deref()
                     .is_some_and(|c| c.eq_ignore_ascii_case(game_id))
-                && item.file_name.as_deref().is_some_and(|f| {
-                    f.to_ascii_lowercase()
-                        .contains(&file_name.to_ascii_lowercase())
-                })
-                && item.install_path.as_deref().is_some_and(|p| {
-                    p.to_ascii_lowercase()
-                        .contains(&install_path.to_ascii_lowercase())
-                })
+                && item
+                    .file_name
+                    .as_deref()
+                    .is_some_and(|f| f.to_ascii_lowercase().contains(&file_name_lc))
+                && item
+                    .install_path
+                    .as_deref()
+                    .is_some_and(|p| p.to_ascii_lowercase().contains(&install_path_lc))
         })
     }
 

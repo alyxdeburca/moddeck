@@ -295,3 +295,62 @@ fn backup_files_data_lookup_and_update() {
             .is_none()
     );
 }
+
+// Audit 055 medium: a BOM-prefixed boot_plugins.txt must not make the first
+// plugin undetectable (U+FEFF is not white space for trim()).
+#[test]
+fn read_file_strips_a_leading_utf8_bom() {
+    let dir = std::env::temp_dir().join(format!("moddeck-boot-bom-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("the folder is created");
+    let path = dir.join("boot_plugins.txt");
+    std::fs::write(
+        &path,
+        b"\xEF\xBB\xBF/dev_hdd0/plugins/x.sprx\r\n/dev_hdd0/plugins/y.sprx",
+    )
+    .expect("the BOM file is written");
+
+    let read = boot_plugins_file::read_file(path.to_str().unwrap()).unwrap();
+    assert_eq!(
+        read,
+        vec!["/dev_hdd0/plugins/x.sprx", "/dev_hdd0/plugins/y.sprx"]
+    );
+    assert!(
+        boot_plugins_file::contains_plugin(
+            &[read[0].as_str().into(), Some(read[1].as_str())],
+            "/dev_hdd0/plugins/x.sprx"
+        ),
+        "the first plugin is detected despite the BOM"
+    );
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+// Audit R7: write_file is atomic — the bytes go through a synced temporary
+// file and are renamed, so no temporary file is ever left behind.
+#[test]
+fn write_file_leaves_no_temporary_file_behind() {
+    let dir = std::env::temp_dir().join(format!("moddeck-boot-atomic-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("the folder is created");
+    let path = dir.join("boot_plugins.txt");
+
+    // An existing file is replaced in one piece.
+    std::fs::write(&path, "old content\n").expect("the old file is written");
+    boot_plugins_file::write_file(path.to_str().unwrap(), &[Some("/a.sprx")]).unwrap();
+    assert_eq!(
+        boot_plugins_file::read_file(path.to_str().unwrap()).unwrap(),
+        vec!["/a.sprx"]
+    );
+
+    // No sibling temporary file survives a successful write.
+    let leftovers: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|name| name.contains(".tmp-"))
+        .collect();
+    assert!(
+        leftovers.is_empty(),
+        "no temporary file is left behind, found: {leftovers:?}"
+    );
+
+    std::fs::remove_dir_all(&dir).ok();
+}

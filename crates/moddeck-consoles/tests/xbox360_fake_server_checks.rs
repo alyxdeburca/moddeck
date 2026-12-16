@@ -136,8 +136,15 @@ fn handle_xbdm(
             let _ = write!(writer, ".\r\n");
         } else if let Some(rest) = cmd.strip_prefix("getfileattributes name=\"") {
             let path = rest.trim_end_matches('"');
-            if files.lock().unwrap().contains_key(path) {
-                let _ = write!(writer, "200- OK\r\n");
+            let maybe = files.lock().unwrap().get(path).cloned();
+            if let Some(data) = maybe {
+                // 202 multiline form exercises the client's drain-until-"."
+                // resynchronization path.
+                let _ = write!(
+                    writer,
+                    "202- multiline response follows\r\nname=\"{path}\" directory sizehi=0x0 sizelo=0x{:X}\r\n.\r\n",
+                    data.len()
+                );
             } else {
                 let _ = write!(writer, "402- file not found\r\n");
             }
@@ -214,17 +221,38 @@ fn handle_xbdm(
         } else if cmd.starts_with("magicboot") || cmd == "shutdown" {
             let _ = write!(writer, "200- OK\r\n");
         } else if cmd.starts_with("consolefeatures ver=2 type=10") {
-            let _ = write!(writer, "200- 11223344556677889900AABBCCDDEEFF\r\n");
-        } else if cmd.starts_with("consolefeatures ver=2 type=16") {
-            let _ = write!(writer, "200- 41560817\r\n");
-        } else if cmd.starts_with("consolefeatures ver=2 type=15") {
-            if cmd.contains("1/0") {
-                let _ = write!(writer, "200- 0x38\r\n"); // 56 C
+            // CPU key: fixed 0-arg shape + 32-hex payload.
+            if cmd.contains("params=\"A\\0\\A\\0\\\"") {
+                let _ = write!(writer, "200- 11223344556677889900AABBCCDDEEFF\r\n");
             } else {
+                let _ = write!(writer, "400- bad consolefeatures request\r\n");
+            }
+        } else if cmd.starts_with("consolefeatures ver=2 type=16") {
+            if cmd.contains("params=\"A\\0\\A\\0\\\"") {
+                let _ = write!(writer, "200- 41560817\r\n");
+            } else {
+                let _ = write!(writer, "400- bad consolefeatures request\r\n");
+            }
+        } else if cmd.starts_with("consolefeatures ver=2 type=15") {
+            // GetTemperature: one int arg in canonical `1\<value>\` encoding.
+            if cmd.contains("A\\0\\A\\1\\1\\0\\") {
+                let _ = write!(writer, "200- 0x38\r\n"); // 56 C
+            } else if cmd.contains("A\\0\\A\\1\\1\\1\\") {
                 let _ = write!(writer, "200- 0x34\r\n"); // 52 C
+            } else {
+                let _ = write!(writer, "400- bad consolefeatures request\r\n");
+            }
+        } else if cmd.starts_with("consolefeatures ver=2 type=12") {
+            // XNotify: string arg `2/<len>\<hex>\` + int arg `1\<icon>\`.
+            if cmd.contains("A\\0\\A\\2\\2/") && cmd.contains("\\1\\0\\\"") {
+                let _ = write!(writer, "200- OK\r\n");
+            } else {
+                let _ = write!(writer, "400- bad consolefeatures request\r\n");
             }
         } else if cmd.starts_with("consolefeatures ") {
-            let _ = write!(writer, "200- OK\r\n");
+            // No blanket success: unrecognized feature types (including the
+            // bogus `type=8` return-type marker) must be rejected.
+            let _ = write!(writer, "400- unknown consolefeatures type\r\n");
         } else {
             let _ = write!(writer, "400- unknown command\r\n");
         }
@@ -323,7 +351,9 @@ fn xbdm_file_service_dashlaunch_and_jrpc2_end_to_end() {
 
     jrpc.xnotify("ModDeck Connected", XNotifyType::XboxLogo)
         .unwrap();
-    jrpc.load_module(r"Hdd1:\ModMenu.xex").unwrap();
+    // Module loading is intentionally unsupported (see JrpcClient::load_module);
+    // the fake server rejects the bogus `type=8` native-call shape.
+    assert!(jrpc.load_module(r"Hdd1:\ModMenu.xex").is_err());
     jrpc.spoof_xuid(0x838B_A820, "0009000012345678").unwrap();
     let readback = jrpc.read_memory(0x838B_A820, 8).unwrap();
     assert_eq!(
@@ -331,7 +361,44 @@ fn xbdm_file_service_dashlaunch_and_jrpc2_end_to_end() {
         vec![0x00, 0x09, 0x00, 0x00, 0x12, 0x34, 0x56, 0x78]
     );
 
-    jrpc.into_xbdm().bye();
+    // Back to XBDM for file round-trip + cancellation semantics.
+    let mut xbdm = jrpc.into_xbdm();
+
+    // Round-trip a file back down: temp-file download + rename, no leftovers.
+    let downloaded = tmp.join("trainer-downloaded.xex");
+    let got = xbdm
+        .download_file(
+            r"Hdd1:\Trainers\MW2\trainer.xex",
+            &downloaded,
+            &cancel,
+            &mut |_| {},
+        )
+        .unwrap();
+    assert_eq!(got, b"XEX2-TRAINER".len() as u64);
+    assert_eq!(std::fs::read(&downloaded).unwrap(), b"XEX2-TRAINER");
+    let leftovers: Vec<String> = std::fs::read_dir(&tmp)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|n| n.contains("moddeck-partial"))
+        .collect();
+    assert!(
+        leftovers.is_empty(),
+        "partial download files leaked: {leftovers:?}"
+    );
+
+    // Cancelling a download mid-payload poisons the connection instead of
+    // leaving unread payload bytes that would desynchronize later commands.
+    let cancel2 = AtomicBool::new(true);
+    let res = xbdm.download_file(
+        r"Hdd1:\Trainers\MW2\trainer.xex",
+        &tmp.join("cancelled.xex"),
+        &cancel2,
+        &mut |_| {},
+    );
+    assert!(res.is_err());
+    assert!(xbdm.get_console_name().is_err());
+    drop(xbdm);
+
     assert_eq!(*server.console_name.lock().unwrap(), "LivingRoom-360");
     assert!(server.memory.lock().unwrap().contains_key(&0x838B_A820));
     assert!(
@@ -343,4 +410,64 @@ fn xbdm_file_service_dashlaunch_and_jrpc2_end_to_end() {
             .any(|c| c.starts_with("consolefeatures ver=2 type=12"))
     );
     let _ = std::fs::remove_dir_all(tmp);
+}
+
+/// One-shot XBDM peer that serves a fixed greeting and a scripted command
+/// sequence — used for protocol-edge unit checks against a real TCP stream.
+fn spawn_scripted_xbdm(greeting: String, replies: Vec<String>) -> (u16, thread::JoinHandle<()>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let handle = thread::spawn(move || {
+        let Ok((stream, _)) = listener.accept() else {
+            return;
+        };
+        let mut reader = BufReader::new(stream.try_clone().unwrap());
+        let mut writer = stream;
+        let _ = write!(writer, "{greeting}");
+        let _ = writer.flush();
+        for reply in replies {
+            let mut line = String::new();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => return,
+                Ok(_) => {}
+            }
+            let _ = write!(writer, "{reply}");
+            let _ = writer.flush();
+        }
+        // Hold the socket open briefly so the client finishes reading.
+        thread::sleep(std::time::Duration::from_millis(150));
+    });
+    (port, handle)
+}
+
+#[test]
+fn xbdm_non_ascii_status_line_is_error_not_panic() {
+    let (port, handle) = spawn_scripted_xbdm("ééé bad greeting\r\n".to_string(), vec![]);
+    let result = XbdmClient::connect(XbdmConfig::new("127.0.0.1", port));
+    assert!(result.is_err());
+    handle.join().unwrap();
+}
+
+#[test]
+fn xbdm_list_dir_ignores_directory_token_inside_quoted_name() {
+    let (port, handle) = spawn_scripted_xbdm(
+        "201- connected\r\n".to_string(),
+        vec![
+            // resolve_console_path first fetches the drive list.
+            "202- multiline response follows\r\ndrivename=\"HDD\"\r\n.\r\n".to_string(),
+            "202- multiline response follows\r\nname=\"foo directory bar\" sizehi=0x0 sizelo=0x10\r\nname=\"subdir\" directory sizehi=0x0 sizelo=0x0\r\n.\r\n"
+                .to_string(),
+        ],
+    );
+    let mut client = XbdmClient::connect(XbdmConfig::new("127.0.0.1", port)).unwrap();
+    let entries = client.list_dir(r"HDD:\").unwrap();
+    assert_eq!(entries.len(), 2);
+    assert_eq!(entries[0].name, "foo directory bar");
+    assert!(
+        !entries[0].is_dir,
+        "filename token must not mark a file as dir"
+    );
+    assert_eq!(entries[0].size, 0x10);
+    assert!(entries[1].is_dir);
+    handle.join().unwrap();
 }

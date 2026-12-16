@@ -8,7 +8,7 @@
 
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
+use std::net::{Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -19,6 +19,10 @@ use moddeck_core::console_service::{
 };
 
 pub const DEFAULT_XBDM_PORT: u16 = 730;
+
+/// Upper bound for a single XBDM reply line, so a hostile peer streaming bytes
+/// without a newline cannot grow memory unbounded.
+const XBDM_MAX_LINE_BYTES: usize = 16 * 1024;
 
 /// One loaded Xbox 360 `.xex` module returned by XBDM `modules`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,7 +101,11 @@ impl XbdmClient {
         let mut lines = Vec::new();
         loop {
             let mut line = String::new();
-            let n = self.reader.read_line(&mut line)?;
+            let n = self
+                .reader
+                .by_ref()
+                .take(XBDM_MAX_LINE_BYTES as u64)
+                .read_line(&mut line)?;
             if n == 0 {
                 bail!("XBDM closed connection mid-multiline response");
             }
@@ -112,19 +120,34 @@ impl XbdmClient {
 
     fn read_status_line(&mut self) -> Result<(u16, String)> {
         let mut line = String::new();
-        let n = self.reader.read_line(&mut line)?;
+        let n = self
+            .reader
+            .by_ref()
+            .take(XBDM_MAX_LINE_BYTES as u64)
+            .read_line(&mut line)?;
         if n == 0 {
             bail!("XBDM closed connection");
         }
         let trimmed = line.trim_end_matches(['\r', '\n']);
-        if trimmed.len() < 3 {
+        let bytes = trimmed.as_bytes();
+        // Byte-based parse: the first three bytes must be ASCII digits, and the
+        // remainder is sliced only after that guarantee (a `&str[..3]` slice on
+        // a multi-byte prefix would panic).
+        if bytes.len() < 3 || !bytes[..3].iter().all(u8::is_ascii_digit) {
             bail!("malformed XBDM status line: {trimmed:?}");
         }
-        let code: u16 = trimmed[..3]
-            .parse()
-            .with_context(|| format!("parsing XBDM status code from {trimmed:?}"))?;
+        let code = u16::from(bytes[0] - b'0') * 100
+            + u16::from(bytes[1] - b'0') * 10
+            + u16::from(bytes[2] - b'0');
         let rest = trimmed[3..].trim_start_matches(['-', ' ']).to_string();
         Ok((code, rest))
+    }
+
+    /// Closes the underlying TCP connection after a framing violation: leftover
+    /// payload bytes or a partially consumed reply mean the session can no
+    /// longer be trusted for further commands.
+    fn poison(&mut self) {
+        let _ = self.reader.get_mut().shutdown(Shutdown::Both);
     }
 
     /// Reads the Xbox Neighborhood console name (`dbgname`).
@@ -167,8 +190,13 @@ impl XbdmClient {
             return Ok(normalized);
         };
         if self.cached_drives.is_none() {
-            // Best-effort drive list fetch; fall back gracefully if unavailable.
-            let _ = self.list_drives();
+            // Drive-list aliasing is best-effort, but a read/parse failure
+            // mid-response can leave only part of the reply consumed — the
+            // stream is then desynchronized, so the connection is poisoned.
+            if let Err(e) = self.list_drives() {
+                self.poison();
+                return Err(e.context("listing XBDM drives to resolve console path"));
+            }
         }
         let Some(drives) = self.cached_drives.as_deref() else {
             return Ok(normalized);
@@ -177,7 +205,8 @@ impl XbdmClient {
         for d in drives {
             let d_name = d.trim_end_matches(['\\', ':']);
             if d_name.eq_ignore_ascii_case(drive_part) {
-                return Ok(format!("{d_name}:{rest}"));
+                // Re-validate: drive names come from console output.
+                return normalize_xbox_path(&format!("{d_name}:{rest}"));
             }
         }
         // Common Dashlaunch ↔ XBDM HDD alias (`Hdd1` / `Hdd0` <-> `HDD`).
@@ -189,7 +218,7 @@ impl XbdmClient {
                         .eq_ignore_ascii_case(candidate)
                 }) {
                     let d_name = found.trim_end_matches(['\\', ':']);
-                    return Ok(format!("{d_name}:{rest}"));
+                    return normalize_xbox_path(&format!("{d_name}:{rest}"));
                 }
             }
         }
@@ -242,6 +271,12 @@ impl XbdmClient {
         if length == 0 || length > 64 * 1024 {
             bail!("XBDM getmem length out of range: {length}");
         }
+        let end = (address as u64)
+            .checked_add(length as u64)
+            .ok_or_else(|| anyhow!("XBDM getmem address range overflow"))?;
+        if end > u64::from(u32::MAX) + 1 {
+            bail!("XBDM getmem range wraps past the end of the 4 GiB address space");
+        }
         let lines =
             self.send_multiline(&format!("getmem addr=0x{address:08X} length=0x{length:X}"))?;
         let hex: String = lines
@@ -257,6 +292,14 @@ impl XbdmClient {
             let s = std::str::from_utf8(chunk)?;
             out.push(u8::from_str_radix(s, 16)?);
         }
+        if out.len() != length {
+            // A short read silently corrupts trainers/cheat engines downstream.
+            bail!(
+                "XBDM getmem returned {} of {} requested bytes",
+                out.len(),
+                length
+            );
+        }
         Ok(out)
     }
 
@@ -264,6 +307,20 @@ impl XbdmClient {
     pub fn set_memory(&mut self, address: u32, data: &[u8]) -> Result<()> {
         if data.is_empty() {
             bail!("XBDM setmem payload is empty");
+        }
+        // Mirror the getmem bound: the hex payload doubles in the command line
+        // and console command buffers are finite.
+        if data.len() > 64 * 1024 {
+            bail!(
+                "XBDM setmem payload too large (max 65536 bytes): {}",
+                data.len()
+            );
+        }
+        let end = (address as u64)
+            .checked_add(data.len() as u64)
+            .ok_or_else(|| anyhow!("XBDM setmem address range overflow"))?;
+        if end > u64::from(u32::MAX) + 1 {
+            bail!("XBDM setmem range wraps past the end of the 4 GiB address space");
         }
         let hex: String = data.iter().map(|b| format!("{b:02X}")).collect();
         let (code, msg) = self.send_command(&format!("setmem addr=0x{address:08X} data={hex}"))?;
@@ -305,7 +362,7 @@ impl XbdmClient {
         if code != 203 {
             bail!("XBDM screenshot failed ({code}): {msg}");
         }
-        // Binary header line followed by raw length-prefixed payload (4-byte LE size).
+        // Binary payload preceded by a 4-byte little-endian length (no header line).
         let mut len_buf = [0u8; 4];
         self.reader.read_exact(&mut len_buf)?;
         let size = u32::from_le_bytes(len_buf) as usize;
@@ -344,7 +401,14 @@ impl ConsoleFileService for XbdmClient {
             if name == "." || name == ".." {
                 continue;
             }
-            let is_dir = line.split_whitespace().any(|t| t == "directory");
+            // Classify using attributes outside the quoted `name="..."` value:
+            // a filename like `foo directory bar` produces a standalone
+            // `directory` token when whitespace-split.
+            let attr_portion = match extract_quoted_field(&line, "name=") {
+                Some(name) => line.replacen(&format!("name=\"{name}\""), "", 1),
+                None => line.clone(),
+            };
+            let is_dir = attr_portion.split_whitespace().any(|t| t == "directory");
             let size_hi = extract_hex_u64(&line, "sizehi=").unwrap_or(0);
             let size_lo = extract_hex_u64(&line, "sizelo=").unwrap_or(0);
             let size = (size_hi << 32) | size_lo;
@@ -366,8 +430,15 @@ impl ConsoleFileService for XbdmClient {
             // Drain multiline body up to "." so the TCP stream stays synchronized.
             loop {
                 let mut line = String::new();
-                let n = self.reader.read_line(&mut line)?;
-                if n == 0 || line.trim_end_matches(['\r', '\n']) == "." {
+                let n = self
+                    .reader
+                    .by_ref()
+                    .take(XBDM_MAX_LINE_BYTES as u64)
+                    .read_line(&mut line)?;
+                if n == 0 {
+                    bail!("XBDM connection closed during getfileattributes body");
+                }
+                if line.trim_end_matches(['\r', '\n']) == "." {
                     break;
                 }
             }
@@ -418,17 +489,35 @@ impl ConsoleFileService for XbdmClient {
             bail!("XBDM sendfile rejected ({code}): {msg}");
         }
 
+        // Send exactly the declared length: extra bytes would be parsed as the
+        // next command on the stream, and missing bytes leave the console
+        // waiting for the remainder forever. Any framing violation poisons the
+        // connection so it cannot be silently reused.
         let mut buf = [0u8; 32 * 1024];
         let mut sent = 0u64;
-        loop {
+        while sent < total {
             if cancel.load(Ordering::Relaxed) {
+                self.poison();
                 bail!("XBDM upload cancelled");
             }
-            let n = file.read(&mut buf)?;
-            if n == 0 {
-                break;
+            let to_read = (total - sent).min(buf.len() as u64) as usize;
+            let n = match file.read(&mut buf[..to_read]) {
+                Ok(n) if n > 0 => n,
+                Ok(_) => {
+                    self.poison();
+                    bail!(
+                        "local file shrank during XBDM upload (sent {sent} of {total} declared bytes)"
+                    );
+                }
+                Err(e) => {
+                    self.poison();
+                    return Err(e).context("reading local file for XBDM upload");
+                }
+            };
+            if let Err(e) = self.reader.get_mut().write_all(&buf[..n]) {
+                self.poison();
+                return Err(e).context("sending XBDM upload payload");
             }
-            self.reader.get_mut().write_all(&buf[..n])?;
             sent += n as u64;
             on_progress(ByteProgress {
                 bytes_done: sent,
@@ -436,7 +525,10 @@ impl ConsoleFileService for XbdmClient {
                 label: remote.clone(),
             });
         }
-        self.reader.get_mut().flush()?;
+        if let Err(e) = self.reader.get_mut().flush() {
+            self.poison();
+            return Err(e).context("flushing XBDM upload payload");
+        }
 
         let (done_code, done_msg) = self.read_status_line()?;
         if done_code != 200 {
@@ -465,31 +557,78 @@ impl ConsoleFileService for XbdmClient {
         if let Some(parent) = local_path.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        let mut out = File::create(local_path)?;
-        let mut buf = [0u8; 32 * 1024];
-        let mut remaining = total;
-        let mut got = 0u64;
+        // Download to a sibling temp file and rename only on success, so a
+        // cancelled/failed transfer never leaves a truncated destination.
+        let name = local_path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .ok_or_else(|| anyhow!("invalid local file name {}", local_path.display()))?;
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.subsec_nanos())
+            .unwrap_or(0);
+        let tmp_path = local_path.with_file_name(format!(
+            "{name}.moddeck-partial-{}-{nanos}",
+            std::process::id()
+        ));
 
-        while remaining > 0 {
-            if cancel.load(Ordering::Relaxed) {
-                bail!("XBDM download cancelled");
+        let result = (|| -> Result<u64> {
+            let mut out = File::create(&tmp_path)?;
+            let mut buf = [0u8; 32 * 1024];
+            let mut remaining = total;
+            let mut got = 0u64;
+
+            while remaining > 0 {
+                if cancel.load(Ordering::Relaxed) {
+                    // The remaining payload is still inbound on this socket;
+                    // the connection cannot be reused for further commands.
+                    self.poison();
+                    bail!("XBDM download cancelled");
+                }
+                let to_read = (remaining as usize).min(buf.len());
+                let n = match self.reader.read(&mut buf[..to_read]) {
+                    Ok(n) if n > 0 => n,
+                    Ok(_) => {
+                        self.poison();
+                        bail!("XBDM connection closed during getfile");
+                    }
+                    Err(e) => {
+                        self.poison();
+                        return Err(e).context("reading XBDM getfile payload");
+                    }
+                };
+                if let Err(e) = out.write_all(&buf[..n]) {
+                    self.poison();
+                    return Err(e).context("writing XBDM download payload");
+                }
+                remaining -= n as u64;
+                got += n as u64;
+                on_progress(ByteProgress {
+                    bytes_done: got,
+                    bytes_total: Some(total),
+                    label: remote.clone(),
+                });
             }
-            let to_read = (remaining as usize).min(buf.len());
-            let n = self.reader.read(&mut buf[..to_read])?;
-            if n == 0 {
-                bail!("XBDM connection closed during getfile");
+            out.flush()?;
+            Ok(got)
+        })();
+
+        match result {
+            Ok(got) => {
+                // fs::rename does not replace an existing file on Windows.
+                if local_path.exists() {
+                    std::fs::remove_file(local_path)
+                        .with_context(|| format!("replacing {}", local_path.display()))?;
+                }
+                std::fs::rename(&tmp_path, local_path)
+                    .with_context(|| format!("finalizing download {}", local_path.display()))?;
+                Ok(got)
             }
-            out.write_all(&buf[..n])?;
-            remaining -= n as u64;
-            got += n as u64;
-            on_progress(ByteProgress {
-                bytes_done: got,
-                bytes_total: Some(total),
-                label: remote.clone(),
-            });
+            Err(e) => {
+                let _ = std::fs::remove_file(&tmp_path);
+                Err(e)
+            }
         }
-        out.flush()?;
-        Ok(got)
     }
 
     fn delete_file(&mut self, remote_path: &str) -> Result<()> {

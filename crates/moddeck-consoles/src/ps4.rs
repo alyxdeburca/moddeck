@@ -7,7 +7,7 @@ use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread;
 use std::time::Duration;
 
@@ -19,6 +19,15 @@ use serde_json::json;
 pub use crate::ps3::ftp::{ConsoleFtpSession as Ps4FtpSession, FtpConfig};
 
 pub const DEFAULT_PS4_RPI_PORT: u16 = 12800;
+
+/// Maximum accepted request-line + header bytes for the local PKG server.
+const MAX_PKG_HEADER_BYTES: usize = 8 * 1024;
+/// Maximum accepted header line count.
+const MAX_PKG_HEADER_LINES: usize = 100;
+/// Whole-header-phase deadline (each individual read also gets a 10s timeout).
+const PKG_HEADER_DEADLINE: Duration = Duration::from_secs(15);
+/// Bound on concurrently served connections (thread-per-connection otherwise).
+const MAX_PKG_CONNECTIONS: usize = 16;
 
 /// Progress snapshot from PS4 Remote Package Installer (`POST /api/get_task_progress`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -218,14 +227,25 @@ impl LocalPkgServer {
         let path = local_pkg.to_path_buf();
         let stop = Arc::new(AtomicBool::new(false));
         let stop_bg = Arc::clone(&stop);
+        let active = Arc::new(AtomicUsize::new(0));
 
         thread::spawn(move || {
             while !stop_bg.load(Ordering::Relaxed) {
                 match listener.accept() {
-                    Ok((stream, _)) => {
+                    Ok((mut stream, _)) => {
+                        // Shed excess load instead of spawning unbounded threads.
+                        if active.load(Ordering::Relaxed) >= MAX_PKG_CONNECTIONS {
+                            let _ = stream.set_nonblocking(false);
+                            let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
+                            let _ = write_simple_response(&mut stream, "503 Service Unavailable");
+                            continue;
+                        }
+                        active.fetch_add(1, Ordering::Relaxed);
                         let p = path.clone();
+                        let count = Arc::clone(&active);
                         thread::spawn(move || {
                             let _ = serve_pkg_request(stream, &p);
+                            count.fetch_sub(1, Ordering::Relaxed);
                         });
                     }
                     Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
@@ -246,28 +266,57 @@ impl Drop for LocalPkgServer {
     }
 }
 
+fn write_simple_response(stream: &mut std::net::TcpStream, status_line: &str) -> Result<()> {
+    write!(
+        stream,
+        "HTTP/1.1 {status_line}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+    )?;
+    stream.flush()?;
+    Ok(())
+}
+
 fn serve_pkg_request(mut stream: std::net::TcpStream, pkg_path: &Path) -> Result<()> {
     let _ = stream.set_nonblocking(false);
     let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
     let mut reader = BufReader::new(stream.try_clone()?);
+    let started = std::time::Instant::now();
+    // Bound the whole request-line + header phase: bytes, line count, deadline.
+    let mut limited = reader.by_ref().take(MAX_PKG_HEADER_BYTES as u64);
+
     let mut req_line = String::new();
-    if reader.read_line(&mut req_line)? == 0 {
+    if limited.read_line(&mut req_line)? == 0 {
         return Ok(());
     }
     let method = req_line.split_whitespace().next().unwrap_or("GET");
 
     let mut range_header = None;
+    let mut header_lines = 0usize;
     loop {
+        if started.elapsed() > PKG_HEADER_DEADLINE {
+            let _ = write_simple_response(&mut stream, "408 Request Timeout");
+            bail!("local PKG server header phase timed out");
+        }
         let mut h = String::new();
-        let n = reader.read_line(&mut h)?;
+        let n = limited.read_line(&mut h)?;
         if n == 0 || h == "\r\n" || h == "\n" {
             break;
+        }
+        header_lines += 1;
+        if header_lines > MAX_PKG_HEADER_LINES {
+            let _ = write_simple_response(&mut stream, "431 Request Header Fields Too Large");
+            bail!("local PKG server received too many header lines");
         }
         if let Some((k, v)) = h.split_once(':')
             && k.trim().eq_ignore_ascii_case("Range")
         {
             range_header = Some(v.trim().to_string());
         }
+    }
+    // A request line that filled the byte cap without a newline was truncated.
+    if !req_line.ends_with('\n') {
+        write_simple_response(&mut stream, "400 Bad Request")?;
+        bail!("local PKG server received an oversized/truncated request line");
     }
 
     let mut file = File::open(pkg_path)?;
@@ -411,6 +460,65 @@ mod tests {
             .unwrap();
         assert_eq!(partial.status().as_u16(), 206);
         assert_eq!(&partial.bytes().unwrap()[..], b"456789");
+
+        // HEAD advertises the length with an empty body (raw wire check:
+        // reqwest normalizes HEAD body hints to 0 on the client side).
+        let authority = srv
+            .url
+            .trim_start_matches("http://")
+            .split('/')
+            .next()
+            .unwrap()
+            .to_string();
+        let mut sock = std::net::TcpStream::connect(&authority).unwrap();
+        sock.write_all(b"HEAD /test.pkg HTTP/1.1\r\nHost: x\r\n\r\n")
+            .unwrap();
+        let mut raw = Vec::new();
+        std::io::Read::read_to_end(&mut sock, &mut raw).unwrap();
+        let raw = String::from_utf8_lossy(&raw);
+        assert!(raw.starts_with("HTTP/1.1 200 OK"), "got: {raw}");
+        assert!(raw.contains("Content-Length: 16"), "got: {raw}");
+        let head = client.head(&srv.url).send().unwrap();
+        assert_eq!(head.status().as_u16(), 200);
+        assert!(head.bytes().unwrap().is_empty());
+
+        let _ = fs::remove_dir_all(base);
+    }
+
+    #[test]
+    fn local_pkg_server_rejects_flooded_and_oversized_requests() {
+        let base =
+            std::env::temp_dir().join(format!("moddeck-ps4-srv-flood-{}", std::process::id()));
+        fs::create_dir_all(&base).unwrap();
+        let pkg = base.join("test.pkg");
+        fs::write(&pkg, b"PKG").unwrap();
+
+        let srv = LocalPkgServer::start(&pkg, Some("127.0.0.1")).unwrap();
+        let authority = srv
+            .url
+            .trim_start_matches("http://")
+            .split('/')
+            .next()
+            .unwrap()
+            .to_string();
+
+        // 12 KiB request line (over the 8 KiB header cap) → 400, not buffering.
+        let mut sock = std::net::TcpStream::connect(&authority).unwrap();
+        sock.write_all(&[b'A'; 12 * 1024]).unwrap();
+        sock.write_all(b"Host: x\r\n\r\n").unwrap();
+        let mut line = String::new();
+        BufReader::new(sock).read_line(&mut line).unwrap();
+        assert!(line.starts_with("HTTP/1.1 400"), "got: {line}");
+
+        // Header flood over the line-count cap → 431.
+        let mut sock = std::net::TcpStream::connect(&authority).unwrap();
+        let flood = "X: y\r\n".repeat(MAX_PKG_HEADER_LINES + 10);
+        sock.write_all(b"GET /test.pkg HTTP/1.1\r\n").unwrap();
+        sock.write_all(flood.as_bytes()).unwrap();
+        sock.write_all(b"\r\n").unwrap();
+        let mut line = String::new();
+        BufReader::new(sock).read_line(&mut line).unwrap();
+        assert!(line.starts_with("HTTP/1.1 431"), "got: {line}");
 
         let _ = fs::remove_dir_all(base);
     }

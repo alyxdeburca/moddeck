@@ -4,7 +4,6 @@
 //! JRPC2 socket), unlocking TODO.MD §2:
 //! - Console temps, CPU key, active Title ID
 //! - XNotify on-screen notifications
-//! - Module loader (`LoadModule`)
 //! - XUID spoofing (`XuidGameSpoofer`)
 //! - Live trainer / memory read & write
 
@@ -50,7 +49,12 @@ impl JrpcClient {
         if code != 200 {
             bail!("JRPC2 get_cpu_key failed ({code}): {msg}");
         }
-        Ok(msg.trim().to_ascii_uppercase())
+        validate_jrpc_body(&msg, "get_cpu_key")?;
+        let key = msg.trim().to_ascii_uppercase();
+        if key.len() != 32 || !key.chars().all(|c| c.is_ascii_hexdigit()) {
+            bail!("JRPC2 get_cpu_key returned a malformed CPU key: {msg:?}");
+        }
+        Ok(key)
     }
 
     /// Queries the currently running Title ID (`consolefeatures ver=2 type=16`).
@@ -61,13 +65,24 @@ impl JrpcClient {
         if code != 200 {
             bail!("JRPC2 get_current_title_id failed ({code}): {msg}");
         }
-        Ok(msg.trim().to_ascii_uppercase())
+        validate_jrpc_body(&msg, "get_current_title_id")?;
+        let title_id = msg.trim().to_ascii_uppercase();
+        if title_id.len() != 8 || !title_id.chars().all(|c| c.is_ascii_hexdigit()) {
+            bail!("JRPC2 get_current_title_id returned a malformed Title ID: {msg:?}");
+        }
+        Ok(title_id)
     }
 
     /// Queries CPU & GPU temperatures (`consolefeatures ver=2 type=15`).
     pub fn get_temps(&mut self) -> Result<ConsoleTemps> {
-        let cpu_c = self.query_single_temp(0).ok();
-        let gpu_c = self.query_single_temp(1).ok();
+        let cpu = self.query_single_temp(0);
+        let gpu = self.query_single_temp(1);
+        let (cpu_c, gpu_c) = match (cpu, gpu) {
+            // Both sensors failing is a connection/plugin problem, not a
+            // "no sensors" condition — surface it to the caller.
+            (Err(e), Err(_)) => return Err(e),
+            (cpu, gpu) => (cpu.ok(), gpu.ok()),
+        };
         Ok(ConsoleTemps {
             cpu_c,
             gpu_c,
@@ -82,14 +97,19 @@ impl JrpcClient {
 
     fn query_single_temp(&mut self, sensor: u32) -> Result<u32> {
         let (code, msg) = self.xbdm.send_command(&format!(
-            "consolefeatures ver=2 type=15 params=\"A\\0\\A\\1\\1/{sensor}\\\""
+            "consolefeatures ver=2 type=15 params=\"A\\0\\A\\1\\1\\{sensor}\\\""
         ))?;
         if code != 200 {
             bail!("JRPC2 temp query failed ({code}): {msg}");
         }
-        let clean = msg.trim().trim_start_matches("0x").trim_start_matches("0X");
+        validate_jrpc_body(&msg, "get_temps")?;
+        // JRPC2 temperature replies are hexadecimal values (optionally 0x-prefixed).
+        let clean = msg.trim();
+        let clean = clean
+            .strip_prefix("0x")
+            .or_else(|| clean.strip_prefix("0X"))
+            .unwrap_or(clean);
         u32::from_str_radix(clean, 16)
-            .or_else(|_| msg.trim().parse::<u32>())
             .map_err(|e| anyhow::anyhow!("parsing JRPC temp {msg:?}: {e}"))
     }
 
@@ -98,27 +118,35 @@ impl JrpcClient {
         let hex_msg: String = message.bytes().map(|b| format!("{b:02X}")).collect();
         let len = message.len();
         let (code, resp) = self.xbdm.send_command(&format!(
-            "consolefeatures ver=2 type=12 params=\"A\\0\\A\\2\\2/{len}\\{hex_msg}\\1/{}\\\"",
+            "consolefeatures ver=2 type=12 params=\"A\\0\\A\\2\\2/{len}\\{hex_msg}\\1\\{}\\\"",
             icon as u32
         ))?;
         if code != 200 {
             bail!("JRPC2 xnotify failed ({code}): {resp}");
         }
+        validate_jrpc_body(&resp, "xnotify")?;
         Ok(())
     }
 
     /// Loads a `.xex` kernel/system module via JRPC2 (`XexLoadImage`).
+    ///
+    /// NOT IMPLEMENTED, deliberately. The JRPC2 wire protocol has no
+    /// module-load feature: in `consolefeatures ver=2 type=N`, `type` is either
+    /// a built-in plugin function ID (9 = ResolveFunction, 10 = GetCPUKey,
+    /// 11 = Shutdown, 12 = XNotify, 15 = GetTemperature, 16 = GetTitleId, …)
+    /// or — for native `Call`s — the *return-type* marker (0 = void …
+    /// 8 = uint64), per the reference `JRPC.cs` client. The previous
+    /// implementation sent `type=8` with target address `A\0`, i.e. a native
+    /// call to address 0: it can never load a module and may fault the
+    /// console. Doing this properly would require `ResolveFunction` plus a
+    /// native `Call` with a verified kernel export ordinal/signature, which
+    /// cannot be determined reliably from this repo — so refuse explicitly
+    /// instead of sending a bogus command.
     pub fn load_module(&mut self, module_path: &str) -> Result<()> {
         let path = super::xbdm::normalize_xbox_path(module_path)?;
-        let hex_path: String = path.bytes().map(|b| format!("{b:02X}")).collect();
-        let len = path.len();
-        let (code, resp) = self.xbdm.send_command(&format!(
-            "consolefeatures ver=2 type=8 params=\"A\\0\\A\\1\\2/{len}\\{hex_path}\\\""
-        ))?;
-        if code != 200 {
-            bail!("JRPC2 load_module failed ({code}): {resp}");
-        }
-        Ok(())
+        bail!(
+            "JRPC2 module loading is not supported: the `consolefeatures` protocol has no verified XexLoadImage feature (refused to send a bogus native call for {path:?})"
+        );
     }
 
     /// Spoofs a 16-hex-character XUID at the specified title memory address.
@@ -154,4 +182,21 @@ impl JrpcClient {
     pub fn write_memory(&mut self, address: u32, data: &[u8]) -> Result<()> {
         self.xbdm.set_memory(address, data)
     }
+}
+
+/// JRPC2 reports plugin-level failures in the response *body*, not just via the
+/// status line: `error=...` from the plugin, or stock XBDM `DEBUG` output when
+/// the JRPC2 plugin is absent. Parity with the reference `JRPC.SendCommand`.
+fn validate_jrpc_body(msg: &str, cmd: &str) -> Result<()> {
+    let trimmed = msg.trim();
+    if trimmed.is_empty() {
+        bail!("JRPC2 `{cmd}` returned an empty response (plugin absent?)");
+    }
+    if trimmed.contains("error=") {
+        bail!("JRPC2 `{cmd}` failed: {trimmed}");
+    }
+    if trimmed.contains("DEBUG") {
+        bail!("JRPC2 plugin is not installed on the console (`{cmd}` got stock XBDM output)");
+    }
+    Ok(())
 }

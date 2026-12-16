@@ -21,6 +21,9 @@ use anyhow::{Context, Result, bail};
 
 const SFO_MAGIC: &[u8; 4] = b"\0PSF";
 const MAX_SFO_ENTRIES: usize = 4096;
+/// Upper bound for a single NUL-terminated key, keeping key parsing O(table)
+/// instead of O(file) even for hostile layouts.
+const MAX_SFO_KEY_BYTES: usize = 1024;
 
 /// Value stored in a `PARAM.SFO` entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,6 +72,12 @@ impl ParamSfo {
         {
             bail!("PARAM.SFO header offsets exceed buffer length");
         }
+        // Table regions must be laid out in order: header+index, key table, data
+        // table. This also bounds the key scan below to the key-table region,
+        // preventing keys from running to end-of-file (memory-amplification DoS).
+        if key_table_start < index_end || data_table_start < key_table_start {
+            bail!("PARAM.SFO table regions overlap or are out of order");
+        }
 
         let mut entries = BTreeMap::new();
         for i in 0..count {
@@ -82,14 +91,17 @@ impl ParamSfo {
             let key_pos = key_table_start
                 .checked_add(key_offset)
                 .ok_or_else(|| anyhow::anyhow!("SFO key offset overflow"))?;
-            if key_pos >= bytes.len() {
-                bail!("SFO key offset out of bounds");
+            if key_pos >= data_table_start {
+                bail!("SFO key offset beyond the key table");
             }
-            let key_slice = &bytes[key_pos..];
-            let nul = key_slice
-                .iter()
-                .position(|&b| b == 0)
-                .unwrap_or(key_slice.len());
+            // Keys are NUL-terminated within the key table (before the data table).
+            let key_slice = &bytes[key_pos..data_table_start];
+            let nul = key_slice.iter().position(|&b| b == 0).ok_or_else(|| {
+                anyhow::anyhow!("SFO key is not NUL-terminated within the key table")
+            })?;
+            if nul > MAX_SFO_KEY_BYTES {
+                bail!("SFO key exceeds the {MAX_SFO_KEY_BYTES}-byte cap");
+            }
             let key = String::from_utf8_lossy(&key_slice[..nul]).into_owned();
 
             let data_pos = data_table_start
@@ -218,7 +230,12 @@ impl ParamSfo {
 
 fn read_u16_le(bytes: &[u8], offset: usize) -> Result<u16> {
     let slice: [u8; 2] = bytes
-        .get(offset..offset + 2)
+        .get(
+            offset
+                ..offset
+                    .checked_add(2)
+                    .ok_or_else(|| anyhow::anyhow!("unexpected EOF reading u16 at {offset}"))?,
+        )
         .ok_or_else(|| anyhow::anyhow!("unexpected EOF reading u16 at {offset}"))?
         .try_into()?;
     Ok(u16::from_le_bytes(slice))
@@ -226,7 +243,12 @@ fn read_u16_le(bytes: &[u8], offset: usize) -> Result<u16> {
 
 fn read_u32_le(bytes: &[u8], offset: usize) -> Result<u32> {
     let slice: [u8; 4] = bytes
-        .get(offset..offset + 4)
+        .get(
+            offset
+                ..offset
+                    .checked_add(4)
+                    .ok_or_else(|| anyhow::anyhow!("unexpected EOF reading u32 at {offset}"))?,
+        )
         .ok_or_else(|| anyhow::anyhow!("unexpected EOF reading u32 at {offset}"))?
         .try_into()?;
     Ok(u32::from_le_bytes(slice))
@@ -268,5 +290,46 @@ mod tests {
     fn rejects_bad_magic_and_truncated_input() {
         assert!(ParamSfo::parse(b"NOT_SFO").is_err());
         assert!(ParamSfo::parse(b"\0PSF1234567890123456").is_err());
+    }
+
+    /// header(20) + one 16-byte index entry + trailing bytes.
+    fn minimal_sfo_bytes(
+        count: u32,
+        key_table_start: u32,
+        data_table_start: u32,
+        tail: &[u8],
+    ) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(SFO_MAGIC);
+        bytes.extend_from_slice(&0x0000_0101u32.to_le_bytes());
+        bytes.extend_from_slice(&key_table_start.to_le_bytes());
+        bytes.extend_from_slice(&data_table_start.to_le_bytes());
+        bytes.extend_from_slice(&count.to_le_bytes());
+        // index entry: key_offset 0, fmt 0x0204, data_len 4, max 4, offset 0
+        bytes.extend_from_slice(&0u16.to_le_bytes());
+        bytes.extend_from_slice(&0x0204u16.to_le_bytes());
+        bytes.extend_from_slice(&4u32.to_le_bytes());
+        bytes.extend_from_slice(&4u32.to_le_bytes());
+        bytes.extend_from_slice(&0u32.to_le_bytes());
+        bytes.extend_from_slice(tail);
+        bytes
+    }
+
+    #[test]
+    fn rejects_keys_running_past_the_key_table() {
+        // No NUL anywhere between the key table and end of file: the key scan
+        // must refuse instead of consuming the whole file (× 4096 entries).
+        let tail = b"UNTERMINATED-KEY-BYTES-NO-NUL";
+        let bytes = minimal_sfo_bytes(1, 36, (20 + 16 + tail.len()) as u32, tail);
+        let err = ParamSfo::parse(&bytes).unwrap_err().to_string();
+        assert!(err.contains("NUL-terminated"), "got: {err}");
+    }
+
+    #[test]
+    fn rejects_out_of_order_table_regions() {
+        // data_table_start < key_table_start is not a valid SFO layout.
+        let bytes = minimal_sfo_bytes(1, 60, 36, &[0u8; 60]);
+        let err = ParamSfo::parse(&bytes).unwrap_err().to_string();
+        assert!(err.contains("out of order"), "got: {err}");
     }
 }

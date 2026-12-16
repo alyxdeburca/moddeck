@@ -28,6 +28,13 @@ struct FakeFtpServer {
 
 impl FakeFtpServer {
     fn start(initial: Vec<(&str, Vec<u8>)>) -> Self {
+        Self::start_with_pasv_ip(initial, "127,0,0,1")
+    }
+
+    /// `pasv_ip` is the comma-separated IP advertised in `227` replies — tests
+    /// use a foreign tuple to prove the client refuses server-supplied data
+    /// addresses (FTP bounce / SSRF guard).
+    fn start_with_pasv_ip(initial: Vec<(&str, Vec<u8>)>, pasv_ip: &str) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
         listener.set_nonblocking(true).unwrap();
@@ -41,13 +48,15 @@ impl FakeFtpServer {
         let stop = Arc::new(AtomicBool::new(false));
         let files_bg = Arc::clone(&files);
         let stop_bg = Arc::clone(&stop);
+        let pasv_ip = Arc::new(pasv_ip.to_string());
 
         thread::spawn(move || {
             while !stop_bg.load(Ordering::Relaxed) {
                 match listener.accept() {
                     Ok((stream, _)) => {
                         let f = Arc::clone(&files_bg);
-                        thread::spawn(move || handle_ftp_client(stream, f));
+                        let ip = Arc::clone(&pasv_ip);
+                        thread::spawn(move || handle_ftp_client(stream, f, (*ip).clone()));
                     }
                     Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                         thread::sleep(std::time::Duration::from_millis(5));
@@ -67,7 +76,11 @@ impl Drop for FakeFtpServer {
     }
 }
 
-fn handle_ftp_client(stream: TcpStream, files: Arc<Mutex<HashMap<String, Vec<u8>>>>) {
+fn handle_ftp_client(
+    stream: TcpStream,
+    files: Arc<Mutex<HashMap<String, Vec<u8>>>>,
+    pasv_ip: String,
+) {
     let _ = stream.set_nonblocking(false);
     let mut reader = BufReader::new(stream.try_clone().unwrap());
     let mut writer = stream;
@@ -107,7 +120,7 @@ fn handle_ftp_client(stream: TcpStream, files: Arc<Mutex<HashMap<String, Vec<u8>
                 pasv_listener = Some(dl);
                 let _ = write!(
                     writer,
-                    "227 Entering Passive Mode (127,0,0,1,{p1},{p2})\r\n"
+                    "227 Entering Passive Mode ({pasv_ip},{p1},{p2})\r\n"
                 );
             }
             "MKD" => {
@@ -448,4 +461,69 @@ fn webman_ps3mapi_and_screenshot_upload_work_against_fake_server() {
         reqs.iter()
             .any(|r| r.contains("/setmem.ps3mapi?proc=1234&addr=100000&val=60000000"))
     );
+}
+
+#[test]
+fn ftp_download_failure_preserves_existing_local_file() {
+    let server = FakeFtpServer::start(vec![]);
+    let mut ftp = ConsoleFtpSession::connect(FtpConfig::ps3(
+        "127.0.0.1",
+        server.port,
+        "anonymous",
+        "anonymous",
+    ))
+    .unwrap();
+
+    let tmp = std::env::temp_dir().join(format!("moddeck-ftp-dl-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).unwrap();
+    let dest = tmp.join("EBOOT.BIN");
+    std::fs::write(&dest, b"PRECIOUS-ORIGINAL").unwrap();
+
+    // RETR is rejected (550, no such remote file): the destination must keep
+    // its previous contents and no partial temp files may be left behind.
+    let cancel = AtomicBool::new(false);
+    let err = ftp
+        .download_file("/dev_hdd0/missing/EBOOT.BIN", &dest, &cancel, &mut |_| {})
+        .unwrap_err();
+    assert!(err.to_string().contains("RETR"));
+    assert_eq!(std::fs::read(&dest).unwrap(), b"PRECIOUS-ORIGINAL");
+    let leftovers: Vec<String> = std::fs::read_dir(&tmp)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|n| n.contains("moddeck-partial"))
+        .collect();
+    assert!(leftovers.is_empty(), "partial files leaked: {leftovers:?}");
+
+    ftp.quit();
+    let _ = std::fs::remove_dir_all(tmp);
+}
+
+#[test]
+fn ftp_rejects_pasv_reply_from_foreign_address() {
+    // The fake advertises a data address that is not the control peer: the
+    // client must refuse it (FTP bounce / SSRF) instead of connecting.
+    let server = FakeFtpServer::start_with_pasv_ip(vec![], "10,9,9,9");
+    let mut ftp = ConsoleFtpSession::connect(FtpConfig::ps3(
+        "127.0.0.1",
+        server.port,
+        "anonymous",
+        "anonymous",
+    ))
+    .unwrap();
+
+    let cancel = AtomicBool::new(false);
+    let err = ftp.list_dir("/dev_hdd0").unwrap_err();
+    assert!(err.to_string().contains("PASV"), "got: {err}");
+    let err = ftp
+        .download_file(
+            "/dev_hdd0/whatever.bin",
+            &std::env::temp_dir().join("x.bin"),
+            &cancel,
+            &mut |_| {},
+        )
+        .unwrap_err();
+    assert!(err.to_string().contains("PASV"), "got: {err}");
+
+    ftp.quit();
 }

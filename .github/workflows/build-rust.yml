@@ -222,6 +222,14 @@ jobs:
             & $initExe -y --default-toolchain stable-x86_64-pc-windows-msvc --profile minimal --component clippy
             if ($LASTEXITCODE -ne 0) { throw "rustup-init failed with $LASTEXITCODE" }
           }
+          # A cached image can ship the rustup cargo shim without a default
+          # toolchain configured ("rustup could not choose a version of cargo
+          # to run") — pin the default explicitly on every run.
+          $rustupCmd = if (Test-Path (Join-Path $cargoBin "rustup.exe")) { Join-Path $cargoBin "rustup.exe" } elseif (Get-Command rustup -ErrorAction SilentlyContinue) { "rustup" } else { $null }
+          if ($rustupCmd) {
+            & $rustupCmd default stable-x86_64-pc-windows-msvc
+            if ($LASTEXITCODE -ne 0) { throw "rustup default failed with $LASTEXITCODE" }
+          }
           if ($env:GITHUB_PATH) { Add-Content -Path $env:GITHUB_PATH -Value $cargoBin }
           $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
           if ($fxc -and $env:GITHUB_ENV) { Add-Content -Path $env:GITHUB_ENV -Value "GPUI_FXC_PATH=$($fxc.FullName)" }

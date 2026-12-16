@@ -1350,7 +1350,7 @@ Doriți să încercați să dezinstalați fișierul/fișierele oricum?</value>
   <data name="NAVIGATION_HOMEBREW" xml:space="preserve">
     <value>Homebrew</value>
   </data>
-  <data name="NAVIGATION_INSTALLED_MODS" xml:space="preserve">
+  <data name="NAVIGATION_INSTALLED_FILES" xml:space="preserve">
     <value>Fișiere Instalate</value>
   </data>
   <data name="NAVIGATION_PACKAGES" xml:space="preserve">
@@ -1909,5 +1909,13 @@ Aurora Path: {0}</value>
     <value>Se pare că serverele noastre sunt în prezent în curs de mentenanță. Te rugăm să încerci din nou mai târziu.
 
 Dacă problema persistă după 30 de minute, vă rugăm să contactați echipa noastră de asistență pentru a raporta problema. Vă mulțumim pentru răbdare și înțelegere!</value>
+  </data>
+  <data name="STATUS_IDLING" xml:space="preserve">
+    <value>Inactiv...</value>
+  </data>
+  <data name="UNKNOWN_ERROR_OCCURRED" xml:space="preserve">
+    <value>A apărut o eroare: {0}
+
+Dacă această problemă continuă, poți trimite un raport de eroare folosind tracker-ul nostru automat. Dorești să faci acest lucru acum?</value>
   </data>
 </root>

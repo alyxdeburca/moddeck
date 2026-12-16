@@ -46,6 +46,7 @@ pub(crate) fn unique_temp_path(file_stem: &str, extension: &str) -> PathBuf {
 /// (freedesktop Desktop Entry Spec): `\`, `"`, `` ` ``, and `$` are
 /// backslash-escaped, and a literal `%` is doubled so it is not parsed as a
 /// field code (`%U`, `%f`, ...).
+#[cfg(target_os = "linux")]
 fn escape_desktop_exec_arg(value: &str) -> String {
     let mut out = String::with_capacity(value.len() + 8);
     for c in value.chars() {
@@ -486,6 +487,7 @@ pub fn launch_detached_update_script(script_path: &Path) -> Result<()> {
 mod tests {
     use super::*;
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn desktop_exec_escapes_field_codes_and_reserved_chars() {
         assert_eq!(

@@ -1352,7 +1352,7 @@ Você quer tentar desinstalar o(s) arquivo(s) mesmo assim?</value>
   <data name="NAVIGATION_HOMEBREW" xml:space="preserve">
     <value>HOMEBREW</value>
   </data>
-  <data name="NAVIGATION_INSTALLED_MODS" xml:space="preserve">
+  <data name="NAVIGATION_INSTALLED_FILES" xml:space="preserve">
     <value>Arquivos instalados</value>
   </data>
   <data name="NAVIGATION_PACKAGES" xml:space="preserve">
@@ -1911,5 +1911,13 @@ Caminho do Aurora: {0}</value>
     <value>Parece que nossos servidores estão passando por manutenção no momento. Tente novamente daqui a pouco.
 
 Se o problema persistir após 30 minutos, entre em contato com nossa equipe de suporte para relatar o problema. Obrigado por sua paciência e compreensão!</value>
+  </data>
+  <data name="STATUS_IDLING" xml:space="preserve">
+    <value>Ocioso...</value>
+  </data>
+  <data name="UNKNOWN_ERROR_OCCURRED" xml:space="preserve">
+    <value>Ocorreu um erro: {0}
+
+Se esse problema continuar, você pode enviar um relatório de bug usando nosso rastreador automático. Deseja fazer isso agora?</value>
   </data>
 </root>

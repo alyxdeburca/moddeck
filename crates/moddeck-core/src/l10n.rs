@@ -210,6 +210,23 @@ pub fn load_directory(
     (result, problems)
 }
 
+/// Resolves an XML entity reference name (`amp`, `lt`, `#65`, `#x42`) to its
+/// replacement text. Predefined XML entities resolve as in `DtdProcessing.
+/// Prohibit`; numeric character references decode to their character; anything
+/// else (custom DTD entities) is refused.
+fn resolve_entity(name: &str) -> Option<String> {
+    if let Some(resolved) = quick_xml::escape::resolve_predefined_entity(name) {
+        return Some(resolved.to_string());
+    }
+    let code = if let Some(hex) = name.strip_prefix("#x").or_else(|| name.strip_prefix("#X")) {
+        u32::from_str_radix(hex, 16).ok()
+    } else {
+        name.strip_prefix('#')
+            .and_then(|decimal| decimal.parse::<u32>().ok())
+    }?;
+    char::from_u32(code).map(|c| c.to_string())
+}
+
 /// Reads .resx XML from bytes. Broken XML: empty dictionary and a problem string
 /// (C# `ResxLanguageLoader.LoadStream`).
 ///
@@ -231,6 +248,11 @@ pub fn load_stream(bytes: &[u8]) -> (HashMap<String, String>, Option<String>) {
     let mut data_name: Option<String> = None;
     let mut data_typed = false;
     let mut value_buffer = String::new();
+    // Tracks whether text belongs to a `<value>` element. Without it,
+    // pretty-printed whitespace between elements — and `<comment>` text —
+    // would be merged into every value (the parser corrupted all six
+    // embedded resx files this way).
+    let mut in_value = false;
     let mut problem: Option<String> = None;
 
     loop {
@@ -259,8 +281,11 @@ pub fn load_stream(bytes: &[u8]) -> (HashMap<String, String>, Option<String>) {
                         data_typed = attribute(&element, "type").is_some()
                             || attribute(&element, "mimetype").is_some();
                         value_buffer.clear();
+                        in_value = false;
                     }
-                    "value" if data_name.is_some() => {} // start collecting
+                    "value" if data_name.is_some() => {
+                        in_value = true; // start collecting
+                    }
                     _ => {}
                 }
             }
@@ -272,13 +297,15 @@ pub fn load_stream(bytes: &[u8]) -> (HashMap<String, String>, Option<String>) {
                     data_name = None;
                     data_typed = false;
                     value_buffer.clear();
+                    in_value = false;
                 } else if name == "value" && data_name.is_some() {
                     // `<value/>`: the value is empty, the entry is skipped at the end.
                     value_buffer.clear();
+                    in_value = false;
                 }
             }
             Event::Text(text) => {
-                if data_name.is_some() {
+                if in_value {
                     match text.decode() {
                         Ok(decoded) => value_buffer.push_str(&decoded),
                         Err(error) => {
@@ -288,14 +315,38 @@ pub fn load_stream(bytes: &[u8]) -> (HashMap<String, String>, Option<String>) {
                     }
                 }
             }
+            Event::GeneralRef(reference) => {
+                // The reader splits `&amp;`, `&#65;`, `&#x42;` … into their own
+                // events; dropping them silently deleted `<`, `&`, `>` and
+                // friends from every localized value that contained entities.
+                if in_value {
+                    match reference.decode() {
+                        Ok(name) => match resolve_entity(&name) {
+                            Some(resolved) => value_buffer.push_str(&resolved),
+                            None => {
+                                problem = Some(format!(
+                                    "Cannot parse resx XML: unrecognized entity '&{name};'."
+                                ));
+                                break;
+                            }
+                        },
+                        Err(error) => {
+                            problem = Some(format!("Cannot parse resx XML: {error}"));
+                            break;
+                        }
+                    }
+                }
+            }
             Event::CData(text) => {
-                if data_name.is_some() {
+                if in_value {
                     value_buffer.push_str(&String::from_utf8_lossy(text.as_ref()));
                 }
             }
             Event::End(element) => {
                 let name = String::from_utf8_lossy(element.name().as_ref()).to_string();
-                if name == "data" {
+                if name == "value" && in_value {
+                    in_value = false;
+                } else if name == "data" {
                     if let Some(key) = data_name.take()
                         && !data_typed
                         && !key.is_empty()
@@ -306,6 +357,7 @@ pub fn load_stream(bytes: &[u8]) -> (HashMap<String, String>, Option<String>) {
                     }
                     data_typed = false;
                     value_buffer.clear();
+                    in_value = false;
                 }
             }
             Event::Eof => break,
@@ -1556,5 +1608,53 @@ mod embedded_l10n_tests {
         let en = install_embedded_language(Some("English"));
         assert!(en.installed);
         assert_eq!(en.requested, "en_US");
+    }
+
+    /// Regression: pretty-printed resx (indentation, `<comment>` elements) and
+    /// entity-escaped text must parse to the exact value text — no merged
+    /// whitespace, no comment leakage, entities decoded (`&&` stays a literal
+    /// double ampersand, the WinForms mnemonic form).
+    #[test]
+    fn resx_parser_ignores_comments_and_whitespace_and_unescapes_entities() {
+        let xml = br#"<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="LABEL_BACK">
+    <value>Back</value>
+    <comment>Example: Go "Back" to previous page</comment>
+  </data>
+  <data name="ERROR_OCCURRED">
+    <value>&lt;a href="https://example.com/issue"&gt;opening a new issue&lt;/a&gt; failed</value>
+  </data>
+  <data name="LABEL_SAVE_AND_UPDATE">
+    <value>Save &amp;&amp; Update</value>
+  </data>
+  <data name="CDATA_KEY">
+    <value><![CDATA[raw <b>bold</b> text]]></value>
+  </data>
+  <data name="NUMERIC_KEY">
+    <value>&amp;#65 = A, hex &#x42; works</value>
+  </data>
+</root>"#;
+        let (values, problem) = load_stream(xml);
+        assert!(problem.is_none(), "parse problem: {problem:?}");
+        assert_eq!(values.get("LABEL_BACK").map(String::as_str), Some("Back"));
+        assert_eq!(
+            values
+                .get("ERROR_OCCURRED")
+                .map(String::as_str),
+            Some("<a href=\"https://example.com/issue\">opening a new issue</a> failed")
+        );
+        assert_eq!(
+            values.get("LABEL_SAVE_AND_UPDATE").map(String::as_str),
+            Some("Save && Update")
+        );
+        assert_eq!(
+            values.get("CDATA_KEY").map(String::as_str),
+            Some("raw <b>bold</b> text")
+        );
+        assert_eq!(
+            values.get("NUMERIC_KEY").map(String::as_str),
+            Some("&#65 = A, hex B works")
+        );
     }
 }

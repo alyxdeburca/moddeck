@@ -93,6 +93,10 @@ pub fn canonical(path: &str) -> PathResult<PathBuf> {
         std::env::current_dir().unwrap_or_default().join(path)
     };
 
+    // Windows keeps the drive (or UNC) prefix; dropping it made two paths on
+    // different drives compare equal after canonicalization, letting
+    // containment checks pass across volumes.
+    let mut prefix = String::new();
     let mut parts: Vec<String> = Vec::new();
     for component in absolute.components() {
         match component {
@@ -107,21 +111,38 @@ pub fn canonical(path: &str) -> PathResult<PathBuf> {
                     parts.push("..".to_string());
                 }
             }
-            std::path::Component::RootDir | std::path::Component::Prefix(_) => {}
+            std::path::Component::RootDir => {}
+            std::path::Component::Prefix(prefix_component) => {
+                prefix = prefix_component.as_os_str().to_string_lossy().to_string();
+            }
         }
     }
 
-    let mut full = PathBuf::from("/");
+    // Rebuild onto the original prefix (drive/UNC), or "/" on Unix. Roots keep
+    // a trailing separator ("C:/", "/"), so callers can detect a file system
+    // root by a trailing separator alone; non-roots are trimmed.
+    let mut full = if prefix.is_empty() {
+        PathBuf::from("/")
+    } else {
+        PathBuf::from(format!("{}/", prefix.trim_end_matches(['/', '\\'])))
+    };
     for part in parts {
         full.push(part);
     }
 
-    // Trim trailing separators unless it is the file system root.
     let text = full.to_string_lossy().to_string();
-    if text.len() > "/".len() {
-        Ok(PathBuf::from(text.trim_end_matches(['/', '\\'])))
+    let trimmed = text.trim_end_matches(['/', '\\']);
+    let is_root = if prefix.is_empty() {
+        trimmed.is_empty() || trimmed == "/"
     } else {
+        // "C:"/"C:\"/"C:/" and "\\server\share" in any separator style are
+        // file system roots; anything longer with the prefix is not.
+        trimmed.is_empty() || trimmed.eq_ignore_ascii_case(prefix.trim_end_matches(['/', '\\']))
+    };
+    if is_root {
         Ok(full)
+    } else {
+        Ok(PathBuf::from(trimmed))
     }
 }
 
@@ -343,9 +364,11 @@ pub fn is_safe_to_delete_directory(root: &str, path: &str, home: Option<&str>) -
         return false;
     };
 
-    // The file system root of the path itself.
+    // The file system root of the path itself. `canonical()` guarantees roots
+    // keep their trailing separator ("/" on Unix, "C:/"/"//server/share/" on
+    // Windows) and non-roots never do.
     let path_text = canonical_path.to_string_lossy();
-    if path_text == "/" {
+    if path_text == "/" || (path_text.ends_with('/') && path_text.len() > 1) {
         return false;
     }
 
@@ -369,9 +392,62 @@ pub fn is_safe_to_delete_directory(root: &str, path: &str, home: Option<&str>) -
 }
 
 /// The home folder for [`is_safe_to_delete_directory`] (C# reads the user
-/// profile folder from the environment).
+/// profile folder from the environment). Windows exposes the profile path via
+/// `USERPROFILE`; Unix via `HOME`. The other is honored as a fallback so a
+/// missing variable on one platform does not disable every safety check.
 pub fn user_profile_folder() -> Option<String> {
-    std::env::var("HOME").ok().filter(|h| !h.trim().is_empty())
+    #[cfg(target_os = "windows")]
+    let (primary, fallback) = ("USERPROFILE", "HOME");
+    #[cfg(not(target_os = "windows"))]
+    let (primary, fallback) = ("HOME", "USERPROFILE");
+
+    std::env::var(primary)
+        .ok()
+        .filter(|h| !h.trim().is_empty())
+        .or_else(|| {
+            std::env::var(fallback)
+                .ok()
+                .filter(|h| !h.trim().is_empty())
+        })
+}
+
+#[cfg(test)]
+mod windows_canonical_tests {
+    use super::*;
+
+    /// Drive letters survive canonicalization, so paths on different drives
+    /// never compare equal and drive roots are detected as roots.
+    #[cfg(windows)]
+    #[test]
+    fn canonical_keeps_the_drive_prefix() {
+        assert_eq!(
+            canonical(r"C:\Users\A\Downloads").unwrap().to_string_lossy(),
+            "C:/Users/A/Downloads"
+        );
+        assert_eq!(canonical(r"C:\").unwrap().to_string_lossy(), "C:/");
+        assert_eq!(canonical(r"C:").unwrap().to_string_lossy(), "C:/");
+        assert_ne!(
+            canonical(r"C:\Users\A\Downloads").unwrap(),
+            canonical(r"D:\Users\A\Downloads").unwrap()
+        );
+        // A ".." at a drive root stays inside the drive.
+        assert_eq!(
+            canonical(r"C:\Users\A\..\B").unwrap().to_string_lossy(),
+            "C:/Users/B"
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn drive_roots_are_never_deletable() {
+        assert!(!is_safe_to_delete_directory("C:/Users/A", "C:/", None));
+        assert!(!is_safe_to_delete_directory("C:/Users/A", "C:", None));
+        assert!(is_safe_to_delete_directory(
+            "C:/Users/A",
+            "C:/Users/A/Downloads/archives",
+            None
+        ));
+    }
 }
 
 /// Returns why an archive is refused for its size, or `None` when it is within

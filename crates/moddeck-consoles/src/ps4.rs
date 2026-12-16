@@ -503,23 +503,49 @@ mod tests {
             .to_string();
 
         // 12 KiB request line (over the 8 KiB header cap) → 400, not buffering.
-        let mut sock = std::net::TcpStream::connect(&authority).unwrap();
-        sock.write_all(&[b'A'; 12 * 1024]).unwrap();
-        sock.write_all(b"Host: x\r\n\r\n").unwrap();
-        let mut line = String::new();
-        BufReader::new(sock).read_line(&mut line).unwrap();
-        assert!(line.starts_with("HTTP/1.1 400"), "got: {line}");
+        // A rejecting server may reset the connection mid-write before the
+        // response is read (macOS is eager with RST), so writes are best-effort
+        // and a lost response is retried.
+        let oversized = {
+            let mut req = vec![b'A'; 12 * 1024];
+            req.extend_from_slice(b"Host: x\r\n\r\n");
+            req
+        };
+        expect_response(&authority, &oversized, "HTTP/1.1 400");
 
         // Header flood over the line-count cap → 431.
-        let mut sock = std::net::TcpStream::connect(&authority).unwrap();
-        let flood = "X: y\r\n".repeat(MAX_PKG_HEADER_LINES + 10);
-        sock.write_all(b"GET /test.pkg HTTP/1.1\r\n").unwrap();
-        sock.write_all(flood.as_bytes()).unwrap();
-        sock.write_all(b"\r\n").unwrap();
-        let mut line = String::new();
-        BufReader::new(sock).read_line(&mut line).unwrap();
-        assert!(line.starts_with("HTTP/1.1 431"), "got: {line}");
+        let mut flood = b"GET /test.pkg HTTP/1.1\r\n".to_vec();
+        flood.extend_from_slice("X: y\r\n".repeat(MAX_PKG_HEADER_LINES + 10).as_bytes());
+        flood.extend_from_slice(b"\r\n");
+        expect_response(&authority, &flood, "HTTP/1.1 431");
 
         let _ = fs::remove_dir_all(base);
+    }
+
+    /// Sends one raw request and asserts the status line, retrying when the
+    /// server's rejection (connection reset before the response is read) eats
+    /// the attempt.
+    fn expect_response(authority: &str, request: &[u8], expected: &str) {
+        for attempt in 0..3 {
+            let Ok(mut sock) = std::net::TcpStream::connect(authority) else {
+                std::thread::sleep(Duration::from_millis(50 * (attempt as u64 + 1)));
+                continue;
+            };
+            // ConnectionReset/BrokenPipe here means the server already refused
+            // and closed — that is the behavior under test, not a failure.
+            let _ = sock.write_all(request);
+            let mut line = String::new();
+            match BufReader::new(sock).read_line(&mut line) {
+                Ok(n) if n > 0 => {
+                    assert!(
+                        line.starts_with(expected),
+                        "attempt {attempt}: expected {expected}, got: {line}"
+                    );
+                    return;
+                }
+                _ => std::thread::sleep(Duration::from_millis(50 * (attempt as u64 + 1))),
+            }
+        }
+        panic!("no {expected} response after 3 attempts");
     }
 }

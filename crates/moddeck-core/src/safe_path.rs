@@ -121,7 +121,6 @@ pub fn canonical(path: &str) -> PathResult<PathBuf> {
     // Rebuild as text with `/` separators — `PathBuf::push` would emit `\`
     // after the first component on Windows, and mixed separators broke the
     // equality comparisons. `std::path` accepts `/` on Windows natively.
-    // Roots keep their trailing separator ("C:/", "/"); non-roots are trimmed.
     let base = if prefix.is_empty() {
         "/".to_string()
     } else {
@@ -130,7 +129,15 @@ pub fn canonical(path: &str) -> PathResult<PathBuf> {
     if parts.is_empty() {
         return Ok(PathBuf::from(base));
     }
-    Ok(PathBuf::from(format!("{base}{}", parts.join("/"))))
+    // A trailing separator in the input (including a trailing `\`, which Unix
+    // keeps inside the last component but GetFullPath trims) is dropped.
+    let text = format!("{base}{}", parts.join("/"));
+    let trimmed = text.trim_end_matches(['/', '\\']);
+    if trimmed.is_empty() {
+        Ok(PathBuf::from(base))
+    } else {
+        Ok(PathBuf::from(trimmed))
+    }
 }
 
 /// True when canonicalPath is a proper descendant of canonicalRoot.

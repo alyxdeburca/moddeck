@@ -2,6 +2,12 @@
 //! check-for-check, PLAN.md §12). Uses the same temp-root layout and asserts
 //! the same behaviors, including the message contract (names one offending
 //! segment, never the full path).
+//!
+//! Unix-only: the pinned paths are absolute Unix paths ("/tmp/…", "/usr/bin/…")
+//! — on Windows a leading "/" is drive-relative and every expectation would
+//! resolve against the current drive. The Windows semantics are covered by the
+//! `windows_canonical_tests` in `safe_path.rs` itself.
+#![cfg(unix)]
 
 use moddeck_core::safe_path::*;
 

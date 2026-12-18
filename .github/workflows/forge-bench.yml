@@ -1,0 +1,278 @@
+name: forge-bench
+
+# Experimental Forge benchmark workflow. It does NOT gate merges and is not a
+# required check: it exists to measure and validate the Forge backend
+# (https://github.com/0xtlt/forge) against rustc+LLVM on this workspace.
+#
+#   forge-cold  — empty Forge store, no CI cache restore. Also times
+#                 `forge build --llvm` in the same job on the same runner, so
+#                 the two backends are measured under identical conditions.
+#   forge-warm  — restores the content-addressed store from the Actions cache
+#                 before building, then saves it back on pushes (never from a
+#                 PR, per Forge's CI guidance).
+#
+# Linux only: Forge's Linux glibc prebuilt is the stable one; Windows is
+# experimental and macOS prebuilts are Apple Silicon only.
+#
+# Both jobs run on the GARM pool (`moddeck-x64`) on whichever forge serves the
+# push — GitHub and Gitea alike — so the numbers come from the same class of
+# machine every time.
+on:
+  push:
+    branches: [main, "feat/rust-port-phase0"]
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/forge-bench.yml"
+  pull_request:
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/forge-bench.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: forge-bench-${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+env:
+  # Pinned deliberately: a Forge backend is built for one rustc. Bumping this
+  # means bumping FORGE_RUSTC with it.
+  FORGE_VERSION: v0.2.2
+  FORGE_RUSTC: 1.100.1
+
+jobs:
+  forge-cold:
+    name: Forge — cold (no cache)
+    runs-on: moddeck-x64
+    env:
+      # A private store, empty every run: nothing is restored and nothing is
+      # saved. This is the "every CI run pays full cost" measurement.
+      FORGE_STORE: ${{ github.workspace }}/../forge-store-cold
+      CARGO_TARGET_DIR: ${{ github.workspace }}/../target-forge-cold
+      FORGE_OFFLINE: "0"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install "$FORGE_RUSTC" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$FORGE_RUSTC" >> "$GITHUB_ENV"
+
+      - name: Install Forge ${{ env.FORGE_VERSION }} (checksum-pinned)
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64)  target=x86_64-unknown-linux-gnu
+                     sha=a92491827e2e86e78f88b8476c1823f5c2b3e44f337a26683eaa8546c506c358 ;;
+            aarch64) target=aarch64-unknown-linux-gnu
+                     sha=d4bcb4dd3e5fb607d8f4ccf82b799630deabd2ee76f569a010cc8d18b99ac402 ;;
+            *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
+          esac
+          curl -fsSL -o /tmp/forge.tgz \
+            "https://github.com/0xtlt/forge/releases/download/${FORGE_VERSION}/forge-${FORGE_VERSION}-${target}.tar.gz"
+          echo "${sha}  /tmp/forge.tgz" | sha256sum -c -
+          mkdir -p "$HOME/.forge"
+          tar xzf /tmp/forge.tgz -C "$HOME/.forge"
+          "$HOME/.forge/bin/forge" setup --no-download
+          echo "$HOME/.forge/bin" >> "$GITHUB_PATH"
+          "$HOME/.forge/bin/forge" --version
+
+      - name: System dependencies (X11, fonts, Vulkan loader)
+        run: |
+          sudo apt-get update || true
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config xvfb x11-utils \
+            libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libxcb1-dev libxcb-render0-dev libxcb-shm0-dev libxcb-xfixes0-dev \
+            libgl1 libegl1 libvulkan1 vulkan-tools
+
+      - name: forge doctor
+        run: forge doctor || true
+
+      # LLVM baseline first, through Forge's own wrapper: identical runner,
+      # identical flags, empty store, separate target dir. This is the A/B.
+      - name: Baseline — forge build --llvm --release (timed)
+        id: llvm
+        run: |
+          set -euo pipefail
+          export CARGO_TARGET_DIR="${{ env.CARGO_TARGET_DIR }}-llvm"
+          start=$(date +%s)
+          forge build --release --workspace --locked --llvm
+          end=$(date +%s)
+          echo "seconds=$((end-start))" >> "$GITHUB_OUTPUT"
+          echo "### LLVM release build: $((end-start)) s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Forge — release build (timed)
+        id: forge_build
+        run: |
+          set -euo pipefail
+          mkdir -p "$FORGE_STORE"
+          start=$(date +%s)
+          forge build --release --workspace --locked 2>&1 | tee /tmp/forge-build.log
+          end=$(date +%s)
+          echo "seconds=$((end-start))" >> "$GITHUB_OUTPUT"
+          fallbacks=$(grep -ci 'falls back to LLVM\|goes back to LLVM' /tmp/forge-build.log || true)
+          echo "### Forge release build: $((end-start)) s (LLVM fallbacks: ${fallbacks})" >> "$GITHUB_STEP_SUMMARY"
+          echo "llvm_fallbacks=${fallbacks}" >> "$GITHUB_OUTPUT"
+
+      - name: Forge — test suite (timed)
+        id: forge_test
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          forge test --workspace --locked > /tmp/forge-test.log 2>&1 || {
+            tail -100 /tmp/forge-test.log; exit 1;
+          }
+          end=$(date +%s)
+          grep -E '^test result:' /tmp/forge-test.log \
+            | awk -F'[ ;]+' '{p+=$4; f+=$6} END{print "passed="p" failed="f}' | tee /tmp/summary.txt
+          tail -3 /tmp/forge-test.log
+          echo "seconds=$((end-start))" >> "$GITHUB_OUTPUT"
+          echo "### Forge test suite: $((end-start)) s — $(cat /tmp/summary.txt)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Store status
+        if: always()
+        run: |
+          forge store status || true
+          forge du "$CARGO_TARGET_DIR" || true
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Forge cold (no cache)"
+            echo ""
+            echo "| Measurement | Seconds |"
+            echo "|---|---:|"
+            echo "| LLVM release build | ${{ steps.llvm.outputs.seconds }} |"
+            echo "| Forge release build | ${{ steps.forge_build.outputs.seconds }} (LLVM fallbacks: ${{ steps.forge_build.outputs.llvm_fallbacks }}) |"
+            echo "| Forge test suite | ${{ steps.forge_test.outputs.seconds }} |"
+            echo ""
+            echo "Runner: ${{ runner.os }} / ${{ runner.arch }}, $(nproc) cores"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  forge-warm:
+    name: Forge — warm (store cache)
+    runs-on: moddeck-x64
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/../target-forge-warm
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install "$FORGE_RUSTC" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$FORGE_RUSTC" >> "$GITHUB_ENV"
+
+      - name: Install Forge ${{ env.FORGE_VERSION }} (checksum-pinned)
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64)  target=x86_64-unknown-linux-gnu
+                     sha=a92491827e2e86e78f88b8476c1823f5c2b3e44f337a26683eaa8546c506c358 ;;
+            aarch64) target=aarch64-unknown-linux-gnu
+                     sha=d4bcb4dd3e5fb607d8f4ccf82b799630deabd2ee76f569a010cc8d18b99ac402 ;;
+            *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
+          esac
+          curl -fsSL -o /tmp/forge.tgz \
+            "https://github.com/0xtlt/forge/releases/download/${FORGE_VERSION}/forge-${FORGE_VERSION}-${target}.tar.gz"
+          echo "${sha}  /tmp/forge.tgz" | sha256sum -c -
+          mkdir -p "$HOME/.forge"
+          tar xzf /tmp/forge.tgz -C "$HOME/.forge"
+          "$HOME/.forge/bin/forge" setup --no-download
+          echo "$HOME/.forge/bin" >> "$GITHUB_PATH"
+          "$HOME/.forge/bin/forge" --version
+
+      - name: System dependencies (X11, fonts, Vulkan loader)
+        run: |
+          sudo apt-get update || true
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libxcb1-dev libxcb-render0-dev libxcb-shm0-dev libxcb-xfixes0-dev \
+            libgl1 libegl1 libvulkan1 vulkan-tools
+
+      # Forge's documented cache layout: the store (compiled units) plus the
+      # C/C++ object cache. Never the whole ~/.forge, never target/.
+      - name: Restore Forge store
+        id: forge-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.forge/store
+            ~/.forge/native-cache
+          key: forge-store-${{ env.FORGE_VERSION }}-rust${{ env.FORGE_RUSTC }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            forge-store-${{ env.FORGE_VERSION }}-rust${{ env.FORGE_RUSTC }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-
+            forge-store-${{ env.FORGE_VERSION }}-rust${{ env.FORGE_RUSTC }}-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Report restore result
+        run: |
+          echo "cache restored: ${{ steps.forge-cache.outputs.cache-hit }}"
+          echo "matched key: ${{ steps.forge-cache.outputs.cache-matched-key }}"
+          forge store status || true
+
+      # Fresh target dir every run, so the number measures the store rather
+      # than cargo's own incremental artifacts.
+      - name: Forge — release build (timed)
+        id: forge_build
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          forge build --release --workspace --locked 2>&1 | tee /tmp/forge-build.log
+          end=$(date +%s)
+          echo "seconds=$((end-start))" >> "$GITHUB_OUTPUT"
+          echo "### Forge warm release build: $((end-start)) s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Forge — test suite (timed)
+        id: forge_test
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          forge test --workspace --locked > /tmp/forge-test.log 2>&1 || {
+            tail -100 /tmp/forge-test.log; exit 1;
+          }
+          end=$(date +%s)
+          grep -E '^test result:' /tmp/forge-test.log \
+            | awk -F'[ ;]+' '{p+=$4; f+=$6} END{print "passed="p" failed="f}' | tee /tmp/summary.txt
+          tail -3 /tmp/forge-test.log
+          echo "seconds=$((end-start))" >> "$GITHUB_OUTPUT"
+          echo "### Forge test suite: $((end-start)) s — $(cat /tmp/summary.txt)" >> "$GITHUB_STEP_SUMMARY"
+
+      # Collect before saving; a build above [store] max_size would otherwise
+      # race the save. 5G fits well inside GitHub's 10 GB repo cache budget.
+      - name: Collect the store
+        if: github.event_name == 'push'
+        run: |
+          forge store gc --max-size 5G || true
+          forge store status || true
+
+      - name: Save Forge store
+        # Never save from pull requests: an untrusted writer could seed the
+        # store other branches restore from.
+        if: github.event_name == 'push' && steps.forge-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.forge/store
+            ~/.forge/native-cache
+          key: ${{ steps.forge-cache.outputs.cache-primary-key }}
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Forge warm (store cache)"
+            echo ""
+            echo "| Measurement | Seconds |"
+            echo "|---|---:|"
+            echo "| Cache restored | ${{ steps.forge-cache.outputs.cache-hit }} |"
+            echo "| Forge release build | ${{ steps.forge_build.outputs.seconds }} |"
+            echo "| Forge test suite | ${{ steps.forge_test.outputs.seconds }} |"
+            echo ""
+            echo "Runner: ${{ runner.os }} / ${{ runner.arch }}, $(nproc) cores"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -58,7 +58,14 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install pinned Rust toolchain
+        # The GARM runner image has no rustup, so bootstrap it when missing.
         run: |
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl -fsSL https://sh.rustup.rs -o /tmp/rustup-init.sh
+            sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain none --no-modify-path
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
           rustup toolchain install "$FORGE_RUSTC" --profile minimal
           echo "RUSTUP_TOOLCHAIN=$FORGE_RUSTC" >> "$GITHUB_ENV"
 
@@ -165,7 +172,14 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install pinned Rust toolchain
+        # The GARM runner image has no rustup, so bootstrap it when missing.
         run: |
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl -fsSL https://sh.rustup.rs -o /tmp/rustup-init.sh
+            sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain none --no-modify-path
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
           rustup toolchain install "$FORGE_RUSTC" --profile minimal
           echo "RUSTUP_TOOLCHAIN=$FORGE_RUSTC" >> "$GITHUB_ENV"
 

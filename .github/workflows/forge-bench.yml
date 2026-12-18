@@ -84,9 +84,15 @@ jobs:
           echo "${sha}  /tmp/forge.tgz" | sha256sum -c -
           mkdir -p "$HOME/.forge"
           tar xzf /tmp/forge.tgz -C "$HOME/.forge"
-          "$HOME/.forge/bin/forge" setup --no-download
+          "$HOME/.forge/bin/forge" setup --no-download || true
+          # The bundled plugin is built for a specific rustc; if it does not
+          # match the pinned toolchain, fetch the release's signed backend.
+          if ! "$HOME/.forge/bin/forge" doctor >/dev/null 2>&1; then
+            "$HOME/.forge/bin/forge" setup --download
+          fi
           echo "$HOME/.forge/bin" >> "$GITHUB_PATH"
           "$HOME/.forge/bin/forge" --version
+          "$HOME/.forge/bin/forge" doctor
 
       - name: System dependencies (X11, fonts, Vulkan loader)
         run: |
@@ -198,9 +204,15 @@ jobs:
           echo "${sha}  /tmp/forge.tgz" | sha256sum -c -
           mkdir -p "$HOME/.forge"
           tar xzf /tmp/forge.tgz -C "$HOME/.forge"
-          "$HOME/.forge/bin/forge" setup --no-download
+          "$HOME/.forge/bin/forge" setup --no-download || true
+          # The bundled plugin is built for a specific rustc; if it does not
+          # match the pinned toolchain, fetch the release's signed backend.
+          if ! "$HOME/.forge/bin/forge" doctor >/dev/null 2>&1; then
+            "$HOME/.forge/bin/forge" setup --download
+          fi
           echo "$HOME/.forge/bin" >> "$GITHUB_PATH"
           "$HOME/.forge/bin/forge" --version
+          "$HOME/.forge/bin/forge" doctor
 
       - name: System dependencies (X11, fonts, Vulkan loader)
         run: |

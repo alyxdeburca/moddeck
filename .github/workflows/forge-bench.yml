@@ -39,9 +39,11 @@ concurrency:
 
 env:
   # Pinned deliberately: a Forge backend is built for one rustc. Bumping this
-  # means bumping FORGE_RUSTC with it.
-  FORGE_VERSION: v0.2.2
-  FORGE_RUSTC: 1.100.1
+  # means bumping FORGE_PIN_RUSTC with it.
+  # Never name these FORGE_*: Forge reads FORGE_RUSTC and FORGE_CARGO as
+  # executable paths and puts any unknown FORGE_ variable into its store key.
+  FORGE_PIN_VERSION: v0.2.2
+  FORGE_PIN_RUSTC: 1.100.1
 
 jobs:
   forge-cold:
@@ -52,7 +54,8 @@ jobs:
       # saved. This is the "every CI run pays full cost" measurement.
       FORGE_STORE: ${{ github.workspace }}/../forge-store-cold
       CARGO_TARGET_DIR: ${{ github.workspace }}/../target-forge-cold
-      FORGE_OFFLINE: "0"
+      # One build per runner: no CPU budget to share with other builds.
+      FORGE_SCHEDULER: "0"
 
     steps:
       - uses: actions/checkout@v4
@@ -66,10 +69,10 @@ jobs:
             echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
             export PATH="$HOME/.cargo/bin:$PATH"
           fi
-          rustup toolchain install "$FORGE_RUSTC" --profile minimal
-          echo "RUSTUP_TOOLCHAIN=$FORGE_RUSTC" >> "$GITHUB_ENV"
+          rustup toolchain install "$FORGE_PIN_RUSTC" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$FORGE_PIN_RUSTC" >> "$GITHUB_ENV"
 
-      - name: Install Forge ${{ env.FORGE_VERSION }} (checksum-pinned)
+      - name: Install Forge ${{ env.FORGE_PIN_VERSION }} (checksum-pinned)
         run: |
           set -euo pipefail
           case "$(uname -m)" in
@@ -80,16 +83,13 @@ jobs:
             *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
           esac
           curl -fsSL -o /tmp/forge.tgz \
-            "https://github.com/0xtlt/forge/releases/download/${FORGE_VERSION}/forge-${FORGE_VERSION}-${target}.tar.gz"
+            "https://github.com/0xtlt/forge/releases/download/${FORGE_PIN_VERSION}/forge-${FORGE_PIN_VERSION}-${target}.tar.gz"
           echo "${sha}  /tmp/forge.tgz" | sha256sum -c -
+          # Unpack only, like Forge's own CI: forge picks the backend out of
+          # $FORGE_HOME/backend once a toolchain is selected, and running
+          # `setup` here only adds state the cache keys would then depend on.
           mkdir -p "$HOME/.forge"
           tar xzf /tmp/forge.tgz -C "$HOME/.forge"
-          "$HOME/.forge/bin/forge" setup --no-download || true
-          # The bundled plugin is built for a specific rustc; if it does not
-          # match the pinned toolchain, fetch the release's signed backend.
-          if ! "$HOME/.forge/bin/forge" doctor >/dev/null 2>&1; then
-            "$HOME/.forge/bin/forge" setup --download
-          fi
           echo "$HOME/.forge/bin" >> "$GITHUB_PATH"
           "$HOME/.forge/bin/forge" --version
           "$HOME/.forge/bin/forge" doctor
@@ -123,7 +123,7 @@ jobs:
         id: forge_build
         run: |
           set -euo pipefail
-          mkdir -p "$FORGE_STORE"
+          mkdir -p "$FORGE_STORE" "$CARGO_TARGET_DIR"
           start=$(date +%s)
           forge build --release --workspace --locked 2>&1 | tee /tmp/forge-build.log
           end=$(date +%s)
@@ -173,6 +173,7 @@ jobs:
     runs-on: moddeck-x64
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/../target-forge-warm
+      FORGE_SCHEDULER: "0"
 
     steps:
       - uses: actions/checkout@v4
@@ -186,10 +187,10 @@ jobs:
             echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
             export PATH="$HOME/.cargo/bin:$PATH"
           fi
-          rustup toolchain install "$FORGE_RUSTC" --profile minimal
-          echo "RUSTUP_TOOLCHAIN=$FORGE_RUSTC" >> "$GITHUB_ENV"
+          rustup toolchain install "$FORGE_PIN_RUSTC" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$FORGE_PIN_RUSTC" >> "$GITHUB_ENV"
 
-      - name: Install Forge ${{ env.FORGE_VERSION }} (checksum-pinned)
+      - name: Install Forge ${{ env.FORGE_PIN_VERSION }} (checksum-pinned)
         run: |
           set -euo pipefail
           case "$(uname -m)" in
@@ -200,16 +201,13 @@ jobs:
             *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
           esac
           curl -fsSL -o /tmp/forge.tgz \
-            "https://github.com/0xtlt/forge/releases/download/${FORGE_VERSION}/forge-${FORGE_VERSION}-${target}.tar.gz"
+            "https://github.com/0xtlt/forge/releases/download/${FORGE_PIN_VERSION}/forge-${FORGE_PIN_VERSION}-${target}.tar.gz"
           echo "${sha}  /tmp/forge.tgz" | sha256sum -c -
+          # Unpack only, like Forge's own CI: forge picks the backend out of
+          # $FORGE_HOME/backend once a toolchain is selected, and running
+          # `setup` here only adds state the cache keys would then depend on.
           mkdir -p "$HOME/.forge"
           tar xzf /tmp/forge.tgz -C "$HOME/.forge"
-          "$HOME/.forge/bin/forge" setup --no-download || true
-          # The bundled plugin is built for a specific rustc; if it does not
-          # match the pinned toolchain, fetch the release's signed backend.
-          if ! "$HOME/.forge/bin/forge" doctor >/dev/null 2>&1; then
-            "$HOME/.forge/bin/forge" setup --download
-          fi
           echo "$HOME/.forge/bin" >> "$GITHUB_PATH"
           "$HOME/.forge/bin/forge" --version
           "$HOME/.forge/bin/forge" doctor
@@ -231,10 +229,10 @@ jobs:
           path: |
             ~/.forge/store
             ~/.forge/native-cache
-          key: forge-store-${{ env.FORGE_VERSION }}-rust${{ env.FORGE_RUSTC }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: forge-store-${{ env.FORGE_PIN_VERSION }}-rust${{ env.FORGE_PIN_RUSTC }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            forge-store-${{ env.FORGE_VERSION }}-rust${{ env.FORGE_RUSTC }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-
-            forge-store-${{ env.FORGE_VERSION }}-rust${{ env.FORGE_RUSTC }}-${{ runner.os }}-${{ runner.arch }}-
+            forge-store-${{ env.FORGE_PIN_VERSION }}-rust${{ env.FORGE_PIN_RUSTC }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-
+            forge-store-${{ env.FORGE_PIN_VERSION }}-rust${{ env.FORGE_PIN_RUSTC }}-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Report restore result
         run: |
@@ -248,6 +246,7 @@ jobs:
         id: forge_build
         run: |
           set -euo pipefail
+          mkdir -p "$CARGO_TARGET_DIR"
           start=$(date +%s)
           forge build --release --workspace --locked 2>&1 | tee /tmp/forge-build.log
           end=$(date +%s)

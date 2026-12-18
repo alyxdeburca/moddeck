@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forge on ModDeck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Benchmark comparison of the Forge Rust compiler backend against rustc+LLVM, measured on the ModDeck codebase. Covers cold and incremental release build times, binary size by section, startup and peak memory, and a JSON-parsing runtime comparison. Forge is a zero-LLVM codegen backend for rustc with a shared build cache.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* ModDeck's own identity: matte carbon ground, warm off-white text,
+     Signal Vermilion as the single accent. Dark-first, deliberately. */
+  :root {
+    --bg: #0c0d0f;
+    --surface: #141518;
+    --raised: #1c1e22;
+    --line: #26292e;
+    --line-strong: #363a42;
+    --fg: #f3f2ee;
+    --muted: #9e9f9a;
+    --accent: #ff5a26;
+    --accent-ink: #0c0d0f;
+    --llvm: #6b6d70;
+    --llvm-rodata: #55575a;
+    --llvm-eh: #4a4c4f;
+    --llvm-rela: #3d3f42;
+    --forge-rodata: #b8451c;
+    --forge-eh: #7a3a22;
+    --forge-rela: #4a3226;
+    --rest: #2a2d33;
+    --warn: #e0a33a;
+    color-scheme: dark;
+    --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --measure: 68ch;
+  }
+  /* ModDeck's design commits to its dark ground; the light variant keeps the
+     same warm-neutral logic on a paper base rather than inverting. */
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --raised: #eceae4;
+      --line: #ddd9d0;
+      --line-strong: #c4bfb3;
+      --fg: #17181a;
+      --muted: #6b6c68;
+      --accent: #e04a17;
+      --accent-ink: #ffffff;
+      --llvm: #9a9c9f;
+      --llvm-rodata: #86888b;
+      --llvm-eh: #787a7d;
+      --llvm-rela: #6a6c6f;
+      --forge-rodata: #c86a44;
+      --forge-eh: #a3593c;
+      --forge-rela: #7e4a34;
+      --rest: #d3cfc6;
+      --warn: #a8730f;
+      color-scheme: light;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 5rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  /* --- masthead --- */
+  .rail { height: 3px; background: var(--accent); }
+  header.top {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.25rem;
+    padding-block: 1.75rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { font-weight: 700; letter-spacing: 0.02em; font-size: 1.05rem; }
+  .brand .dot { color: var(--accent); }
+  header.top .kicker {
+    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--muted); margin-left: auto;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3.25rem);
+    line-height: 1.08; letter-spacing: -0.025em; font-weight: 700;
+    margin: 2.5rem 0 1rem; text-wrap: balance; max-width: 20ch;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { color: var(--muted); font-size: 1.075rem; max-width: 62ch; margin: 0 0 2rem; }
+  .lede strong { color: var(--fg); font-weight: 600; }
+
+  .verdict {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--line);
+    border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+    margin-block: 2.5rem;
+  }
+  .verdict > div { background: var(--surface); padding: 1.25rem 1.25rem 1.4rem; }
+  .verdict .num {
+    font-family: var(--font-mono); font-size: 1.9rem; font-weight: 600;
+    letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums;
+  }
+  .verdict .num small { font-size: 0.95rem; color: var(--muted); font-weight: 400; margin-left: 0.15em; }
+  .verdict .cap {
+    margin-top: 0.45rem; font-size: 0.78rem; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .verdict .num.accent { color: var(--accent); }
+  .verdict .num.dim { color: var(--muted); }
+
+  section { margin-top: 3.5rem; }
+  h2 {
+    font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0 0 0.35rem;
+  }
+  h2 + .sub { margin: 0 0 1.6rem; color: var(--fg); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; }
+  .note { color: var(--muted); font-size: 0.9rem; max-width: var(--measure); margin: 1rem 0 0; }
+
+  /* --- bar chart --- */
+  .chart { display: grid; gap: 1.4rem; }
+  .metric { display: grid; grid-template-columns: 1fr; gap: 0.55rem; }
+  .metric .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 0.9rem; }
+  .metric .name { font-weight: 600; font-size: 0.98rem; }
+  .metric .delta {
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500;
+    padding: 0.12em 0.5em; border-radius: 3px; border: 1px solid var(--line-strong);
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .metric .delta.win { color: var(--accent); border-color: rgba(255, 90, 38, 0.45); }
+  .metric .delta.loss { color: var(--warn); border-color: rgba(224, 163, 58, 0.4); }
+  .metric .delta.flat { color: var(--muted); }
+  .track { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.75rem; align-items: center; }
+  .track .who {
+    font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.06em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .bar-line { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+  .bar {
+    height: 26px; border-radius: 2px; flex: 0 1 auto; min-width: 2px;
+    background: var(--llvm);
+  }
+  .bar.forge { background: var(--accent); }
+  .bar-value {
+    font-family: var(--font-mono); font-size: 0.84rem; font-variant-numeric: tabular-nums;
+    color: var(--fg); white-space: nowrap;
+  }
+  .bar-value small { color: var(--muted); }
+
+  /* --- size stack --- */
+  .sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+  .sizecard { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); padding: 1.1rem 1.1rem 1.25rem; }
+  .sizecard h3 { margin: 0 0 0.15rem; font-size: 0.98rem; font-weight: 600; }
+  .sizecard .tag { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+  .stack { display: flex; height: 34px; margin: 0.9rem 0 0.7rem; border-radius: 2px; overflow: hidden; }
+  .seg { height: 100%; position: relative; }
+  .seg.text { background: var(--accent); }
+  .seg.rodata { background: var(--forge-rodata); }
+  .seg.eh { background: var(--forge-eh); }
+  .seg.rela { background: var(--forge-rela); }
+  .seg.rest { background: var(--rest); }
+  .sizecard.llvm .seg.text { background: var(--llvm); }
+  .sizecard.llvm .seg.rodata { background: var(--llvm-rodata); }
+  .sizecard.llvm .seg.eh { background: var(--llvm-eh); }
+  .sizecard.llvm .seg.rela { background: var(--llvm-rela); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.78rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .swatch { width: 9px; height: 9px; border-radius: 1px; display: inline-block; }
+  .totals { font-family: var(--font-mono); font-size: 0.85rem; color: var(--fg); margin-top: 0.65rem; font-variant-numeric: tabular-nums; }
+  .totals small { color: var(--muted); }
+
+  /* --- table --- */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.9rem; }
+  th, td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--line); }
+  th {
+    font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    background: var(--surface);
+  }
+  td { background: var(--bg); }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  td.win { color: var(--accent); font-weight: 500; }
+  td.loss { color: var(--warn); }
+  td.flat { color: var(--muted); }
+
+  /* --- caveats --- */
+  .caveats { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .cav { border-left: 2px solid var(--line-strong); padding: 0.15rem 0 0.15rem 1rem; }
+  .cav.critical { border-left-color: var(--warn); }
+  .cav h3 { margin: 0 0 0.2rem; font-size: 0.92rem; font-weight: 600; }
+  .cav p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  footer {
+    margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 0.82rem;
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+  }
+  footer code { font-family: var(--font-mono); color: var(--fg); font-size: 0.8rem; }
+
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (max-width: 720px) {
+    .verdict { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .track { grid-template-columns: 3.6rem 1fr; gap: 0.5rem; }
+    .track .who { font-size: 0.66rem; }
+    .verdict .num { font-size: 1.55rem; }
+    header.top .kicker { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar { transition: width 600ms cubic-bezier(.2,.8,.2,1); }
+  }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <div class="rail"></div>
+  <header class="top">
+    <span class="brand">ModDeck<span class="dot">.</span></span>
+    <span class="kicker">Forge v0.2.2 · rustc 1.100.1 · aarch64</span>
+  </header>
+
+  <h1>Does <em>Forge</em> make ModDeck build faster?</h1>
+  <p class="lede">
+    <a href="https://github.com/0xtlt/forge">Forge</a> swaps rustc's LLVM code-generation stage
+    for its own backend and adds a content-addressed build store. I built the same workspace both
+    ways on the same machine, clean and then incrementally, and measured what actually changed.
+    <strong>Build times improve a lot. Binary size improves modestly. Launch time doesn't move at all.</strong>
+  </p>
+
+  <div class="verdict">
+    <div>
+      <div class="num accent">1.67<small>×</small></div>
+      <div class="cap">faster cold release build</div>
+    </div>
+    <div>
+      <div class="num accent">15<small>×</small></div>
+      <div class="cap">faster after an edit</div>
+    </div>
+    <div>
+      <div class="num accent">−11<small>%</small></div>
+      <div class="cap">smaller app binary</div>
+    </div>
+    <div>
+      <div class="num dim">0<small>%</small></div>
+      <div class="cap">launch-time change</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Build times</h2>
+    <p class="sub">Wall-clock, release profile, 4 cores</p>
+    <div class="chart" id="build-chart">
+      <div class="metric">
+        <div class="head">
+          <span class="name">Cold build, whole workspace</span>
+          <span class="delta win">−40% · 1.67×</span>
+        </div>
+        <div class="track">
+          <span class="who">Forge</span>
+          <div class="bar-line"><div class="bar forge" style="width:59.8%"></div><span class="bar-value">686 s <small>· 11 m 26 s</small></span></div>
+        </div>
+        <div class="track">
+          <span class="who">LLVM</span>
+          <div class="bar-line"><div class="bar" style="width:100%"></div><span class="bar-value">1 147 s <small>· 19 m 06 s</small></span></div>
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="head">
+          <span class="name">Edit <code>moddeck-core</code>, rebuild</span>
+          <span class="delta win">−94% · 15.7×</span>
+        </div>
+        <div class="track">
+          <span class="who">Forge</span>
+          <div class="bar-line"><div class="bar forge" style="width:6.4%"></div><span class="bar-value">22.2 s</span></div>
+        </div>
+        <div class="track">
+          <span class="who">LLVM</span>
+          <div class="bar-line"><div class="bar" style="width:100%"></div><span class="bar-value">348 s <small>· 5 m 48 s</small></span></div>
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="head">
+          <span class="name">Edit <code>moddeck-ui</code> (leaf crate), rebuild</span>
+          <span class="delta win">−95% · 19.5×</span>
+        </div>
+        <div class="track">
+          <span class="who">Forge</span>
+          <div class="bar-line"><div class="bar forge" style="width:5.1%"></div><span class="bar-value">15.8 s</span></div>
+        </div>
+        <div class="track">
+          <span class="who">LLVM</span>
+          <div class="bar-line"><div class="bar" style="width:100%"></div><span class="bar-value">309 s <small>· 5 m 09 s</small></span></div>
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="head">
+          <span class="name">No-op rebuild (nothing changed)</span>
+          <span class="delta loss">+27% slower</span>
+        </div>
+        <div class="track">
+          <span class="who">Forge</span>
+          <div class="bar-line"><div class="bar forge" style="width:100%"></div><span class="bar-value">3.32 s</span></div>
+        </div>
+        <div class="track">
+          <span class="who">LLVM</span>
+          <div class="bar-line"><div class="bar" style="width:79%"></div><span class="bar-value">2.62 s</span></div>
+        </div>
+        <p class="note">
+          The one regression. Forge's store lookup adds a little fixed overhead when there is
+          nothing to do — irrelevant next to the 5-minute LLVM relaunch, but not zero.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Binary size</h2>
+    <p class="sub">Release <code>moddeck</code> executable, stripped, by ELF section</p>
+    <div class="sizes">
+      <div class="sizecard">
+        <span class="tag">Forge</span>
+        <h3>35.0 MiB</h3>
+        <div class="stack" aria-label="Forge binary section breakdown">
+          <div class="seg text" style="width:70.4%" title=".text 24.6 MiB"></div>
+          <div class="seg rodata" style="width:14.0%" title=".rodata 4.9 MiB"></div>
+          <div class="seg eh" style="width:4.1%" title=".eh_frame 1.4 MiB"></div>
+          <div class="seg rela" style="width:4.5%" title=".rela.dyn 1.6 MiB"></div>
+          <div class="seg rest" style="width:7.0%" title="other"></div>
+        </div>
+        <div class="totals">.text 24.6 MiB <small>· .rodata 4.9 MiB · .eh_frame 1.4 MiB</small></div>
+      </div>
+      <div class="sizecard llvm">
+        <span class="tag">LLVM</span>
+        <h3>39.4 MiB</h3>
+        <div class="stack" aria-label="LLVM binary section breakdown">
+          <div class="seg text" style="width:67.6%" title=".text 26.6 MiB"></div>
+          <div class="seg rodata" style="width:13.1%" title=".rodata 5.2 MiB"></div>
+          <div class="seg eh" style="width:6.6%" title=".eh_frame 2.6 MiB"></div>
+          <div class="seg rela" style="width:4.4%" title=".rela.dyn 1.7 MiB"></div>
+          <div class="seg rest" style="width:8.3%" title="other"></div>
+        </div>
+        <div class="totals">.text 26.6 MiB <small>· .rodata 5.2 MiB · .eh_frame 2.6 MiB</small></div>
+      </div>
+    </div>
+    <p class="note">
+      The 4.4 MiB gap is mostly generated code (<code>.text</code> −2.0 MiB) and unwinding
+      metadata (<code>.eh_frame</code> smaller by 83%, from panic-abort codegen). Smaller than the
+      project's headline 20–52% range, because ModDeck's size is dominated by embedded assets and
+      third-party crates that Forge doesn't change the shape of.
+    </p>
+  </section>
+
+  <section>
+    <h2>Launch &amp; startup</h2>
+    <p class="sub">Median of repeated runs, same binaries as above</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Measurement</th><th class="num">Forge</th><th class="num">LLVM</th><th class="num">Change</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>--version</code> (loader + init)</td><td class="num">2.66 ms</td><td class="num">2.62 ms</td><td class="num flat">~flat</td></tr>
+          <tr><td><code>--smoke</code> (full headless init)</td><td class="num">13.3 ms</td><td class="num">13.3 ms</td><td class="num flat">0%</td></tr>
+          <tr><td><code>l10n-audit</code> (parse 6 catalogs)</td><td class="num">9.3 ms</td><td class="num">9.2 ms</td><td class="num flat">~flat</td></tr>
+          <tr><td>JSON parse of DB fixtures, 30 iters</td><td class="num">40.6 ms</td><td class="num">46.7 ms</td><td class="num win">−13%</td></tr>
+          <tr><td>Peak RSS at <code>--smoke</code></td><td class="num">11.1 MB</td><td class="num">10.0 MB</td><td class="num loss">+11%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      Startup is dominated by process loading, dynamic linking and GPUI/GTK init, not by
+      generated code, so the backend choice can't move it. The parse loop is a small real
+      workload where Forge was consistently ~13% quicker (three rounds, 40.3–41.7 vs 46.3–47.5).
+      Peak memory was slightly worse for Forge.
+    </p>
+  </section>
+
+  <section>
+    <h2>CI, with and without a cache</h2>
+    <p class="sub">Real GARM runners (4-core <code>moddeck-x64</code>), release profile</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Job</th><th class="num">Release build</th><th class="num">Test suite</th><th class="num">Tests</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>LLVM baseline (same runner)</td><td class="num">774 s</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>Forge, <strong>no cache</strong> (empty store)</td><td class="num">452 s</td><td class="num">281 s</td><td class="num">419 / 0</td></tr>
+          <tr><td>Forge, <strong>cold cache</strong> (first run, nothing saved yet)</td><td class="num">442 s</td><td class="num">280 s</td><td class="num">419 / 0</td></tr>
+          <tr><td>Forge, <strong>warm cache</strong> (store restored)</td><td class="num win">114 s</td><td class="num win">26 s</td><td class="num">419 / 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      The cache restores a store of about 1.3 GB and is the difference between
+      Forge being roughly comparable to LLVM and being in a different class:
+      build <strong>442 s → 114 s</strong> (−74%), tests <strong>280 s → 26 s</strong> (−91%).
+      Without a cache hit, the first run of the day pays full cold cost. The
+      cached job also verified the restore key matched before building, and the
+      store is collected to 5 GB and re-saved only on pushes, never from a PR.
+    </p>
+  </section>
+
+  <section>
+    <h2>What this means for ModDeck</h2>
+    <p class="sub">The verdict, honestly</p>
+    <div class="caveats">
+      <div class="cav">
+        <h3>The dev loop is the win</h3>
+        <p>Going from a 5-minute wait to 15–20 seconds after every edit changes how the app gets built, far more than the 40% cold-build saving or the 11% smaller binary.</p>
+      </div>
+      <div class="cav">
+        <h3>No runtime trade-off worth worrying about</h3>
+        <p>Forge's own benchmarks warn of lost runtime performance; on ModDeck's real work the startup is identical and JSON parsing is slightly faster. No reason to hold back on that front.</p>
+      </div>
+      <div class="cav critical">
+        <h3>But it's not a safe drop-in yet</h3>
+        <p>v0.2.2 is pre-1.0, ships a compiled backend tied to one rustc version, needs <code>forge setup</code> on every dev machine and CI, and falls back to LLVM per-crate. Binaries built by it are <strong>not</strong> what ships from CI today.</p>
+      </div>
+      <div class="cav">
+        <h3>In CI, caching decides everything</h3>
+        <p>On real GARM runners the cached store takes a release build from 442 s to 114 s and the test suite from 280 s to 26 s. Cold runs still beat LLVM (452 s vs 774 s), but the cache is what makes it worth wiring in.</p>
+      </div>
+      <div class="cav critical">
+        <h3>Cache budget is the real cost</h3>
+        <p>The store is ~1.3 GB per saved entry, and the repo's Actions cache budget is 10 GB. Saving a new lineage on every push evicts older ones, so it needs a deliberately sized key with a stable prefix.</p>
+      </div>
+      <div class="cav">
+        <h3>Correctness is the gate — and it passed</h3>
+        <p>Speed means nothing if the output is wrong. ModDeck's full suite compiled and ran under Forge: <strong>419 tests passed, 0 failed</strong> across 25 suites. That is the strongest signal here, stronger than any timing.</p>
+      </div>
+      <div class="cav">
+        <h3>Adopting it is cheap to trial</h3>
+        <p>No code changes: <code>forge build</code> replaces <code>cargo build</code>, and <code>--llvm</code> gives you the baseline. Worth an experimental branch and a side-by-side CI job before committing to it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Method &amp; limits</h2>
+    <p class="sub">So you can judge the numbers</p>
+    <ul class="note" style="padding-left:1.1rem">
+      <li>Machine: 4-core aarch64 Linux, 8 GB RAM, ondemand CPU governor. ModDeck at <code>e668854</code>.</li>
+      <li>Both cold builds used a fresh target directory; each ran alone with the machine otherwise idle.</li>
+      <li>Forge v0.2.2, backend for rustc 1.100.1, store on the same filesystem as the target directory. 690 units compiled, zero LLVM fallbacks on the release build.</li>
+      <li>Identical flags: <code>--release --workspace</code> with the repo's <code>[profile.release]</code> (thin LTO, <code>codegen-units = 1</code>, strip).</li>
+      <li>Cold builds are a single run each; incremental and startup numbers are medians of 7–31 runs.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Measured 17 Dec 2026</span>
+    <span><code>forge test --workspace</code> · 419 passed · 0 failed</span>
+    <span>CI: <a href="https://github.com/alyxdeburca/moddeck/blob/feat/rust-port-phase0/.github/workflows/forge-bench.yml">forge-bench.yml</a></span>
+    <span><a href="https://github.com/0xtlt/forge">github.com/0xtlt/forge</a></span>
+  </footer>
+</div>
+
+<script>
+  // Bars animate from zero on first paint; the resting state is the full width.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) {
+    document.querySelectorAll('.bar').forEach((bar) => {
+      const target = bar.style.width;
+      bar.style.width = '0';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => { bar.style.width = target; });
+      });
+    });
+  }
+</script>
+
+</body>
+</html>

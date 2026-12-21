@@ -142,7 +142,6 @@ pub fn render_active_dialog(
         | ActiveDialog::XboxDashlaunch { .. }
         | ActiveDialog::XboxGameLauncher { .. }
         | ActiveDialog::XboxSaveResigner { .. }
-        | ActiveDialog::XboxModuleLoader { .. }
         | ActiveDialog::XboxNeighborhood { .. }
         | ActiveDialog::XboxTakeScreenshot { .. }
         | ActiveDialog::XboxXuidSpoofer { .. }
@@ -191,7 +190,6 @@ pub const FORM_FACTORY_NAMES: &[&str] = &[
     "XboxDashlaunchEditor",
     "XboxGameLauncher",
     "XboxGameSaveResigner",
-    "XboxModuleLoader",
     "XboxNeighborhoodEditor",
     "XboxTakeScreenshot",
     "XboxXuidSpoofer",
@@ -431,11 +429,6 @@ pub fn dialog_from_form_name(name: &str) -> Option<ActiveDialog> {
             console_profiles: vec![],
             feedback: "Native Rust STFS (CON) parser & resigner — inspect files, pull profiles from Xbox, or resign."
                 .into(),
-        },
-        "XboxModuleLoader" => ActiveDialog::XboxModuleLoader {
-            module_path: r"Hdd1:\ModMenu.xex".into(),
-            loaded_modules: vec![],
-            feedback: "List loaded modules via XBDM or load a .xex module via JRPC2.".into(),
         },
         "XboxNeighborhoodEditor" => ActiveDialog::XboxNeighborhood {
             console_name: "ModDeck-360".into(),

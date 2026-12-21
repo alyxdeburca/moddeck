@@ -12,4 +12,4 @@ pub use stfs::{
     StfsFileEntry, StfsMagic, StfsMetadata, StfsResignIds, extract_stfs_file, list_stfs_files,
     parse_stfs_metadata, rehash_stfs_l0_table, resign_stfs_in_place,
 };
-pub use xbdm::{DEFAULT_XBDM_PORT, XbdmClient, XbdmConfig, XboxModuleEntry};
+pub use xbdm::{DEFAULT_XBDM_PORT, XbdmClient, XbdmConfig};

@@ -1318,56 +1318,10 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
             )
         }
 
-        ActiveDialog::XboxModuleLoader {
-            loaded_modules,
-            feedback,
-            ..
-        } => {
+        ActiveDialog::XboxModuleLoader { feedback, .. } => {
             let body = v_flex()
                 .gap_3()
                 .child(labeled_input("MODULE .XEX PATH TO LOAD", &shell.forms.f[0]))
-                .child(h_flex().gap_2().child(
-                    pill_button("xb-mod-list", "List Loaded Modules (XBDM)", false).on_click(
-                        cx.listener(|this, _, _, cx| {
-                            let res = match this.state.session.try_lock() {
-                                Err(_) => Err(CONSOLE_BUSY.into()),
-                                Ok(mut guard) => match guard.as_mut() {
-                                    Some(LiveConsoleSession::Xbox360 { xbdm }) => {
-                                        xbdm.list_modules().map_err(|e| format!("{e:#}"))
-                                    }
-                                    _ => Err("Connect to an Xbox 360 via XBDM first.".into()),
-                                },
-                            };
-                            if let Some(ActiveDialog::XboxModuleLoader {
-                                loaded_modules,
-                                feedback,
-                                ..
-                            }) = this.state.active_dialog.as_mut()
-                            {
-                                match res {
-                                    Ok(list) => {
-                                        *feedback = format!("{} loaded module(s).", list.len());
-                                        *loaded_modules = list;
-                                    }
-                                    Err(e) => *feedback = e,
-                                }
-                            }
-                            cx.notify();
-                        }),
-                    ),
-                ))
-                .children(loaded_modules.into_iter().take(15).map(|m| {
-                    h_flex()
-                        .p_2()
-                        .rounded_sm()
-                        .bg(theme::raised())
-                        .justify_between()
-                        .child(m.name)
-                        .child(badge(
-                            format!("0x{:08X} ({} B)", m.base_address, m.size),
-                            theme::text_muted(),
-                        ))
-                }))
                 .child(feedback_bar(&feedback));
             let load_btn = vermilion_button("xb-load-mod", "Load Module (JRPC2)")
                 .on_click(cx.listener(|this, _, _, cx| {
@@ -1394,7 +1348,7 @@ pub fn render_tool_dialog(shell: &ModDeckShell, cx: &mut Context<ModDeckShell>) 
                 .into_any_element();
             modal_frame(
                 "Xbox 360 Module Loader",
-                Some("XBDM modules + JRPC2 XexLoadImage".into()),
+                Some("Load a .xex module via JRPC2".into()),
                 600.0,
                 body.into_any_element(),
                 vec![load_btn, close_btn],

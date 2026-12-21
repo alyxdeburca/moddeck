@@ -1581,22 +1581,6 @@ impl ModDeckShell {
                         )),
                     )
                     .child(
-                        pill_button("tool-xb-mod", "Modules", false).on_click(cx.listener(
-                            |this, _, window, cx| {
-                                this.open_dialog(
-                                    ActiveDialog::XboxModuleLoader {
-                                        module_path: r"Hdd1:\ModMenu.xex".into(),
-                                        loaded_modules: vec![],
-                                        feedback: "Load or list .xex modules via JRPC2/XBDM."
-                                            .into(),
-                                    },
-                                    window,
-                                    cx,
-                                );
-                            },
-                        )),
-                    )
-                    .child(
                         pill_button("tool-xb-shot", "Xbox Shot", false).on_click(cx.listener(
                             |this, _, window, cx| {
                                 this.open_dialog(

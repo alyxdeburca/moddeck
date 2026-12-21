@@ -145,9 +145,6 @@ impl FormInputs {
                 self.set_slot(2, console_id, window, cx);
                 self.set_slot(3, device_id, window, cx);
             }
-            ActiveDialog::XboxModuleLoader { module_path, .. } => {
-                self.set_slot(0, module_path, window, cx);
-            }
             ActiveDialog::XboxNeighborhood { console_name, .. } => {
                 self.set_slot(0, console_name, window, cx);
             }

@@ -284,16 +284,13 @@ fn xbdm_file_service_dashlaunch_and_jrpc2_end_to_end() {
     assert_eq!(aliased_root.len(), 1);
     assert_eq!(aliased_root[0].name, "launch.ini");
 
-    // Dashlaunch round-trip over XBDM.
+    // Dashlaunch round-trip over XBDM (the plugin list is edited, not enumerated
+    // back: nothing in ModDeck lists modules, to keep the console stable).
     let mut ini = LaunchIni::read_from_console(&mut xbdm, r"Hdd1:\launch.ini").unwrap();
     assert_eq!(ini.get("Plugins", "plugin1"), Some(r"Hdd1:\xbdm.xex"));
     ini.set("Plugins", "plugin2", r"Hdd1:\JRPC2.xex");
     ini.write_to_console(&mut xbdm, r"Hdd1:\launch.ini")
         .unwrap();
-    let mods = xbdm.list_modules().unwrap();
-    assert_eq!(mods.len(), 2);
-    assert_eq!(mods[0].name, r"Hdd1:\xbdm.xex");
-    assert_eq!(mods[1].name, r"Hdd1:\JRPC2.xex");
     let updated = String::from_utf8(
         server
             .files

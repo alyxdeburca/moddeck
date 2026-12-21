@@ -24,14 +24,6 @@ pub const DEFAULT_XBDM_PORT: u16 = 730;
 /// without a newline cannot grow memory unbounded.
 const XBDM_MAX_LINE_BYTES: usize = 16 * 1024;
 
-/// One loaded Xbox 360 `.xex` module returned by XBDM `modules`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct XboxModuleEntry {
-    pub name: String,
-    pub base_address: u32,
-    pub size: u32,
-}
-
 /// Configuration for connecting to an RGH/JTAG Xbox 360 running XBDM.
 #[derive(Debug, Clone)]
 pub struct XbdmConfig {
@@ -223,29 +215,6 @@ impl XbdmClient {
             }
         }
         Ok(normalized)
-    }
-
-    /// Lists configured Xbox 360 `.xex` plugins safely from `launch.ini`.
-    ///
-    /// NOTE: Raw XBDM `modules` is intentionally NOT sent because it hangs/crashes
-    /// retail-patched RGH/JTAG `xbdm.xex` builds.
-    pub fn list_modules(&mut self) -> Result<Vec<XboxModuleEntry>> {
-        let ini = super::dashlaunch::LaunchIni::read_from_console(
-            self,
-            super::dashlaunch::DEFAULT_LAUNCH_INI_PATH,
-        )?;
-        let mut out = Vec::new();
-        for (_key, val) in ini.plugins() {
-            let trimmed = val.trim();
-            if !trimmed.is_empty() {
-                out.push(XboxModuleEntry {
-                    name: trimmed.to_string(),
-                    base_address: 0,
-                    size: 0,
-                });
-            }
-        }
-        Ok(out)
     }
 
     /// Scans `HDD:\Content\` (or `Hdd1:\Content\`) for 16-hex-character Xbox 360

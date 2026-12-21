@@ -12,7 +12,6 @@ use moddeck_consoles::ps3::webman::{Ps3CheatEntry, Ps3Process};
 use moddeck_consoles::ps3::{ConsoleFtpSession, FtpConfig, WebManClient};
 use moddeck_consoles::xbox360::{
     JrpcClient, LaunchIni, StfsFileEntry, StfsMetadata, XNotifyType, XbdmClient, XbdmConfig,
-    XboxModuleEntry,
 };
 use moddeck_core::console_service::{
     BuzzerMode, ConsoleFileService, ConsoleGameEntry, ConsoleInfo, LedColor, LedMode, RemoteEntry,
@@ -278,7 +277,6 @@ pub enum ActiveDialog {
     },
     XboxModuleLoader {
         module_path: String,
-        loaded_modules: Vec<XboxModuleEntry>,
         feedback: String,
     },
     XboxNeighborhood {
